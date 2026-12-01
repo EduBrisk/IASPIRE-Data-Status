@@ -187,7 +187,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-o
 .explain{color:var(--muted);margin:0 0 16px;font-size:14px}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .filters input[type=search]{flex:1;min-width:200px;width:auto}
-.filters select{width:auto;min-width:150px}
+.filters select{width:auto;min-width:140px}
+.filters select.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);color:var(--brand);font-weight:650}
+.fcount{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.panel-h select{width:auto;min-height:34px;padding:5px 10px}
 
 /* school page */
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;margin:4px 0 10px}
@@ -367,7 +370,46 @@ const REGIONS=["India","UAE","Saudi Arabia","Other"];
 
 const S={schools:new Map(),items:new Map(),updates:new Map(),members:new Map(),loaded:{schools:false,items:false,updates:false},
   me:null,meName:"",role:null,view:"home",param:null,day:null,drawer:null,
-  todo:{tab:null,region:"",text:""},sl:{region:"",text:""},sch:{filter:""},logPrefill:null};
+  todo:{tab:null,region:"",text:"",school:"",ay:"",assignee:"",prio:"",source:"",when:"",sort:""},
+  sl:{region:"",text:"",show:"",sort:""},sch:{filter:"",ay:"",text:"",source:""},home:{region:""},logPrefill:null};
+const FKEY="tracker-filters-v1";
+try{ const saved=JSON.parse(localStorage.getItem(FKEY)||"{}"); for(const k of ["todo","sl","sch","home"]) if(saved[k]) Object.assign(S[k],saved[k]); S.sch.filter=""; if(S.todo.sort==="prio") S.todo.sort=""; if(S.sl.sort==="az") S.sl.sort=""; }catch{}
+function saveFilters(){ try{ localStorage.setItem(FKEY,JSON.stringify({todo:S.todo,sl:S.sl,sch:{ay:S.sch.ay,source:S.sch.source},home:S.home})); }catch{} }
+const SOURCES=[["ia","iAspire report"],["drive","Drive check"],["prio","Data Priority sheet"],["log","Logged in the tracker"],["old","Old India / Overseas sheet"]];
+function sourceOf(it){ const s=(it.source||"").toLowerCase();
+  if(s.includes("drive")) return "drive"; if(s.includes("priority")) return "prio"; if(s.includes("iaspire")) return "ia";
+  if(s.includes("tab")||s.includes("sheet")&&!s.includes("priority")) return "old"; return "log"; }
+function fsel(label,value,opts,on,allLabel){ const el=h("select",{"aria-label":label,onchange:e=>{on(e.target.value);saveFilters();render(true);}},h("option",{value:""},allLabel||`All ${label.toLowerCase()}`),opts.map(o=>Array.isArray(o)?h("option",{value:o[0]},o[1]):h("option",{value:o},o))); el.value=value; if(value&&label!=="Sort") el.classList.add("on"); return el; }
+function clearBtn(obj,keys,defaults={}){ const active=keys.some(k=>obj[k]&&obj[k]!==(defaults[k]||"")); return active?h("button",{class:"btn ghost sm",type:"button",onclick:()=>{keys.forEach(k=>obj[k]=defaults[k]||"");saveFilters();render(true);}},icon("x",14),"Clear filters"):null; }
+/* ---------- Excel export ---------- */
+let xlsxP=null;
+function loadXLSX(){ if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(!xlsxP) xlsxP=new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload=()=>res(window.XLSX); sc.onerror=()=>{xlsxP=null;rej(new Error("load"));}; document.head.append(sc); });
+  return xlsxP; }
+const statusLabel=st=>(ST[st]||{label:st||""}).label;
+const itemRowX=(id,i)=>({"School":sName(i.schoolId),"Full school name":school(i.schoolId).name,"Region":school(i.schoolId).region||"","Academic year":i.ay||"","What":i.title||"","Stage":statusLabel(i.status),
+  "Priority":i.priority||"","Assigned to":i.assignee||"","Date received":i.receivedOn||"","Presentation date":i.presentationDate||"","Data folder":i.dataLink||"","Notes":i.notes||"",
+  "Source":(SOURCES.find(([k])=>k===sourceOf(i))||[,""])[1],"Last change":(i.statusAt||i.updatedAt||"").slice(0,10),"Item ID":id});
+async function downloadXLSX(filename,sheets){
+  let X; try{ X=await loadXLSX(); }catch{ toast("Couldn’t load the Excel tool. Check your internet connection and try again."); return; }
+  const wb=X.utils.book_new();
+  for(const [name,rows] of sheets){ const ws=X.utils.json_to_sheet(rows.length?rows:[{"":"No rows"}]);
+    const keys=Object.keys(rows[0]||{}); ws["!cols"]=keys.map(k=>({wch:Math.min(60,Math.max(10,k.length+2,...rows.slice(0,200).map(r=>String(r[k]??"").length>60?60:String(r[k]??"").length)))}));
+    if(rows.length) ws["!autofilter"]={ref:ws["!ref"]};
+    X.utils.book_append_sheet(wb,ws,name.slice(0,31)); }
+  X.writeFile(wb,filename); toast("Excel file downloaded");
+}
+const exportBtn=(label,fn)=>h("button",{class:"btn sm",type:"button",onclick:fn},h("span",{"aria-hidden":"true"},"⬇"),label);
+async function exportBackup(){
+  const items=[...S.items.entries()].sort((a,b)=>sName(a[1].schoolId).localeCompare(sName(b[1].schoolId))||String(b[1].ay).localeCompare(String(a[1].ay))).map(([id,i])=>itemRowX(id,i));
+  const per=perSchool();
+  const schools=[...S.schools.entries()].sort((a,b)=>(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name)).map(([id,s])=>{ const c=per.get(id)||{}; return {"School":s.short||s.name,"Full name":s.name,"Region":s.region||"","Code":s.code||"","To ingest":c.Open||0,"To check":c["To check"]||0,"Needs a decision":c["Not tracked"]||0,"Awaited from school":c["Awaiting school"]||0,"Done":c.Completed||0,"Last data received":c.last||"","Data folder":s.folderLink||"","Checklist":s.checklistLink||"","School ID":id}; });
+  const hist=[...S.updates.entries()].map(([id,u])=>{ const it=S.items.get(u.itemId)||{}; return {"Date":u.date||"","School":sName(u.schoolId||it.schoolId),"Item":it.title||"(deleted item)","What happened":UPD[u.type]||u.type||"","Note":u.text||"","By":u.byName||u.by||"","Time":u.createdAt||"","Item ID":u.itemId||""}; }).sort((a,b)=>String(b.Time).localeCompare(String(a.Time)));
+  const sheets=[["Schools",schools],["All items",items],["History",hist]];
+  if(can.admin()) sheets.push(["Team",[...S.members.entries()].map(([e,m])=>({"Email":e,"Name":m.name||"","Role":ROLES[m.role]||m.role||""}))]);
+  await downloadXLSX(`iAspire tracker backup ${todayISO()}.xlsx`,sheets);
+}
+const daysAgo=iso=>{ if(!iso) return null; const [y,m,d]=iso.slice(0,10).split("-").map(Number); return Math.round((new Date(todayISO())-new Date(y,m-1,d))/86400000); };
 let fs=null;
 
 /* ---------- helpers ---------- */
@@ -398,7 +440,9 @@ const ICON={
   plus:'<path d="M12 5v14M5 12h14"/>', more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>', copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
 };
 const icon=(n,sz)=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.setAttribute("aria-hidden","true");if(sz){s.style.width=sz+"px";s.style.height=sz+"px";}s.innerHTML=ICON[n];return s;};
-const extLink=(url,label,ic="ext")=>{const u=safeUrl(url);return u?h("a",{class:"btn sm",href:u,target:"_blank",rel:"noopener noreferrer"},icon(ic,16),label):null;};
+/* Open Google Drive / Docs links in the same Google account used to sign in to the tracker */
+function asMe(u){ try{ const x=new URL(u); if(S.me&&/(^|\.)(drive|docs)\.google\.com$/.test(x.hostname)){ x.searchParams.set("authuser",S.me); return x.toString(); } }catch{} return u; }
+const extLink=(url,label,ic="ext")=>{const u=safeUrl(url);return u?h("a",{class:"btn sm",href:asMe(u),target:"_blank",rel:"noopener noreferrer",title:S.me?`Opens as ${S.me}`:null},icon(ic,16),label):null;};
 let toastT; function toast(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800);}
 const note=m=>document.getElementById("sysNote").textContent=m||"";
 function errMsg(e){const c=e&&e.code; if(c==="permission-denied") return "Not saved: your role can’t make this change."; if(c==="resource-exhausted") return "Too many changes at once. Wait a moment and try again."; return "Not saved. Check your connection and try again.";}
@@ -439,7 +483,7 @@ function setView(){
   if(!["home","todo","schools","school","log","team"].includes(v)) v="home";
   if(v==="team"&&!can.admin()) v="home";
   if(v==="log"&&!can.eb()) v="home";
-  if(v==="school"&&S.view!=="school") S.sch.filter="";
+  if(v==="school"&&S.view!=="school"){ S.sch.filter=""; S.sch.text=""; }
   S.view=v; if(S.drawer) closeDrawer();
   document.querySelectorAll("#nav a,#bottom a").forEach(a=>{ const on=a.dataset.v===v||(v==="school"&&a.dataset.v==="schools"); on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"); });
   window.scrollTo(0,0); render(true);
@@ -466,7 +510,8 @@ function render(f){
 /* ---------- Overview ---------- */
 function renderHome(root){
   const c=counts();
-  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,`${greet()}, ${S.meName.split(" ")[0]}`),h("p",{class:"lede"},`Where every school’s data stands today, ${fmt(todayISO())}.`))));
+  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,`${greet()}, ${S.meName.split(" ")[0]}`),h("p",{class:"lede"},`Where every school’s data stands today, ${fmt(todayISO())}.`)),
+    exportBtn("Export everything",exportBackup)));
   const stage=(st,who,last)=>h("button",{class:"stage",type:"button",onclick:()=>{S.todo.tab=st;go("#todo");}},
     h("span",{class:"bar",style:`background:${ST[st].color}`}),
     h("span",{class:"t"},h("span",{class:"dot",style:`background:${ST[st].color}`}),ST[st].label),
@@ -483,9 +528,9 @@ function renderHome(root){
   else root.append(h("div",{style:"height:14px"}));
   const left=h("div",{class:"panel"});
   const per=perSchool();
-  const rows=[...S.schools.entries()].map(([id,s])=>[id,s,per.get(id)]).filter(([,,p])=>p&&p.total)
+  const rows=[...S.schools.entries()].filter(([,s])=>!S.home.region||(s.region||"Other")===S.home.region).map(([id,s])=>[id,s,per.get(id)]).filter(([,,p])=>p&&p.total)
     .sort((a,b)=>(b[2].Open+b[2]["To check"])-(a[2].Open+a[2]["To check"])||(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name)).slice(0,10);
-  left.append(h("div",{class:"panel-h"},h("h2",null,"Schools with the most pending"),h("a",{class:"btn ghost sm",href:"#schools"},"All schools",icon("arrow",16))));
+  left.append(h("div",{class:"panel-h"},h("h2",null,"Schools with the most pending"),fsel("Region",S.home.region,REGIONS,v=>S.home.region=v,"All regions"),h("a",{class:"btn ghost sm",href:"#schools"},"All schools",icon("arrow",16))));
   left.append(schoolHeader());
   const ul=h("div"); rows.forEach(([id,s,p])=>ul.append(schoolRow(id,s,p))); if(!rows.length) ul.append(h("div",{class:"empty"},isLoaded()?"No school data yet.":"Loading…"));
   left.append(ul);
@@ -536,13 +581,41 @@ function renderTodo(root){
   const c=counts(); const tabs=["Open","To check","Not tracked","Awaiting school","Completed"];
   if(!S.todo.tab) S.todo.tab=S.role==="eb"?"To check":"Open";
   root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"To do"),h("p",{class:"lede"},"Everything grouped by stage. Open any item to move it to the next step."))));
-  root.append(h("div",{class:"tabs",role:"group","aria-label":"Stage"},tabs.map(t=>h("button",{type:"button","aria-pressed":String(S.todo.tab===t),onclick:()=>{S.todo.tab=t;render(true);}},h("span",{class:"dot",style:`background:${ST[t].color}`}),ST[t].label,h("span",{class:"n"},c[t])))));
+  root.append(h("div",{class:"tabs",role:"group","aria-label":"Stage"},tabs.map(t=>h("button",{type:"button","aria-pressed":String(S.todo.tab===t),onclick:()=>{S.todo.tab=t;S.todo.school="";saveFilters();render(true);}},h("span",{class:"dot",style:`background:${ST[t].color}`}),ST[t].label,h("span",{class:"n"},c[t])))));
   root.append(h("p",{class:"explain"},ST[S.todo.tab].who));
-  const reg=h("select",{"aria-label":"Region",onchange:e=>{S.todo.region=e.target.value;render(true);}},h("option",{value:""},"All regions"),REGIONS.map(r=>h("option",{value:r},r))); reg.value=S.todo.region;
-  root.append(h("div",{class:"filters"},h("input",{type:"search",id:"todoSearch",placeholder:"Filter by school or data",value:S.todo.text,oninput:e=>{S.todo.text=e.target.value;render(true);}}),reg));
-  const q=S.todo.text.trim().toLowerCase();
-  const rows=[...S.items.entries()].filter(([,i])=>i.status===S.todo.tab&&(!S.todo.region||(school(i.schoolId).region||"Other")===S.todo.region)&&(!q||`${sName(i.schoolId)} ${school(i.schoolId).name} ${i.title} ${i.ay}`.toLowerCase().includes(q)));
-  const groups=new Map(); rows.sort(S.todo.tab==="Completed"?((a,b)=>String(b[1].statusAt||"").localeCompare(String(a[1].statusAt||""))):itemSort).forEach(r=>{ if(!groups.has(r[1].schoolId)) groups.set(r[1].schoolId,[]); groups.get(r[1].schoolId).push(r); });
+  const T=S.todo, q=T.text.trim().toLowerCase();
+  const inTab=[...S.items.entries()].filter(([,i])=>i.status===T.tab);
+  const opt=(fn)=>[...new Set(inTab.map(([,i])=>fn(i)).filter(Boolean))].sort();
+  const schoolsIn=[...new Set(inTab.map(([,i])=>i.schoolId))].sort((a,b)=>sName(a).localeCompare(sName(b))).map(id=>[id,sName(id)]);
+  root.append(h("div",{class:"filters"},
+    h("input",{type:"search",id:"todoSearch",placeholder:"Search school or data",value:T.text,oninput:e=>{T.text=e.target.value;saveFilters();render(true);}}),
+    fsel("Region",T.region,REGIONS,v=>T.region=v,"All regions"),
+    fsel("School",T.school,schoolsIn,v=>T.school=v,"All schools"),
+    fsel("Year",T.ay,opt(i=>i.ay).reverse(),v=>T.ay=v,"All years")),
+    h("div",{class:"filters"},
+    fsel("Assigned to",T.assignee,[...opt(i=>i.assignee),["-","Unassigned"]],v=>T.assignee=v,"Anyone"),
+    fsel("Priority",T.prio,[["1","Priority 1"],["2","Priority 2"],["3","Priority 3"],["4","Priority 4"],["5","Priority 5"],["6","Priority 6"],["any","Has a priority"],["none","No priority"]],v=>T.prio=v,"Any priority"),
+    fsel("Source",T.source,SOURCES,v=>T.source=v,"All sources"),
+    fsel("Received",T.when,[["0","Today"],["7","Last 7 days"],["30","Last 30 days"],["nodate","No date"]],v=>T.when=v,"Received any time"),
+    fsel("Sort",T.sort,[["new","Sort: newest received"],["old","Sort: oldest received"],["az","Sort: school A–Z"]],v=>T.sort=v,"Sort: priority"),
+    clearBtn(T,["text","region","school","ay","assignee","prio","source","when"])));
+  const rows=inTab.filter(([,i])=>{
+    if(T.region&&(school(i.schoolId).region||"Other")!==T.region) return false;
+    if(T.school&&i.schoolId!==T.school) return false;
+    if(T.ay&&i.ay!==T.ay) return false;
+    if(T.assignee&&(T.assignee==="-"?!!i.assignee:i.assignee!==T.assignee)) return false;
+    if(T.prio==="any"&&!i.priority) return false; if(T.prio==="none"&&i.priority) return false; if(/^\d$/.test(T.prio)&&String(i.priority)!==T.prio) return false;
+    if(T.source&&sourceOf(i)!==T.source) return false;
+    if(T.when){ const d=daysAgo(i.receivedOn); if(T.when==="nodate"){ if(d!=null) return false; } else if(d==null||d>+T.when) return false; }
+    if(q&&!`${sName(i.schoolId)} ${school(i.schoolId).name} ${i.title} ${i.ay} ${i.notes||""}`.toLowerCase().includes(q)) return false;
+    return true; });
+  root.append(h("div",{class:"row",style:"justify-content:space-between;margin:-4px 0 12px"},h("span",{class:"fcount",style:"margin:0"},`Showing ${rows.length} of ${inTab.length} items`),
+    exportBtn("Export this list",()=>downloadXLSX(`${ST[T.tab].label} ${todayISO()}.xlsx`,[[ST[T.tab].label,[...rows].sort(sorter).map(([id,i])=>itemRowX(id,i))]]))));
+  const sorter = T.tab==="Completed"&&!T.sort ? ((a,b)=>String(b[1].statusAt||"").localeCompare(String(a[1].statusAt||"")))
+    : T.sort==="new" ? ((a,b)=>String(b[1].receivedOn||"").localeCompare(String(a[1].receivedOn||"")))
+    : T.sort==="old" ? ((a,b)=>String(a[1].receivedOn||"9").localeCompare(String(b[1].receivedOn||"9")))
+    : T.sort==="az" ? ((a,b)=>sName(a[1].schoolId).localeCompare(sName(b[1].schoolId))||itemSort(a,b)) : itemSort;
+  const groups=new Map(); rows.sort(sorter).forEach(r=>{ if(!groups.has(r[1].schoolId)) groups.set(r[1].schoolId,[]); groups.get(r[1].schoolId).push(r); });
   const p=h("div",{class:"panel"});
   if(!rows.length) p.append(h("div",{class:"empty"},h("b",null,isLoaded()?"Nothing here":"Loading…"),isLoaded()?"No items at this stage match your filters.":""));
   let shown=0;
@@ -567,12 +640,24 @@ function schoolRow(id,s,p){
 function renderSchools(root){
   root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"Schools"),h("p",{class:"lede"},`${S.schools.size} schools. The bar shows each school’s data from done (green) to still to come (grey).`)),
     can.eb()?h("button",{class:"btn",type:"button",onclick:()=>openDrawer("school",null)},icon("plus",16),"Add a school"):null));
-  const reg=h("select",{"aria-label":"Region",onchange:e=>{S.sl.region=e.target.value;render(true);}},h("option",{value:""},"All regions"),REGIONS.map(r=>h("option",{value:r},r))); reg.value=S.sl.region;
-  root.append(h("div",{class:"filters"},h("input",{type:"search",id:"slSearch",placeholder:"Filter schools",value:S.sl.text,oninput:e=>{S.sl.text=e.target.value;render(true);}}),reg));
-  const per=perSchool(); const q=S.sl.text.trim().toLowerCase();
+  const L=S.sl, per=perSchool(), q=L.text.trim().toLowerCase();
+  root.append(h("div",{class:"filters"},
+    h("input",{type:"search",id:"slSearch",placeholder:"Search schools",value:L.text,oninput:e=>{L.text=e.target.value;saveFilters();render(true);}}),
+    fsel("Region",L.region,REGIONS,v=>L.region=v,"All regions"),
+    fsel("Show",L.show,[["ingest","Has data to ingest"],["check","Has data to check"],["decide","Needs a decision"],["await","Waiting for school data"],["done","Everything done"],["empty","No data yet"]],v=>L.show=v,"All schools"),
+    fsel("Sort",L.sort,[["ingest","Sort: most to ingest"],["check","Sort: most to check"],["recent","Sort: latest data"]],v=>L.sort=v,"Sort: A–Z"),
+    clearBtn(L,["text","region","show"])));
   const p=h("div",{class:"panel"}); p.append(schoolHeader());
-  const rows=[...S.schools.entries()].filter(([,s])=>(!S.sl.region||(s.region||"Other")===S.sl.region)&&(!q||`${s.name} ${s.short} ${s.code||""}`.toLowerCase().includes(q))).sort((a,b)=>(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name));
-  if(!rows.length) p.append(h("div",{class:"empty"},isLoaded()?"No schools match.":"Loading…"));
+  const SHOW={ingest:c=>c.Open>0,check:c=>c["To check"]>0,decide:c=>c["Not tracked"]>0,await:c=>c["Awaiting school"]>0,done:c=>c.total>0&&c.Completed===c.total,empty:c=>!c.total};
+  const all=[...S.schools.entries()];
+  const rows=all.filter(([id,s])=>{ const c=per.get(id)||{total:0}; return (!L.region||(s.region||"Other")===L.region)&&(!L.show||SHOW[L.show](c))&&(!q||`${s.name} ${s.short} ${s.code||""}`.toLowerCase().includes(q)); })
+    .sort((a,b)=>{ const ca=per.get(a[0])||{},cb=per.get(b[0])||{};
+      if(L.sort==="ingest") return (cb.Open||0)-(ca.Open||0)||0; if(L.sort==="check") return (cb["To check"]||0)-(ca["To check"]||0)||0;
+      if(L.sort==="recent") return String(cb.last||"").localeCompare(String(ca.last||""));
+      return (a[1].short||a[1].name).localeCompare(b[1].short||b[1].name); });
+  root.append(h("div",{class:"row",style:"justify-content:space-between;margin:-4px 0 12px"},h("span",{class:"fcount",style:"margin:0"},`Showing ${rows.length} of ${all.length} schools`),
+    exportBtn("Export this list",()=>downloadXLSX(`Schools ${todayISO()}.xlsx`,[["Schools",rows.map(([id,s])=>{ const c=per.get(id)||{}; return {"School":s.short||s.name,"Full name":s.name,"Region":s.region||"","To ingest":c.Open||0,"To check":c["To check"]||0,"Needs a decision":c["Not tracked"]||0,"Awaited from school":c["Awaiting school"]||0,"Done":c.Completed||0,"Last data received":c.last||""}; })]]))));
+  if(!rows.length) p.append(h("div",{class:"empty"},isLoaded()?"No schools match these filters.":"Loading…"));
   rows.forEach(([id,s])=>p.append(schoolRow(id,s,per.get(id)||{total:0})));
   root.append(p);
 }
@@ -610,14 +695,24 @@ function renderSchool(root){
     h("p",null,h("b",null,"Need a decision. "),"PDFs, report cards or files that look like duplicates. Settle them all at once, or open each one."),
     h("button",{class:"btn go",type:"button",onclick:()=>bulkStatus(nt,"Completed","Confirmed as ingested and checked")},icon("check",16),"Mark all done"),
     h("button",{class:"btn",type:"button",onclick:()=>bulkStatus(nt,"Open","Sent to ingestion",{assignee:DEFAULT_ASSIGNEE})},"Send all to ingest")));
-  const items=all.filter(([,i])=>!S.sch.filter||i.status===S.sch.filter);
+  const C=S.sch, q=C.text.trim().toLowerCase();
+  const years=[...new Set(all.map(([,i])=>i.ay).filter(Boolean))].sort().reverse();
+  root.append(h("div",{class:"filters",style:"margin-top:4px"},
+    h("input",{type:"search",id:"schSearch",placeholder:"Search this school’s data",value:C.text,oninput:e=>{C.text=e.target.value;render(true);}}),
+    fsel("Year",C.ay,[...years,["-","Not year-specific"]],v=>C.ay=v,"All years"),
+    fsel("Source",C.source,SOURCES.filter(([k])=>all.some(([,i])=>sourceOf(i)===k)),v=>C.source=v,"All sources"),
+    clearBtn(C,["filter","ay","text","source"])));
+  const match=i=>(!C.filter||i.status===C.filter)&&(!C.ay||(C.ay==="-"?!i.ay:i.ay===C.ay))&&(!C.source||sourceOf(i)===C.source)&&(!q||`${i.title} ${i.ay} ${i.notes||""}`.toLowerCase().includes(q));
+  const items=all.filter(([,i])=>match(i));
+  root.append(h("div",{class:"row",style:"justify-content:space-between;margin:-4px 0 12px"},h("span",{class:"fcount",style:"margin:0"},items.length!==all.length?`Showing ${items.length} of ${all.length} items`:`${all.length} items`),
+    exportBtn("Export this school",()=>downloadXLSX(`${s.short||s.name} ${todayISO()}.xlsx`,[["Items",items.map(([iid,i])=>itemRowX(iid,i))],["History",[...S.updates.values()].filter(u=>u.schoolId===id).map(u=>({"Date":u.date||"","Item":(S.items.get(u.itemId)||{}).title||"","What happened":UPD[u.type]||u.type||"","Note":u.text||"","By":u.byName||u.by||""}))]]))));
   if(!items.length) root.append(h("div",{class:"panel"},h("div",{class:"empty"},h("b",null,"Nothing here yet"),can.eb()?"Use Log data when this school sends something.":"")));
   const groups=new Map(); items.forEach(e=>{const k=e[1].ay||""; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(e);});
   const keys=[...groups.keys()].sort((a,b)=>a===""?1:b===""?-1:b.localeCompare(a));
   const rank={"Open":0,"To check":1,"Not tracked":2,"Awaiting school":3,"Completed":4};
   for(const k of keys){
     const g=groups.get(k).sort((a,b)=>(rank[a[1].status]-rank[b[1].status])||String(a[1].title).localeCompare(String(b[1].title)));
-    const gc=counts(i=>i.schoolId===id&&(i.ay||"")===k&&(!S.sch.filter||i.status===S.sch.filter));
+    const gc=counts(i=>i.schoolId===id&&(i.ay||"")===k&&match(i));
     root.append(h("div",{class:"ay"},h("h3",null,k?`Academic year ${k}`:"Requests and other files"),h("span",{class:"small"},ORDER.filter(x=>gc[x]).map(x=>`${gc[x]} ${ST[x].label.toLowerCase()}`).join(", "))));
     const p=h("div",{class:"panel"}); g.forEach(([iid,it])=>p.append(itemRow(iid,{...it,ay:""}))); root.append(p);
   }
@@ -837,6 +932,9 @@ function renderTeam(root){
     const ok=await write(async()=>{ for(let i=0;i<all.length;i+=400){ const b=writeBatch(fs); all.slice(i,i+400).forEach(([t,c,id,d])=>t==="set"?b.set(doc(fs,c,id),d):b.delete(doc(fs,c,id))); await b.commit(); } },`Imported ${ops.length}${dels.length?`, removed ${dels.length}`:""}`);
     imp.disabled=false; if(ok) file.value="";
   }},"Import");
+  root.append(h("div",{class:"panel",style:"margin-top:20px"},h("div",{class:"panel-h"},h("h2",null,"Back up everything")),h("div",{class:"panel-b"},
+    h("p",{class:"muted",style:"margin-top:0"},"Download all schools, items, history and the team list as one Excel file. Do this once a week and keep the file somewhere safe."),
+    h("button",{class:"btn primary",type:"button",onclick:exportBackup},h("span",{"aria-hidden":"true"},"⬇"),"Download full backup (Excel)"))));
   root.append(h("div",{class:"panel",style:"margin-top:20px"},h("div",{class:"panel-h"},h("h2",null,"Import a data file")),h("div",{class:"panel-b"},h("p",{class:"muted",style:"margin-top:0"},"For files prepared for this tracker, such as the iAspire report update."),h("div",{class:"row"},file,imp))));
 }
 
