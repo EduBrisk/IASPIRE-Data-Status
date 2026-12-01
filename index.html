@@ -6,7 +6,7 @@
 <title>iAspire data tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F4F5F8; --surface:#FFFFFF; --sunk:#F0F2F6; --ink:#172033; --muted:#5F6778; --faint:#8A919E; --line:#E3E6EC; --line2:#CDD2DB;
@@ -224,6 +224,13 @@ details.more summary{cursor:pointer;font-weight:650;color:var(--muted)}
 .checks input{margin-top:4px}
 .formfoot{display:flex;gap:10px;align-items:center;padding:18px 24px;border-top:1px solid var(--line);background:var(--sunk);border-radius:0 0 16px 16px}
 
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(16,19,26,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);max-width:460px;width:100%;padding:22px}
+.modal h2{margin:0 0 8px;font-size:18px}
+.modal p{margin:0 0 16px;color:var(--muted)}
+.modal .row{flex-direction:column;align-items:stretch}
+.modal .btn{justify-content:center}
 /* priority list */
 .pl{display:grid;gap:12px}
 .pcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -308,11 +315,134 @@ details.box[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px
 }
 @media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}}
 </style>
+
+<style id="royal-theme">
+/* ===== Royal theme: deep sapphire, antique gold, jewel-toned stages ===== */
+:root{
+  --bg:#F6F5FA; --surface:#FFFFFF; --sunk:#F2F0F7; --ink:#1A1D3A; --muted:#5D6080; --faint:#8D8FA8; --line:#E7E4EF; --line2:#D2CDE0;
+  --brand:#22265C; --brand-soft:#ECEBF7; --on-brand:#FFFFFF;
+  --gold:#B08A34; --gold-2:#D8B964; --gold-3:#F3E2B0; --gold-soft:#F7F0DD; --navy-1:#151938; --navy-2:#20255A; --navy-3:#2B3176;
+  --c-await:#7E7A92; --c-await-bg:#EEEDF3;
+  --c-ingest:#A3324A; --c-ingest-bg:#F8E8EC;
+  --c-check:#2B58A6; --c-check-bg:#E6EDF8;
+  --c-done:#1C7A57; --c-done-bg:#E2F2EA;
+  --c-decide:#7446A6; --c-decide-bg:#F0E8F9;
+  --shadow:0 24px 60px -24px rgba(21,25,56,.35);
+  --card-shadow:0 1px 0 rgba(26,29,58,.03),0 14px 34px -22px rgba(26,29,58,.28);
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#0E1024; --surface:#161937; --sunk:#1D2145; --ink:#EEEAF6; --muted:#ABA8C4; --faint:#837FA2; --line:#2A2E57; --line2:#3A3F70;
+  --brand:#D8B964; --brand-soft:#2A2A40; --on-brand:#151938;
+  --gold:#D8B964; --gold-2:#E8CC80; --gold-3:#F3E2B0; --gold-soft:#2E2A1E;
+  --c-await:#A6A2BC; --c-await-bg:#25284A; --c-ingest:#F07C93; --c-ingest-bg:#3A1F2B; --c-check:#7EA6F0; --c-check-bg:#1D2B4D;
+  --c-done:#5CCB9B; --c-done-bg:#15342A; --c-decide:#B892EA; --c-decide-bg:#2E2148; --shadow:0 24px 60px -24px rgba(0,0,0,.7); --card-shadow:0 14px 34px -22px rgba(0,0,0,.7); } }
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.005em}
+h1,.serif{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:38px;line-height:1.05}
+.panel-h h2,.pc-name,.dh h2,.gatecard h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;letter-spacing:0}
+.panel-h h2{font-size:23px}
+.pc-name{font-size:22px}
+.dh h2{font-size:25px;line-height:1.15}
+
+/* crest logo */
+.crest{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:17px;color:var(--navy-1);
+  background:radial-gradient(circle at 30% 25%,#FFF3C9,#D8B964 45%,#A8812C 100%);box-shadow:0 0 0 2px rgba(243,226,176,.35),0 4px 12px rgba(0,0,0,.25);flex:none}
+.logo{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;font-weight:700;letter-spacing:.01em;gap:12px}
+
+/* sidebar: midnight sapphire with gold */
+.side{background:linear-gradient(180deg,var(--navy-2) 0%,var(--navy-1) 100%);border-right:0;color:#E9E6F5;box-shadow:inset -1px 0 0 rgba(216,185,100,.18)}
+.side .logo{color:#FBF4DF;white-space:nowrap;font-size:19px}
+.newbtn{background:linear-gradient(135deg,#E6C978,#B08A34);color:var(--navy-1);font-weight:800;box-shadow:0 10px 24px -12px rgba(216,185,100,.8)}
+.newbtn:hover{filter:brightness(1.05)}
+.nav a{color:rgba(240,236,250,.72)}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a[aria-current="page"]{background:linear-gradient(90deg,rgba(216,185,100,.22),rgba(216,185,100,.04));color:#F7E7B8;box-shadow:inset 3px 0 0 var(--gold-2)}
+.nav .count{background:rgba(216,185,100,.18);color:#F3E2B0}
+.me{border-top:1px solid rgba(255,255,255,.1)}
+.me .who b{color:#F7F4FF}.me .who span{color:rgba(240,236,250,.6)}
+.avatar{background:transparent;color:#F3E2B0;box-shadow:inset 0 0 0 2px rgba(216,185,100,.6);font-family:"Cormorant Garamond",Georgia,serif;font-size:18px}
+.side .iconbtn{color:rgba(240,236,250,.7)}.side .iconbtn:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* topbar + search */
+.topbar{background:color-mix(in srgb,var(--bg) 86%,transparent)}
+.search input[type=search]{border-radius:999px;border-color:var(--line);box-shadow:0 6px 20px -16px rgba(26,29,58,.4)}
+
+/* cards */
+.panel,.pcard,.tabs,.pipe{box-shadow:var(--card-shadow)}
+.panel,.pcard{border-radius:20px;border-color:var(--line)}
+.panel-h{border-bottom-color:var(--line)}
+
+/* royal hero on overview */
+.royal-hero{position:relative;overflow:hidden;border-radius:26px;padding:30px 30px 24px;margin:6px 0 24px;color:#F4F1FB;
+  background:radial-gradient(900px 340px at 92% -30%,rgba(216,185,100,.28),transparent 60%),radial-gradient(600px 300px at -10% 120%,rgba(116,70,166,.35),transparent 60%),linear-gradient(135deg,var(--navy-1),var(--navy-3) 55%,var(--navy-2));
+  box-shadow:0 30px 70px -36px rgba(21,25,56,.75)}
+.royal-hero::after{content:"";position:absolute;inset:10px;border:1px solid rgba(216,185,100,.28);border-radius:19px;pointer-events:none}
+.royal-hero .pagehead{margin:0 0 22px;position:relative;z-index:1}
+.royal-hero h1{color:#FBF6E6;font-size:46px}
+.royal-hero .lede{color:rgba(244,241,251,.78)}
+.royal-hero .eyebrow{color:var(--gold-2);font-weight:700;font-size:14px;letter-spacing:.04em;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.royal-hero .eyebrow::before{content:"";width:28px;height:1px;background:var(--gold-2)}
+.royal-hero .btn{background:rgba(255,255,255,.06);border-color:rgba(216,185,100,.45);color:#F3E2B0}
+.royal-hero .btn:hover{background:rgba(216,185,100,.14)}
+.royal-hero .pipe{background:transparent;border:0;box-shadow:none;gap:14px;position:relative;z-index:1;margin:0}
+.royal-hero .stage{background:rgba(255,255,255,.055);border:1px solid rgba(216,185,100,.22);border-radius:18px;padding:18px 20px 16px;color:#F4F1FB;transition:transform .15s,background .15s}
+.royal-hero .stage:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.royal-hero .stage .bar{height:3px;left:20px;right:auto;width:36px;top:0;border-radius:0 0 3px 3px}
+.royal-hero .stage .t{color:#F4F1FB;font-weight:700}
+.royal-hero .stage .n{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:58px;line-height:1;color:#F7E7B8;letter-spacing:0;margin:10px 0 6px}
+.royal-hero .stage .w{color:rgba(244,241,251,.62)}
+.royal-hero .stage .arrow{display:none}
+@media (prefers-reduced-motion:reduce){.royal-hero .stage{transition:none}.royal-hero .stage:hover{transform:none}}
+@media (max-width:860px){.royal-hero{padding:22px 18px 18px;border-radius:20px}.royal-hero h1{font-size:34px}.royal-hero .stage .n{font-size:42px}.royal-hero .pipe{grid-template-columns:repeat(2,1fr)}.royal-hero .stage{border-right:1px solid rgba(216,185,100,.22)!important;border-bottom:1px solid rgba(216,185,100,.22)!important}}
+
+/* jewel pills, gold priority medallions */
+.pill{font-weight:700;border-radius:999px}
+.chip.prio{background:var(--gold-soft);color:#7A5C17;border:1px solid rgba(176,138,52,.35)}
+.pbadge{border-radius:50%;width:52px;height:52px;min-width:52px;color:var(--navy-1);font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;
+  background:radial-gradient(circle at 30% 25%,#FFF3C9,#D8B964 45%,#A8812C 100%);box-shadow:0 0 0 3px var(--surface),0 0 0 4px rgba(176,138,52,.45),0 8px 18px -8px rgba(122,92,23,.6)}
+.pbadge small{font-family:"Manrope",sans-serif;font-size:9px;letter-spacing:.06em}
+.pbadge.none{background:var(--sunk);color:var(--faint);box-shadow:0 0 0 1px var(--line2)}
+.pcard.has-p{border-left:0;box-shadow:var(--card-shadow),inset 4px 0 0 var(--gold)}
+.cbox{border-radius:14px;background:var(--sunk)}
+.cbox.unni{background:var(--gold-soft)}
+.cbox .who{color:var(--muted)}
+
+/* tabs, buttons, banners */
+.tabs{border-radius:16px}
+.tabs button[aria-pressed="true"]{background:var(--brand);color:#F3E2B0}
+.btn{border-radius:12px}
+.btn.primary{background:linear-gradient(135deg,var(--navy-3),var(--brand));border-color:transparent;color:#FFF8E6}
+.btn.go{background:linear-gradient(135deg,#239068,#1C7A57);border-color:transparent}
+.decide-banner{background:linear-gradient(90deg,var(--c-decide-bg),var(--surface));border:1px solid rgba(116,70,166,.18);border-radius:18px}
+.decide-banner .n{font-family:"Cormorant Garamond",Georgia,serif;font-size:36px}
+.stepper .on .b{background:var(--c-done);border-color:var(--c-done)}
+.stepper .now .b{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
+.next{background:linear-gradient(180deg,var(--gold-soft),var(--sunk));border:1px solid rgba(176,138,52,.22)}
+.group-h{background:linear-gradient(90deg,var(--sunk),transparent)}
+.toast{background:var(--navy-1);color:#F3E2B0;border:1px solid rgba(216,185,100,.35);border-radius:14px}
+.sentback{display:inline-flex;align-items:center;gap:6px;background:var(--c-ingest-bg);color:var(--c-ingest);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
+.feed .d{border-color:var(--gold-2)}
+/* activity feed */
+.act{list-style:none;margin:0;padding:0}
+.act li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 20px;border-top:1px solid var(--line)}
+.act li:first-child{border-top:0}
+.act .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--brand);background:var(--brand-soft)}
+.act .what{font-size:14px}.act .what b{font-weight:700}
+.act .when{font-size:12px;color:var(--faint)}
+/* gate */
+.gate{background:radial-gradient(900px 400px at 80% -10%,rgba(216,185,100,.25),transparent 60%),linear-gradient(135deg,var(--navy-1),var(--navy-3))}
+.gatecard{border-radius:26px;box-shadow:0 40px 90px -40px rgba(0,0,0,.7);border:1px solid rgba(216,185,100,.35)}
+.gatecard .logo{font-size:22px}
+/* bottom nav on mobile */
+.bottom{background:linear-gradient(180deg,var(--navy-2),var(--navy-1));border-top:1px solid rgba(216,185,100,.25)}
+.bottom a{color:rgba(240,236,250,.7)}.bottom a[aria-current="page"]{color:#F3E2B0}
+.mlogo .crest{width:30px;height:30px;font-size:15px}
+</style>
 </head>
 <body>
 <div class="app">
   <aside class="side" aria-label="Main navigation">
-    <div class="logo"><span class="dots" aria-hidden="true"><i style="background:var(--c-ingest)"></i><i style="background:var(--c-check)"></i><i style="background:var(--c-done)"></i></span>iAspire data tracker</div>
+    <div class="logo"><span class="crest" aria-hidden="true">iA</span>iAspire data tracker</div>
     <a class="newbtn" href="#log" id="newBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log new data</a>
     <nav class="nav" id="nav">
       <a href="#home" data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
@@ -329,7 +459,7 @@ details.box[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px
   </aside>
   <div class="main">
     <div class="topbar">
-      <div class="mlogo"><span class="logo" style="padding:0"><span class="dots" aria-hidden="true"><i style="background:var(--c-ingest)"></i><i style="background:var(--c-check)"></i><i style="background:var(--c-done)"></i></span></span></div>
+      <div class="mlogo"><span class="logo" style="padding:0"><span class="crest" aria-hidden="true">iA</span></span></div>
       <div class="search" role="search">
         <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
         <input type="search" id="gsearch" placeholder="Find a school" autocomplete="off" aria-label="Find a school" aria-controls="gresults">
@@ -352,7 +482,7 @@ details.box[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px
 </nav>
 
 <div class="gate" id="gate" hidden><div class="gatecard">
-  <span class="logo" style="padding:0"><span class="dots" aria-hidden="true"><i style="background:var(--c-ingest)"></i><i style="background:var(--c-check)"></i><i style="background:var(--c-done)"></i></span>iAspire data tracker</span>
+  <span class="logo" style="padding:0"><span class="crest" aria-hidden="true">iA</span>iAspire data tracker</span>
   <h1>Sign in</h1>
   <p class="muted" id="gateMsg">Use your EduBrisk Google account.</p>
   <div class="row mt"><button class="btn primary" type="button" id="signInBtn">Sign in with Google</button><button class="btn" type="button" id="gateSignOut" hidden>Use a different account</button></div>
@@ -376,7 +506,7 @@ const DEFAULT_ASSIGNEE = "Unni";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 (() => {
 "use strict";
@@ -436,20 +566,38 @@ async function exportBackup(){
   await downloadXLSX(`iAspire tracker backup ${todayISO()}.xlsx`,sheets);
 }
 /* ---------- priority belongs to the school; one school per number ---------- */
-const MAXP=15;
+const MAXP=30;
 const prioOf=it=>{ const sc=S.schools.get(it.schoolId); return sc&&sc.priority?sc.priority:null; };
 const takenBy=(p,except)=>{ for(const [id,sc] of S.schools) if(id!==except&&sc.priority===p) return id; return null; };
 function prioSelect(sid,onPick,disabled){ const cur=sid?(S.schools.get(sid)||{}).priority:null;
   const sel=h("select",{"aria-label":"Priority",disabled:disabled||!sid,onchange:e=>onPick(e.target.value?+e.target.value:null)},h("option",{value:""},"No priority"),
-    Array.from({length:MAXP},(_,k)=>k+1).map(n=>{ const t=takenBy(n,sid); return h("option",{value:String(n),disabled:!!t},`Priority ${n}${t?` (${sName(t)})`:""}`); }));
+    Array.from({length:MAXP},(_,k)=>k+1).map(n=>{ const t=takenBy(n,sid); return h("option",{value:String(n)},`Priority ${n}${t?` – now ${sName(t)}`:""}`); }));
   sel.value=cur?String(cur):""; return sel; }
+const firstFree=(...extraTaken)=>{ const used=new Set([...S.schools.values()].map(x=>x.priority).filter(Boolean).concat(extraTaken)); for(let n=1;n<=MAXP;n++) if(!used.has(n)) return n; return null; };
+function askModal(title,text,choices){ return new Promise(res=>{
+  const bg=h("div",{class:"modal-bg",role:"dialog","aria-modal":"true"});
+  const close=v=>{ bg.remove(); res(v); };
+  bg.append(h("div",{class:"modal"},h("h2",null,title),h("p",null,text),h("div",{class:"row"},choices.map(([v,label,cls])=>h("button",{class:`btn ${cls||""}`,type:"button",onclick:()=>close(v)},label)))));
+  bg.addEventListener("click",e=>{ if(e.target===bg) close(null); });
+  document.body.append(bg); bg.querySelector("button")?.focus(); }); }
 async function setSchoolPriority(sid,p){
   const sc=S.schools.get(sid); if(!sc) return false; if((sc.priority||null)===(p||null)) return true;
-  if(p){ const t=takenBy(p,sid); if(t){ toast(`Priority ${p} is already given to ${sName(t)}. Remove it there first.`); render(true); return false; } }
-  const now=nowISO();
-  return write(async()=>{ const b=writeBatch(fs); b.update(doc(fs,"schools",sid),{priority:p||null,priorityAt:now});
-    b.set(doc(collection(fs,"updates")),{itemId:null,schoolId:sid,date:todayISO(),type:"priority",text:p?`Priority set to ${p}`:"Priority removed",by:S.me,byName:S.meName,createdAt:now}); await b.commit(); },
-    p?`${sName(sid)} is now Priority ${p}`:`Priority removed for ${sName(sid)}`);
+  const now=nowISO(), day=todayISO(); let other=null, otherTo=null;
+  if(p){ other=takenBy(p,sid);
+    if(other){ const free=sc.priority||firstFree(p);
+      const choice=await askModal(`Priority ${p} is taken`,`${sName(other)} already has Priority ${p}. Two schools can’t share a number. What should happen to ${sName(other)}? Numbers no school has right now: ${(()=>{const used=new Set([...S.schools.values()].map(x=>x.priority).filter(Boolean));const o=[];for(let n=1;n<=MAXP&&o.length<8;n++) if(!used.has(n)) o.push(n);return o.join(", ");})()}.`,[
+        ["move",sc.priority?`Swap: move ${sName(other)} to Priority ${free}`:`Move ${sName(other)} to Priority ${free} (free)`,"primary"],
+        ["clear",`Remove ${sName(other)}’s priority`,""],
+        [null,"Cancel – keep things as they are","ghost"]]);
+      if(!choice){ render(true); return false; }
+      otherTo=choice==="move"?free:null; } }
+  return write(async()=>{ const b=writeBatch(fs);
+    if(other){ b.update(doc(fs,"schools",other),{priority:otherTo,priorityAt:now});
+      b.set(doc(collection(fs,"updates")),{itemId:null,schoolId:other,date:day,type:"priority",text:otherTo?`Priority changed from ${p} to ${otherTo} (Priority ${p} given to ${sName(sid)})`:`Priority ${p} removed (given to ${sName(sid)})`,by:S.me,byName:S.meName,createdAt:now}); }
+    b.update(doc(fs,"schools",sid),{priority:p||null,priorityAt:now});
+    b.set(doc(collection(fs,"updates")),{itemId:null,schoolId:sid,date:day,type:"priority",text:p?`Priority set to ${p}`:"Priority removed",by:S.me,byName:S.meName,createdAt:now});
+    await b.commit(); },
+    p?`${sName(sid)} is now Priority ${p}${other?(otherTo?`; ${sName(other)} moved to ${otherTo}`:`; ${sName(other)} has no priority now`):""}`:`Priority removed for ${sName(sid)}`);
 }
 async function clearPriorityIfFinished(sid,doneIds){
   const sc=S.schools.get(sid); if(!sc||!sc.priority) return;
@@ -508,7 +656,10 @@ function asMe(u){ try{ const x=new URL(u); if(S.me&&/(^|\.)(drive|docs)\.google\
 const extLink=(url,label,ic="ext")=>{const u=safeUrl(url);return u?h("a",{class:"btn sm",href:asMe(u),target:"_blank",rel:"noopener noreferrer",title:S.me?`Opens as ${S.me}`:null},icon(ic,16),label):null;};
 let toastT; function toast(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800);}
 const note=m=>document.getElementById("sysNote").textContent=m||"";
-function errMsg(e){const c=e&&e.code; if(c==="permission-denied") return "Not saved: your role can’t make this change."; if(c==="resource-exhausted") return "Too many changes at once. Wait a moment and try again."; return "Not saved. Check your connection and try again.";}
+function errMsg(e){const c=e&&e.code; if(c==="permission-denied") return "Not saved: your role can’t make this change."; if(c==="resource-exhausted") return "Too many changes at once. Wait a moment and try again.";
+  if(c==="invalid-argument") return "Not saved: the data has a value Firebase can’t store"+(e.message?` (${e.message.slice(0,140)})`:"")+".";
+  if(c==="unavailable"||c==="deadline-exceeded") return "Not saved. Check your connection and try again.";
+  return "Not saved"+(e&&e.message?`: ${e.message.slice(0,160)}`:". Check your connection and try again.");}
 async function write(fn,ok){
   try{ await fn(); if(ok) toast(ok); return true; }
   catch(e){ if(e&&e.code==="unavailable"){ await new Promise(r=>setTimeout(r,700)); try{ await fn(); if(ok) toast(ok); return true; }catch(e2){ toast(errMsg(e2)); return false; } } console.error(e); toast(errMsg(e)); return false; }
@@ -560,7 +711,7 @@ function render(f){
   requestAnimationFrame(()=>{ rq=false; const fr=force; force=false;
     const root=document.getElementById("view"); const ae=document.activeElement;
     const typing=ae&&root.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-    const c=counts(); const todo=c.Open+c["To check"]; const tc=document.getElementById("todoCount"); tc.hidden=!todo; tc.textContent=todo;
+    const c=counts(); const todo=S.role==="ingestion"?c.Open:c.Open+c["To check"]; const tc=document.getElementById("todoCount"); tc.hidden=!todo; tc.textContent=todo;
     if(S.view==="log"){ if(fr||!root.querySelector("#logForm")) renderLog(root); else refreshLog(); }
     else if(!typing||fr){
       root.replaceChildren(); ({home:renderHome,priority:renderPriority,todo:renderTodo,schools:renderSchools,school:renderSchool,team:renderTeam})[S.view](root);
@@ -573,14 +724,16 @@ function render(f){
 /* ---------- Overview ---------- */
 function renderHome(root){
   const c=counts();
-  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,`${greet()}, ${S.meName.split(" ")[0]}`),h("p",{class:"lede"},`Where every school’s data stands today, ${fmt(todayISO())}.`)),
+  const hero=h("section",{class:"royal-hero","aria-label":"Data at a glance"});
+  hero.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("div",{class:"eyebrow"},new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})),h("h1",null,`${greet()}, ${S.meName.split(" ")[0]}`),h("p",{class:"lede"},"Where every school’s data stands today: from what schools still owe us to what is ingested and checked.")),
     exportBtn("Export everything",exportBackup)));
+  root.append(hero);
   const stage=(st,who,last)=>h("button",{class:"stage",type:"button",onclick:()=>{S.todo.tab=st;go("#todo");}},
     h("span",{class:"bar",style:`background:${ST[st].color}`}),
     h("span",{class:"t"},h("span",{class:"dot",style:`background:${ST[st].color}`}),ST[st].label),
     h("span",{class:"n"},c[st].toLocaleString()),h("span",{class:"w"},who),
     last?null:h("span",{class:"arrow","aria-hidden":"true"},icon("arrow")));
-  root.append(h("div",{class:"pipe"},
+  hero.append(h("div",{class:"pipe"},
     stage("Awaiting school","Still to come from schools"),
     stage("Open","Unni ingests these into iAspire"),
     stage("To check","EB team checks these in iAspire"),
@@ -598,8 +751,22 @@ function renderHome(root){
   const ul=h("div"); rows.forEach(([id,s,p])=>ul.append(schoolRow(id,s,p))); if(!rows.length) ul.append(h("div",{class:"empty"},isLoaded()?"No school data yet.":"Loading…"));
   left.append(ul);
   const right=h("div",{class:"first-m",style:"display:grid;gap:20px"});
-  right.append(nextUp(),receivedPanel());
+  right.append(nextUp(),receivedPanel(),activityPanel());
   root.append(h("div",{class:"cols"},left,right));
+}
+function lastUpdateOf(itemId){ let b=null; for(const [,u] of S.updates) if(u.itemId===itemId){ const k=String(u.createdAt||u.date||""); if(!b||k>String(b.createdAt||b.date||"")) b=u; } return b; }
+function sentBackNote(id,it){ if(it.status!=="Open") return null; const u=lastUpdateOf(id); return u&&u.type==="sentback"?u:null; }
+function activityPanel(){
+  const p=h("div",{class:"panel"}); p.append(h("div",{class:"panel-h"},h("h2",null,"Recent activity")));
+  const ups=[...S.updates.values()].filter(u=>u.createdAt&&u.by).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,8);
+  if(!ups.length){ p.append(h("div",{class:"empty"},"Changes your team makes will appear here.")); return p; }
+  const ul=h("ul",{class:"act"});
+  ups.forEach(u=>{ const it=u.itemId?S.items.get(u.itemId):null; const who=u.byName||u.by||"Someone";
+    const t=new Date(u.createdAt); const when=isNaN(t)?fmt(u.date):t.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    ul.append(h("li",{style:it?"cursor:pointer":null,onclick:it?()=>openItem(u.itemId):null},h("span",{class:"av","aria-hidden":"true"},(who[0]||"?").toUpperCase()),
+      h("div",null,h("div",{class:"what"},h("b",null,who)," · ",(UPD[u.type]||u.type).toLowerCase()," · ",sName(u.schoolId)+(it?`: ${it.title}`:"")),
+        u.text?h("div",{class:"small",style:"white-space:nowrap;overflow:hidden;text-overflow:ellipsis"},u.text):null,h("div",{class:"when"},when)))); });
+  p.append(ul); return p;
 }
 function nextUp(){
   const p=h("div",{class:"panel"});
@@ -678,6 +845,7 @@ function renderPriority(root){
         else { if(can.eb()) acts.append(h("button",{class:"btn sm",type:"button",onclick:()=>openItem(iid)},"Check it")); else acts.append(pill("To check")); }
         body.append(h("div",{class:"task"},h("div",null,h("div",{class:"t",onclick:()=>openItem(iid)},it.title),
           h("div",{class:"small"},[it.ay,it.receivedOn?`received ${fmt(it.receivedOn)}`:null,it.status==="To check"?"ingested, waiting for EB check":null].filter(Boolean).join(" · ")),
+          (()=>{ const sb=sentBackNote(iid,it); return sb?h("div",{style:"margin-top:4px"},h("span",{class:"sentback"},"Sent back: fix and re-ingest"),h("div",{class:"small",style:"color:var(--ink);margin-top:3px"},sb.text||"")):null; })(),
           it.notes&&it.status==="Open"?h("div",{class:"small pre",style:"margin-top:4px;color:var(--ink)"},it.notes.length>300?it.notes.slice(0,300)+"…":it.notes):null),acts));
       });
       if(can.write()){
@@ -698,6 +866,7 @@ function itemRow(id,it,opt={}){
     h("div",null,
       opt.school?h("div",{class:"small",style:"font-weight:650"},sName(it.schoolId)):null,
       h("div",{class:"t"},it.title),
+      (()=>{ const sb=sentBackNote(id,it); return sb?h("div",{style:"margin-top:4px"},h("span",{class:"sentback"},"Sent back by EB"),h("span",{class:"small"},` ${sb.text||""}`)):null; })(),
       h("div",{class:"m"},it.ay?h("span",{class:"chip"},it.ay):null,prioOf(it)&&(it.status==="Open"||it.status==="To check")?h("span",{class:"chip prio"},`Priority ${prioOf(it)}`):null,
         it.receivedOn?h("span",null,`Received ${fmt(it.receivedOn)}`):null,it.assignee&&["Open","To check"].includes(it.status)?h("span",null,`for ${it.assignee}`):null)),
     h("div",{class:"r"},opt.noPill?null:pill(it.status)));
@@ -877,7 +1046,11 @@ function renderLog(root){
   addLine(ayOptions()[1]);
   const comment=h("textarea",{placeholder:"Anything Unni should know: exam pattern, which sheet to use, what to replace…"});
   const prioWrap=h("div"); let prioVal;
-  const fillPrio=()=>{ const sid=findSchool(); prioVal=sid?((S.schools.get(sid)||{}).priority||null):null; prioWrap.replaceChildren(prioSelect(sid,v=>{prioVal=v;},false)); };
+  const prioHint=h("div",{class:"small",style:"margin-top:6px"});
+  const freeList=sid=>{ const used=new Set([...S.schools.entries()].filter(([id])=>id!==sid).map(([,x])=>x.priority).filter(Boolean)); const out=[]; for(let n=1;n<=MAXP&&out.length<8;n++) if(!used.has(n)) out.push(n); return out; };
+  const fillPrio=()=>{ const sid=findSchool(); prioVal=sid?((S.schools.get(sid)||{}).priority||null):null;
+    const pick=v=>{ prioVal=v; const t=v?takenBy(v,sid):null; prioHint.textContent=!sid?"":t?`Priority ${v} is with ${sName(t)}. When you save, you’ll be asked what to do with ${sName(t)}.`:`Free numbers: ${freeList(sid).join(", ")}`; };
+    prioWrap.replaceChildren(prioSelect(sid,pick,false),prioHint); pick(prioVal); };
   const asgL=h("datalist",{id:"asgOpts"},assigneeOptions().map(n=>h("option",{value:n}))); const asg=h("input",{type:"text",list:"asgOpts",value:DEFAULT_ASSIGNEE});
   const pres=h("input",{type:"date"}); const awaitBox=h("div"); const err=h("p",{class:"err",role:"alert"});
   const btn=h("button",{class:"btn primary",type:"submit"},"Log data");
@@ -1065,12 +1238,21 @@ function renderTeam(root){
   const imp=h("button",{class:"btn",type:"button",onclick:async()=>{
     const f=file.files[0]; if(!f){ toast("Choose a file first"); return; }
     let data; try{ data=JSON.parse(await f.text()); }catch{ toast("That file isn’t a valid data file"); return; }
-    const ops=[]; for(const c of ["schools","items","updates"]) for(const [id,d] of Object.entries(data[c]||{})) if(d&&typeof d==="object"&&!Array.isArray(d)&&!/\//.test(id)) ops.push(["set",c,id,d]);
-    const dels=[]; for(const c of ["items","updates"]) for(const id of ((data.delete||{})[c]||[])) if(typeof id==="string"&&!/\//.test(id)) dels.push(["del",c,id]);
+    const clean=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.map(String).filter(Boolean).join(" · "):clean(x)):(v&&typeof v==="object")?Object.fromEntries(Object.entries(v).filter(([k])=>k&&!(k.startsWith("__")&&k.endsWith("__"))).map(([k,x])=>[k,x===undefined?null:clean(x)])):(typeof v==="number"&&!isFinite(v))?null:v;
+    const ops=[]; for(const c of ["schools","items","updates"]) for(const [id,d] of Object.entries(data[c]||{})) if(d&&typeof d==="object"&&!Array.isArray(d)&&id&&!/\//.test(id)) ops.push(["set",c,id,clean(d)]);
+    const dels=[]; for(const c of ["items","updates"]) for(const id of ((data.delete||{})[c]||[])) if(typeof id==="string"&&id&&!/\//.test(id)) dels.push(["del",c,id]);
     if(!ops.length&&!dels.length){ toast("Nothing to import in that file"); return; }
     if(!confirm(`Import ${ops.length} records${dels.length?` and remove ${dels.length} outdated items`:""}?`)) return;
-    imp.disabled=true; const all=[...ops,...dels];
-    const ok=await write(async()=>{ for(let i=0;i<all.length;i+=400){ const b=writeBatch(fs); all.slice(i,i+400).forEach(([t,c,id,d])=>t==="set"?b.set(doc(fs,c,id),d):b.delete(doc(fs,c,id))); await b.commit(); } },`Imported ${ops.length}${dels.length?`, removed ${dels.length}`:""}`);
+    imp.disabled=true; const all=[...ops,...dels]; const SZ=150; let done=0, failed=null;
+    for(let i=0;i<all.length;i+=SZ){
+      const part=all.slice(i,i+SZ);
+      try{ const b=writeBatch(fs); part.forEach(([t,c,id,d])=>t==="set"?b.set(doc(fs,c,id),d):b.delete(doc(fs,c,id))); await b.commit(); done+=part.length; imp.textContent=`Importing… ${Math.round(done/all.length*100)}%`; }
+      catch(e){ console.error(e); failed={e,first:part[0]}; break; }
+    }
+    imp.textContent="Import";
+    const ok=!failed;
+    if(ok) toast(`Imported ${ops.length}${dels.length?`, removed ${dels.length}`:""}`);
+    else toast(`Stopped after ${done} of ${all.length}. ${errMsg(failed.e)} Fix it and import again – already-imported records are simply replaced.`);
     imp.disabled=false; if(ok) file.value="";
   }},"Import");
   root.append(h("div",{class:"panel",style:"margin-top:20px"},h("div",{class:"panel-h"},h("h2",null,"Back up everything")),h("div",{class:"panel-b"},
@@ -1100,7 +1282,8 @@ document.addEventListener("keydown",e=>{ if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELE
 
 /* ---------- sign-in and live data ---------- */
 const gate=document.getElementById("gate"),gateMsg=document.getElementById("gateMsg"),signInBtn=document.getElementById("signInBtn"),gateSignOut=document.getElementById("gateSignOut");
-const app=initializeApp(FIREBASE_CONFIG); const auth=getAuth(app); fs=getFirestore(app);
+const app=initializeApp(FIREBASE_CONFIG); const auth=getAuth(app);
+try{ fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); }catch{ fs=getFirestore(app); }
 let unsubs=[];
 function stopAll(){ unsubs.forEach(u=>{try{u();}catch{}}); unsubs=[]; [S.schools,S.items,S.updates,S.members].forEach(m=>m.clear()); S.loaded={schools:false,items:false,updates:false}; }
 function deny(m){ gate.hidden=false; gateMsg.textContent=m; signInBtn.hidden=true; gateSignOut.hidden=false; }
