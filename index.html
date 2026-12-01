@@ -3,222 +3,337 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Exam data intake</title>
+<title>iAspire data tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F3F5F8; --surface:#FFFFFF; --ink:#1E232B; --muted:#5D6573; --rule:#DCE0E6; --rule-strong:#B9C0CA;
-  --drop:#C2285A; --drop-soft:#FBE7EE; --fill:#1E232B;
-  --s-open:#C2285A; --s-check:#2F5FB3; --s-done:#2E7D5B; --s-wait:#A86A10; --s-nt:#6B7280;
-  --focus:#2F5FB3; --shadow:0 12px 32px rgba(20,24,32,.16);
+  --bg:#F4F5F8; --surface:#FFFFFF; --sunk:#F0F2F6; --ink:#172033; --muted:#5F6778; --faint:#8A919E; --line:#E3E6EC; --line2:#CDD2DB;
+  --brand:#2F3E9E; --brand-soft:#E9ECFA; --on-brand:#FFFFFF;
+  --c-await:#8A919E; --c-await-bg:#EEF0F3;
+  --c-ingest:#D9480F; --c-ingest-bg:#FDEEE7;
+  --c-check:#1C64C8; --c-check-bg:#E6EFFB;
+  --c-done:#1E8E4E; --c-done-bg:#E3F4EA;
+  --c-decide:#8B3FC2; --c-decide-bg:#F3EAFA;
+  --danger:#C92A2A; --shadow:0 18px 48px rgba(23,32,51,.18);
   color-scheme:light; box-sizing:border-box;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --paper:#121419; --surface:#1A1D24; --ink:#E8EAEF; --muted:#9CA4B1; --rule:#2C313A; --rule-strong:#444B57;
-    --drop:#F06292; --drop-soft:#3A1F2A; --fill:#E8EAEF;
-    --s-open:#F06292; --s-check:#7FA6F0; --s-done:#5CC08F; --s-wait:#E0A84A; --s-nt:#9CA4B1;
-    --focus:#7FA6F0; --shadow:0 12px 32px rgba(0,0,0,.5); color-scheme:dark;
-  }
-}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#10131A; --surface:#181C25; --sunk:#1F2430; --ink:#E9ECF2; --muted:#A3AAB8; --faint:#7D8596; --line:#2A303C; --line2:#3A4150;
+  --brand:#8E9BF0; --brand-soft:#262C4A; --on-brand:#10131A;
+  --c-await:#9AA1AD; --c-await-bg:#262A33; --c-ingest:#FF8A50; --c-ingest-bg:#3A2418; --c-check:#6FA3F2; --c-check-bg:#1C2B42;
+  --c-done:#4CC283; --c-done-bg:#16322A; --c-decide:#C08AEA; --c-decide-bg:#2E2140; --danger:#FF7B7B; --shadow:0 18px 48px rgba(0,0,0,.5); color-scheme:dark; } }
 :root[data-theme="dark"]{
-  --paper:#121419; --surface:#1A1D24; --ink:#E8EAEF; --muted:#9CA4B1; --rule:#2C313A; --rule-strong:#444B57;
-  --drop:#F06292; --drop-soft:#3A1F2A; --fill:#E8EAEF;
-  --s-open:#F06292; --s-check:#7FA6F0; --s-done:#5CC08F; --s-wait:#E0A84A; --s-nt:#9CA4B1;
-  --focus:#7FA6F0; --shadow:0 12px 32px rgba(0,0,0,.5); color-scheme:dark;
-}
+  --bg:#10131A; --surface:#181C25; --sunk:#1F2430; --ink:#E9ECF2; --muted:#A3AAB8; --faint:#7D8596; --line:#2A303C; --line2:#3A4150;
+  --brand:#8E9BF0; --brand-soft:#262C4A; --on-brand:#10131A;
+  --c-await:#9AA1AD; --c-await-bg:#262A33; --c-ingest:#FF8A50; --c-ingest-bg:#3A2418; --c-check:#6FA3F2; --c-check-bg:#1C2B42;
+  --c-done:#4CC283; --c-done-bg:#16322A; --c-decide:#C08AEA; --c-decide-bg:#2E2140; --danger:#FF7B7B; --shadow:0 18px 48px rgba(0,0,0,.5); color-scheme:dark; }
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 [hidden]{display:none !important}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--rule)}
-.topin{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em}
-.brand .mark{display:inline-flex;gap:3px}
-.brand .mark i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--drop)}
-.brand .mark i.on{background:var(--fill);border-color:var(--fill)}
-nav.tabs{display:flex;gap:2px;flex-wrap:wrap}
-nav.tabs a{text-decoration:none;padding:6px 12px;border-radius:6px;color:var(--muted);font-weight:700}
-nav.tabs a[aria-current="page"]{color:var(--ink);background:var(--paper)}
-.userbox{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
-.role-pill{border:1px solid var(--rule-strong);border-radius:999px;padding:1px 8px;font-size:12px}
-main{max-width:1280px;margin:0 auto;padding:24px 20px 64px}
-.note{background:var(--drop-soft);border-radius:8px;padding:10px 14px;margin:0 0 16px}
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;font-weight:800;font-size:16px;letter-spacing:-.01em}
+.logo .dots{display:inline-flex;gap:3px}
+.logo .dots i{width:8px;height:8px;border-radius:50%}
+.newbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--brand);color:var(--on-brand);border:0;border-radius:10px;padding:11px 12px;font-weight:700;cursor:pointer;text-decoration:none;margin:0 2px 18px}
+.newbtn:hover{filter:brightness(1.08)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;text-decoration:none;color:var(--muted);font-weight:600}
+.nav a:hover{background:var(--sunk);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--brand-soft);color:var(--brand)}
+.nav .count{margin-left:auto;font-size:12px;font-weight:700;background:var(--c-ingest-bg);color:var(--c-ingest);border-radius:999px;padding:1px 8px}
+.me{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:800}
+.me .who{min-width:0;flex:1}
+.me .who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .who span{font-size:12px;color:var(--muted)}
+.iconbtn{border:0;background:transparent;color:var(--muted);border-radius:8px;padding:7px;cursor:pointer;display:inline-flex}
+.iconbtn:hover{background:var(--sunk);color:var(--ink)}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:14px 32px;display:flex;align-items:center;gap:12px}
+.topbar .mo{display:none}
+.mlogo{display:none;font-weight:800;align-items:center;gap:8px}
+.search{position:relative;margin-left:auto;width:min(380px,100%)}
+.search input[type=search]{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px 9px 38px;min-height:40px}
+.search svg{position:absolute;left:12px;top:11px;color:var(--faint)}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;max-height:360px;overflow:auto;z-index:30}
+.results button{all:unset;box-sizing:border-box;display:flex;width:100%;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer}
+.results button:hover,.results button.on{background:var(--sunk)}
+.results small{color:var(--muted);margin-left:auto}
+.content{padding:8px 32px 72px;max-width:1240px;width:100%}
+.note{background:var(--c-ingest-bg);color:var(--ink);border-radius:10px;padding:10px 14px;margin:0 0 16px}
 .note:empty{display:none}
-h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.015em}
-h2{font-size:18px;margin:0 0 12px}
-h3{font-size:15px;margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 20px}
+
+h1{font-size:28px;line-height:1.2;margin:0;letter-spacing:-.02em;font-weight:800}
+h2{font-size:18px;margin:0;letter-spacing:-.01em;font-weight:700}
+h3{font-size:15px;margin:0;font-weight:700}
+.lede{color:var(--muted);margin:6px 0 0;max-width:70ch}
+.muted{color:var(--muted)}
 .small{font-size:13px;color:var(--muted)}
 .pre{white-space:pre-wrap;overflow-wrap:anywhere}
-.panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:20px}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
-@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.pagehead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:8px 0 24px}
+.pagehead .grow{flex:1;min-width:260px}
 
-.field{display:block;margin:0 0 14px}
-.field > span{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
-.field > span b{color:var(--drop);font-weight:400}
-input[type=text],input[type=url],input[type=date],input[type=search],input[type=email],select,textarea{width:100%;background:var(--surface);border:1px solid var(--rule-strong);border-radius:6px;padding:8px 10px;min-height:38px}
-textarea{min-height:80px;resize:vertical;line-height:1.45}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-@media (max-width:560px){.row2,.row3{grid-template-columns:1fr}}
-.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule-strong);background:var(--surface);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:700;text-decoration:none}
-.btn.primary{background:var(--fill);border-color:var(--fill);color:var(--surface)}
-.btn.ok{background:var(--s-done);border-color:var(--s-done);color:#fff}
-.btn.quiet{border-color:transparent;background:transparent;color:var(--muted);padding:6px 8px}
-.btn.danger{color:var(--drop);border-color:var(--drop)}
+/* ---------- buttons, fields, pills ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);background:var(--surface);border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:650;text-decoration:none;min-height:38px;white-space:nowrap}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.go{background:var(--c-done);border-color:var(--c-done);color:#fff}
+.btn.warn{background:var(--surface);border-color:var(--c-ingest);color:var(--c-ingest)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--sunk);color:var(--ink)}
+.btn.danger{border-color:transparent;color:var(--danger);background:transparent}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.err{color:var(--drop);font-size:14px;margin:0 0 10px}
+.btn.sm{min-height:32px;padding:5px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:block;margin:0 0 14px}
+label.f > span,.flabel{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:0 0 6px}
+input[type=text],input[type=url],input[type=date],input[type=email],input[type=search],select,textarea{width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:9px;padding:9px 12px;min-height:40px}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:620px){.g2,.g3{grid-template-columns:1fr}}
+.err{color:var(--danger);font-size:14px;margin:0 0 12px}
 .err:empty{display:none}
 
-/* Progress bubbles: received → ingested → checked */
-.prog{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
-.prog i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--drop);display:inline-block;flex:none}
-.prog i.on{background:var(--fill);border-color:var(--fill)}
-.prog i.q{border-style:dashed;border-color:var(--rule-strong)}
-.prog .lbl{margin-left:6px;font-size:14px;font-weight:700;white-space:nowrap}
-.bigprog{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 4px;position:relative}
-.bigprog div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--muted);text-align:center}
-.bigprog .b{width:28px;height:28px;border-radius:50%;border:2px solid var(--drop);background:var(--surface);position:relative;z-index:1}
-.bigprog .on .b{background:var(--fill);border-color:var(--fill)}
-.bigprog .on{color:var(--ink);font-weight:700}
-.bigprog .q .b{border-style:dashed;border-color:var(--rule-strong)}
-.bigprog::before{content:"";position:absolute;top:14px;left:16.6%;right:16.6%;height:2px;background:var(--rule)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px 3px 8px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.p-await{background:var(--c-await-bg);color:var(--c-await)}
+.p-ingest{background:var(--c-ingest-bg);color:var(--c-ingest)}
+.p-check{background:var(--c-check-bg);color:var(--c-check)}
+.p-done{background:var(--c-done-bg);color:var(--c-done)}
+.p-decide{background:var(--c-decide-bg);color:var(--c-decide)}
+.chip{display:inline-flex;align-items:center;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip.prio{background:var(--c-ingest-bg);color:var(--c-ingest)}
 
-/* KPIs */
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 24px}
-@media (max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-.kpi:hover{border-color:var(--rule-strong)}
-.kpi:focus-visible{outline:2px solid var(--focus)}
-.kpi .n{font-size:30px;font-weight:700;line-height:1.1}
-.kpi .t{font-size:14px;color:var(--muted)}
-.kpi .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.panel-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.panel-h h2{flex:1}
+.panel-b{padding:16px 20px}
 
-/* Tables */
-.table{background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
-.tr{display:grid;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--rule)}
-.tr:first-child{border-top:0}
-.tr.head{font-size:13px;color:var(--muted);padding-top:9px;padding-bottom:9px;background:var(--paper)}
-.tr.click{cursor:pointer}
-.tr.click:hover{background:var(--paper)}
-.num{text-align:right}
-.num.z{color:var(--rule-strong)}
-.st-table .tr{grid-template-columns:minmax(0,2.4fr) 90px repeat(5,minmax(60px,.6fr)) 110px}
-@media (max-width:900px){.st-table .tr{grid-template-columns:minmax(0,1fr) repeat(4,48px)}.st-table .hide-m{display:none}}
-.q-table .tr{grid-template-columns:44px minmax(0,1fr) 220px 120px 110px}
-@media (max-width:900px){.q-table .tr{grid-template-columns:40px minmax(0,1fr)}.q-table .tr > .c3,.q-table .tr > .c4,.q-table .tr > .c5{grid-column:2}.q-table .head{display:none}}
-.q-table.compact .tr{grid-template-columns:44px minmax(0,1fr)}
-.inv .tr{grid-template-columns:minmax(0,1fr) 110px 250px}
-@media (max-width:760px){.q-table.compact .tr{grid-template-columns:44px minmax(0,1fr)}
-.inv .tr{grid-template-columns:1fr}}
-.sname{font-weight:700}
-.sub2{color:var(--muted);font-size:14px}
-.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.prio{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--drop);display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--drop);font-size:13px}
-.prio.none{border-style:dashed;border-color:var(--rule-strong);color:var(--muted)}
-.ay-h{display:flex;align-items:baseline;gap:10px;margin:22px 0 8px}
-.ay-h h3{margin:0;font-size:16px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
-.filters select{width:auto;min-width:150px}
+/* ---------- the pipeline (signature element) ---------- */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:0 0 14px}
+.stage{all:unset;box-sizing:border-box;cursor:pointer;position:relative;padding:20px 22px 18px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line)}
+.stage:last-child{border-right:0}
+.stage:hover{background:var(--sunk)}
+.stage:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.stage .bar{position:absolute;left:0;right:0;top:0;height:4px}
+.stage .t{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.stage .n{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 2px}
+.stage .w{font-size:13px;color:var(--muted)}
+.stage .arrow{position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;z-index:2;color:var(--faint)}
+.stage .arrow svg{width:12px;height:12px}
+@media (max-width:860px){.pipe{grid-template-columns:repeat(2,1fr)}.stage:nth-child(2){border-right:0}.stage:nth-child(-n+2){border-bottom:1px solid var(--line)}.stage .arrow{display:none}.stage .n{font-size:32px}}
+.decide-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--c-decide-bg);border-radius:14px;padding:14px 18px;margin:0 0 28px}
+.decide-banner .n{font-size:24px;font-weight:800;color:var(--c-decide)}
+.decide-banner p{margin:0;flex:1;min-width:220px}
+
+/* segmented progress bar per school */
+.sbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--sunk);min-width:80px}
+.sbar i{display:block;height:100%}
+.sbar.big{height:14px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.legend button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px;font-size:13px;font-weight:650;background:var(--surface)}
+.legend button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.legend button:focus-visible{outline:2px solid var(--brand)}
+.legend b{font-weight:800}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+
+/* lists */
+.list{list-style:none;margin:0;padding:0}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:13px 20px;border-top:1px solid var(--line);cursor:pointer}
+.li:first-child{border-top:0}
+.li:hover{background:var(--sunk)}
+.li:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.li .t{font-weight:650;overflow-wrap:anywhere}
+.li .m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--muted)}
+.li .r{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.srow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(120px,1fr) repeat(3,64px);gap:16px;align-items:center;padding:13px 20px;border-top:1px solid var(--line);cursor:pointer}
+.srow:first-child{border-top:0}
+.srow:hover{background:var(--sunk)}
+.srow:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.srow .nm b{display:block;font-weight:700}
+.srow .nm span{font-size:13px;color:var(--muted)}
+.srow .k{text-align:right;font-weight:700}
+.srow .k.z{color:var(--line2);font-weight:500}
+.shead{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(120px,1fr) repeat(3,64px);gap:16px;padding:10px 20px;font-size:12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
+.shead span:nth-child(n+3){text-align:right}
+@media (max-width:720px){.srow,.shead{grid-template-columns:minmax(0,1fr) 54px 54px}.srow .bar-c,.shead .bar-c,.srow .k.hide,.shead .hide{display:none}}
+.group-h{display:flex;align-items:center;gap:10px;padding:14px 20px 10px;background:var(--sunk);border-top:1px solid var(--line)}
+.group-h:first-child{border-top:0}
+.group-h b{font-weight:700}
+.group-h .sp{flex:1}
+.empty{padding:36px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}.cols .first-m{order:-1}}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 10px;width:max-content;max-width:100%}
+.tabs button{border:0;background:transparent;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:650;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.tabs .n{font-size:12px;opacity:.8}
+.explain{color:var(--muted);margin:0 0 16px;font-size:14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .filters input[type=search]{flex:1;min-width:200px;width:auto}
-.seg{display:flex;gap:4px;flex-wrap:wrap}
-.seg button{border:1px solid var(--rule-strong);background:var(--surface);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px}
-.seg button[aria-pressed="true"]{background:var(--fill);color:var(--surface);border-color:var(--fill)}
-.seg .n{opacity:.7;margin-left:4px}
-.empty{color:var(--muted);padding:14px 0}
+.filters select{width:auto;min-width:150px}
 
-/* Log form lines */
-.line{display:grid;grid-template-columns:130px minmax(0,1fr) 36px;gap:8px;align-items:start;margin-bottom:8px}
-@media (max-width:560px){.line{grid-template-columns:1fr 36px}.line select{grid-column:1 / -1}}
-.checks{display:grid;gap:6px;margin:4px 0 14px}
-.checks label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
-.checks input{margin-top:3px}
+/* school page */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;margin:4px 0 10px}
+.back:hover{color:var(--ink)}
+.hero{padding:22px 24px;margin:0 0 20px}
+.hero .top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.hero .top .grow{flex:1;min-width:240px}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.facts div{font-size:13px;color:var(--muted)}
+.facts b{display:block;font-size:20px;color:var(--ink);font-weight:800}
+.facts p{margin:0;flex-basis:100%;font-size:13px}
+.ay{display:flex;align-items:baseline;gap:10px;margin:24px 0 10px}
+.ay h3{font-size:16px}
+details.more{margin-top:24px}
+details.more summary{cursor:pointer;font-weight:650;color:var(--muted)}
+.menu{position:relative}
+.menu-pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;min-width:200px;z-index:15}
+.menu-pop button{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 12px;border-radius:8px;cursor:pointer}
+.menu-pop button:hover{background:var(--sunk)}
 
-/* Received list */
-.rlist{list-style:none;margin:0;padding:0}
-.rlist li{border-top:1px solid var(--rule);padding:10px 0}
-.rlist li:first-child{border-top:0}
-.linkbtn{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px}
-.linkbtn:focus-visible{outline:2px solid var(--focus)}
-.dayhead{display:flex;align-items:center;gap:6px;margin:0 0 10px;flex-wrap:wrap}
-.dayhead h2{margin:0;flex:1}
-.dayhead input{width:auto;min-height:34px;padding:4px 8px}
-.summary textarea{background:var(--paper);font-size:14px;min-height:120px}
+/* log form */
+.steps{counter-reset:s}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:22px 24px;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.step .num{width:30px;height:30px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:800;display:flex;align-items:center;justify-content:center}
+.step h3{margin:4px 0 14px;font-size:16px}
+.line{display:grid;grid-template-columns:140px minmax(0,1fr) 40px;gap:8px;margin-bottom:8px}
+@media (max-width:560px){.line{grid-template-columns:1fr 40px}.line select{grid-column:1/-1}}
+.checks{display:grid;gap:8px;margin:2px 0 6px}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.checks input{margin-top:4px}
+.formfoot{display:flex;gap:10px;align-items:center;padding:18px 24px;border-top:1px solid var(--line);background:var(--sunk);border-radius:0 0 16px 16px}
 
-/* School page */
-.shead{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
-.shead .grow{flex:1;min-width:240px}
-.minis{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 0}
-.minis div{font-size:14px;color:var(--muted)}
-.minis b{font-size:20px;color:var(--ink);margin-right:4px}
-details.old{margin-top:24px}
-details.old summary{cursor:pointer;font-weight:700}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(16,19,26,.38);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--surface);z-index:41;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.dh{display:flex;gap:12px;align-items:flex-start;padding:18px 22px 14px}
+.dh .grow{flex:1;min-width:0}
+.dh .sch{font-size:13px;color:var(--muted);font-weight:650;text-decoration:none}
+.dh .sch:hover{text-decoration:underline}
+.dh h2{font-size:19px;margin-top:4px;overflow-wrap:anywhere}
+.db{overflow:auto;padding:4px 22px 40px;flex:1}
+.sec{margin:0 0 22px}
+.sec > h3{margin:0 0 10px}
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);position:relative;margin:6px 0 18px}
+.stepper::before{content:"";position:absolute;left:16.6%;right:16.6%;top:13px;height:2px;background:var(--line)}
+.stepper div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--faint);position:relative;text-align:center}
+.stepper .b{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);background:var(--surface);display:flex;align-items:center;justify-content:center}
+.stepper .on{color:var(--ink);font-weight:700}
+.stepper .on .b{background:var(--c-done);border-color:var(--c-done);color:#fff}
+.stepper .now .b{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.stepper .b svg{width:14px;height:14px}
+.next{border-radius:14px;padding:16px;background:var(--sunk)}
+.next h3{margin:0 0 4px}
+.next p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.next textarea{min-height:64px;margin-bottom:10px}
+details.box{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details.box summary{cursor:pointer;padding:12px 0;font-weight:700}
+details.box[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:0 0 16px;position:relative}
+.feed li::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
+.feed li:last-child::before{display:none}
+.feed .d{width:22px;height:22px;border-radius:50%;background:var(--sunk);border:2px solid var(--line2)}
+.feed .k{font-weight:700}
+.feed .w{font-size:13px;color:var(--muted)}
+.feed p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap}
 
-/* Drawer */
-.scrim{position:fixed;inset:0;background:rgba(10,12,16,.35);z-index:20}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--surface);z-index:21;box-shadow:var(--shadow);display:flex;flex-direction:column}
-.dhead{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--rule)}
-.dhead h2{margin:0;font-size:19px}
-.dhead .x{margin-left:auto}
-.dbody{overflow:auto;padding:16px 20px 32px;flex:1}
-.section{margin:0 0 22px}
-.actbox{background:var(--paper);border-radius:10px;padding:14px;margin:10px 0 0}
-.timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--rule);margin-left:6px}
-.timeline li{position:relative;padding:0 0 14px 18px}
-.timeline li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--rule-strong)}
-.timeline li.k-received::before,.timeline li.k-completed::before{background:var(--fill);border-color:var(--fill)}
-.timeline li.k-sentback::before{border-color:var(--drop)}
-.timeline .when{font-size:13px;color:var(--muted)}
-.timeline .kind{font-weight:700}
-.timeline .txt{white-space:pre-wrap;margin:2px 0 0;overflow-wrap:anywhere}
-.tl-sep{padding-left:18px;color:var(--muted);font-size:13px;margin:4px 0 12px}
-.linkrow{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+/* gate & toast */
+.gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+.gatecard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px;max-width:420px;width:100%}
+.gatecard h1{font-size:24px;margin:16px 0 8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:11px 18px;border-radius:10px;z-index:70;font-weight:650;box-shadow:var(--shadow);max-width:90vw}
+.mt{margin-top:20px}
 
-.gate{position:fixed;inset:0;z-index:50;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:24px}
-.gatecard{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:28px;max-width:440px;width:100%}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fill);color:var(--surface);padding:10px 16px;border-radius:8px;z-index:60;font-weight:700;box-shadow:var(--shadow);max-width:90vw}
-.mtable .tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 160px 90px}
-@media (max-width:700px){.mtable .tr{grid-template-columns:1fr}}
+/* mobile */
+.bottom{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .topbar{padding:12px 16px}
+  .mlogo{display:flex}
+  .topbar .mo:not([hidden]){display:inline-flex}
+  .content{padding:4px 16px 96px}
+  .bottom{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottom a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:650;color:var(--muted);text-decoration:none;padding:6px 0;border-radius:8px}
+  .bottom a[aria-current="page"]{color:var(--brand)}
+  .search{width:auto;flex:1;max-width:none}
+  h1{font-size:24px}
+}
+@media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}}
 </style>
 </head>
 <body>
-<header class="top"><div class="topin">
-  <div class="brand"><span class="mark" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>Exam data intake</div>
-  <nav class="tabs" aria-label="Views">
-    <a href="#dashboard" data-view="dashboard">Dashboard</a>
-    <a href="#log" data-view="log" id="logTab">Log data</a>
-    <a href="#queue" data-view="queue">Work queue</a>
-    <a href="#schools" data-view="schools">Schools</a>
-    <a href="#team" data-view="team" id="teamTab" hidden>Team</a>
-  </nav>
-  <div class="userbox" id="userBox" hidden><span id="userName"></span><span class="role-pill" id="userRole"></span><button class="btn quiet" type="button" id="signOutBtn">Sign out</button></div>
-</div></header>
-
-<main>
-  <p class="note" id="sysNote" role="status"></p>
-  <section id="view"></section>
-</main>
+<div class="app">
+  <aside class="side" aria-label="Main navigation">
+    <div class="logo"><span class="dots" aria-hidden="true"><i style="background:var(--c-ingest)"></i><i style="background:var(--c-check)"></i><i style="background:var(--c-done)"></i></span>iAspire data tracker</div>
+    <a class="newbtn" href="#log" id="newBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log new data</a>
+    <nav class="nav" id="nav">
+      <a href="#home" data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+      <a href="#todo" data-v="todo"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To do<span class="count" id="todoCount" hidden></span></a>
+      <a href="#schools" data-v="schools"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>Schools</a>
+      <a href="#team" data-v="team" id="teamNav" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Team</a>
+    </nav>
+    <div class="me" id="meBox" hidden>
+      <div class="avatar" id="meAvatar"></div>
+      <div class="who"><b id="meName"></b><span id="meRole"></span></div>
+      <button class="iconbtn" type="button" id="signOutBtn" title="Sign out" aria-label="Sign out"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></svg></button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="mlogo"><span class="logo" style="padding:0"><span class="dots" aria-hidden="true"><i style="background:var(--c-ingest)"></i><i style="background:var(--c-check)"></i><i style="background:var(--c-done)"></i></span></span></div>
+      <div class="search" role="search">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+        <input type="search" id="gsearch" placeholder="Find a school" autocomplete="off" aria-label="Find a school" aria-controls="gresults">
+        <div class="results" id="gresults" hidden role="listbox"></div>
+      </div>
+      <button type="button" id="mSignOut" class="iconbtn mo" title="Sign out" aria-label="Sign out" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></svg></button>
+    </div>
+    <main class="content">
+      <p class="note" id="sysNote" role="status"></p>
+      <section id="view"></section>
+    </main>
+  </div>
+</div>
+<nav class="bottom" id="bottom" aria-label="Main navigation">
+  <a href="#home" data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+  <a href="#todo" data-v="todo"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To do</a>
+  <a href="#schools" data-v="schools"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>Schools</a>
+  <a href="#log" data-v="log" id="mLog"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Log data</a>
+</nav>
 
 <div class="gate" id="gate" hidden><div class="gatecard">
-  <div class="brand" style="margin-bottom:12px"><span class="mark" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>Exam data intake</div>
-  <p id="gateMsg">Sign in with your work Google account to open the tracker.</p>
-  <div class="actions"><button class="btn primary" type="button" id="signInBtn">Sign in with Google</button><button class="btn" type="button" id="gateSignOut" hidden>Use a different account</button></div>
+  <span class="logo" style="padding:0"><span class="dots" aria-hidden="true"><i style="background:var(--c-ingest)"></i><i style="background:var(--c-check)"></i><i style="background:var(--c-done)"></i></span>iAspire data tracker</span>
+  <h1>Sign in</h1>
+  <p class="muted" id="gateMsg">Use your EduBrisk Google account.</p>
+  <div class="row mt"><button class="btn primary" type="button" id="signInBtn">Sign in with Google</button><button class="btn" type="button" id="gateSignOut" hidden>Use a different account</button></div>
 </div></div>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle"></aside>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script type="module">
-/* ===== Paste your Firebase web app config here (Firebase console → Project settings → Your apps) ===== */
+/* ===== Firebase project ===== */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCAwhiz1ok7_F2SLj3sViWBytKhlwcE-VU",
   authDomain: "iaspiredatastatus.firebaseapp.com",
@@ -227,9 +342,7 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "100569088",
   appId: "1:100569088:web:f3897b5abcbca77eec88e5"
 };
-/* Optional: only let Google accounts from this domain sign in, e.g. "yourcompany.com". Leave "" to allow any account on the team list. */
 const ALLOWED_DOMAIN = "";
-/* Who new data is assigned to by default */
 const DEFAULT_ASSIGNEE = "Unni";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -239,32 +352,31 @@ import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, on
 (() => {
 "use strict";
 
-/* ---------- vocabulary ---------- */
+/* ---------- plain-language statuses (stored values unchanged) ---------- */
 const ST = {
-  "Awaiting school": {label:"Awaiting from school", color:"var(--s-wait)", steps:0},
-  "Open":            {label:"Yet to ingest",        color:"var(--s-open)", steps:1},
-  "To check":        {label:"Yet to check",         color:"var(--s-check)", steps:2},
-  "Completed":       {label:"Completed",            color:"var(--s-done)", steps:3},
-  "Not tracked":     {label:"Not confirmed", color:"var(--s-nt)", steps:1, unknown:true}
+  "Awaiting school": {label:"Awaited from school", short:"Awaited", cls:"p-await", color:"var(--c-await)", steps:0, who:"The school hasn’t sent this yet."},
+  "Open":            {label:"To ingest", short:"To ingest", cls:"p-ingest", color:"var(--c-ingest)", steps:1, who:"Received. Waiting for Unni to ingest it into iAspire."},
+  "To check":        {label:"To check", short:"To check", cls:"p-check", color:"var(--c-check)", steps:2, who:"Ingested. Waiting for the EB team to check it in iAspire."},
+  "Completed":       {label:"Done", short:"Done", cls:"p-done", color:"var(--c-done)", steps:3, who:"Ingested and checked."},
+  "Not tracked":     {label:"Needs a decision", short:"Decide", cls:"p-decide", color:"var(--c-decide)", steps:1, who:"Received, but it isn’t clear whether it needs ingesting."}
 };
-const UPD = {received:"Data received", comment:"Comment", ingested:"Ingested", completed:"Checked and completed", sentback:"Sent back for re-ingestion", reopened:"Reopened", status:"Status changed", instruction:"Ingestion instruction", eb:"EduBrisk comment", unni:"Unni’s comment", remark:"Remark"};
-const ROLES = {admin:"Admin", eb:"EB team", ingestion:"Ingestion", viewer:"Viewer"};
-const REGIONS = ["India","UAE","Saudi Arabia","Other"];
+const ORDER=["Open","To check","Not tracked","Awaiting school","Completed"];
+const UPD={received:"Data received",comment:"Comment",ingested:"Marked ingested",completed:"Checked and done",sentback:"Sent back to ingestion",reopened:"Reopened",status:"Status changed",instruction:"Ingestion note",eb:"EduBrisk comment",unni:"Unni’s comment",remark:"Remark"};
+const ROLES={admin:"Admin",eb:"EB team",ingestion:"Ingestion",viewer:"Viewer"};
+const REGIONS=["India","UAE","Saudi Arabia","Other"];
 
-const S = { schools:new Map(), items:new Map(), updates:new Map(), members:new Map(),
-  loaded:{schools:false,items:false,updates:false}, me:null, meName:"", role:null,
-  view:"dashboard", param:null, day:null, drawer:null,
-  q:{tab:"Open", region:"", text:"", assignee:""}, dash:{region:"", text:""}, logPrefill:null };
+const S={schools:new Map(),items:new Map(),updates:new Map(),members:new Map(),loaded:{schools:false,items:false,updates:false},
+  me:null,meName:"",role:null,view:"home",param:null,day:null,drawer:null,
+  todo:{tab:null,region:"",text:""},sl:{region:"",text:""},sch:{filter:""},logPrefill:null};
 let fs=null;
 
 /* ---------- helpers ---------- */
 const pad=n=>String(n).padStart(2,"0");
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
-const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fmt=iso=>{if(!iso)return "";const [y,m,d]=iso.slice(0,10).split("-");return `${+d} ${MONTHS[+m-1]} ${y}`;};
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt=iso=>{if(!iso)return "";const [y,m,d]=iso.slice(0,10).split("-");return `${+d} ${MON[+m-1]} ${y}`;};
 const fmtDMY=iso=>{if(!iso)return "";const [y,m,d]=iso.split("-");return `${d}-${m}-${y}`;};
 const shiftDay=(iso,n)=>{const [y,m,d]=iso.split("-").map(Number);const t=new Date(y,m-1,d+n);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;};
-const daysSince=iso=>{ if(!iso) return null; const [y,m,d]=iso.slice(0,10).split("-").map(Number); return Math.round((new Date(todayISO())-new Date(y,m-1,d))/86400000); };
 const safeUrl=u=>(typeof u==="string"&&/^https:\/\//i.test(u.trim()))?u.trim():null;
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"school";
 const nowISO=()=>new Date().toISOString();
@@ -272,561 +384,506 @@ function h(tag,attrs,...kids){
   const el=document.createElement(tag);
   if(attrs) for(const [k,v] of Object.entries(attrs)){
     if(v==null||v===false) continue;
-    if(k==="class") el.className=v;
-    else if(k.startsWith("on")) el.addEventListener(k.slice(2),v);
-    else if(k==="text") el.textContent=v;
-    else if(k==="value") el.value=v;
-    else el.setAttribute(k,v===true?"":v);
+    if(k==="class") el.className=v; else if(k.startsWith("on")) el.addEventListener(k.slice(2),v);
+    else if(k==="text") el.textContent=v; else if(k==="value") el.value=v; else el.setAttribute(k,v===true?"":v);
   }
   for(const c of kids.flat()){ if(c==null||c===false) continue; el.append(c instanceof Node?c:document.createTextNode(String(c))); }
   return el;
 }
-const link=(url,label)=>{const u=safeUrl(url);return u?h("a",{href:u,target:"_blank",rel:"noopener noreferrer"},label):null;};
-let toastT;
-function toast(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800);}
+const ICON={
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  sheet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
+  arrow:'<path d="M9 6l6 6-6 6"/>', back:'<path d="M15 6l-6 6 6 6"/>', check:'<path d="M5 12l5 5 9-10"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>', copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
+};
+const icon=(n,sz)=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","i");s.setAttribute("aria-hidden","true");if(sz){s.style.width=sz+"px";s.style.height=sz+"px";}s.innerHTML=ICON[n];return s;};
+const extLink=(url,label,ic="ext")=>{const u=safeUrl(url);return u?h("a",{class:"btn sm",href:u,target:"_blank",rel:"noopener noreferrer"},icon(ic,16),label):null;};
+let toastT; function toast(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800);}
 const note=m=>document.getElementById("sysNote").textContent=m||"";
-function errMsg(e){
-  const c=e&&e.code;
-  if(c==="permission-denied") return "That wasn’t saved: your role doesn’t allow this change.";
-  if(c==="resource-exhausted") return "Too many changes at once. Wait a few seconds, then try again.";
-  return "That wasn’t saved. Check your connection and try again.";
-}
+function errMsg(e){const c=e&&e.code; if(c==="permission-denied") return "Not saved: your role can’t make this change."; if(c==="resource-exhausted") return "Too many changes at once. Wait a moment and try again."; return "Not saved. Check your connection and try again.";}
 async function write(fn,ok){
   try{ await fn(); if(ok) toast(ok); return true; }
-  catch(e){
-    if(e&&e.code==="unavailable"){ await new Promise(r=>setTimeout(r,500+Math.random()*700)); try{ await fn(); if(ok) toast(ok); return true; }catch(e2){ toast(errMsg(e2)); return false; } }
-    console.error(e); toast(errMsg(e)); return false;
-  }
+  catch(e){ if(e&&e.code==="unavailable"){ await new Promise(r=>setTimeout(r,700)); try{ await fn(); if(ok) toast(ok); return true; }catch(e2){ toast(errMsg(e2)); return false; } } console.error(e); toast(errMsg(e)); return false; }
 }
-const can = {
-  write: ()=>["admin","eb","ingestion"].includes(S.role),
-  eb:    ()=>["admin","eb"].includes(S.role),
-  ingest:()=>["admin","ingestion"].includes(S.role),
-  admin: ()=>S.role==="admin"
-};
+const can={write:()=>["admin","eb","ingestion"].includes(S.role),eb:()=>["admin","eb"].includes(S.role),ingest:()=>["admin","ingestion"].includes(S.role),admin:()=>S.role==="admin"};
 const school=id=>S.schools.get(id)||{name:"Unknown school",short:"Unknown school"};
 const sName=id=>{const s=school(id);return s.short||s.name;};
 const isLoaded=()=>S.loaded.schools&&S.loaded.items&&S.loaded.updates;
-const ayKey=a=>a||"";
-const ayOptions=()=>{ const y=new Date().getFullYear(); const list=[]; for(let a=y+1;a>=2021;a--) list.push(`${a-1}-${String(a).slice(2)}`); return list; };
+const ayOptions=()=>{const y=new Date().getFullYear();const l=[];for(let a=y+1;a>=2021;a--) l.push(`${a-1}-${String(a).slice(2)}`);return l;};
+const pill=st=>{const s=ST[st]||ST.Open;return h("span",{class:`pill ${s.cls}`},s.label);};
+const greet=()=>{const hr=new Date().getHours();return hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";};
 
-/* status → progress bubbles */
-function prog(status, withLabel=true){
-  const st=ST[status]||ST.Open; const w=h("span",{class:"prog","aria-label":st.label,title:st.label});
-  for(let i=0;i<3;i++) w.append(h("i",{class: i<st.steps ? "on" : (st.unknown&&i>0?"q":null),"aria-hidden":"true"}));
-  if(withLabel) w.append(h("span",{class:"lbl",style:`color:${st.color}`},st.label));
-  return w;
+function counts(filterFn){
+  const c={Open:0,"To check":0,Completed:0,"Awaiting school":0,"Not tracked":0,total:0,last:null};
+  for(const [,it] of S.items){ if(filterFn&&!filterFn(it)) continue; if(c[it.status]!=null) c[it.status]++; c.total++; if(it.receivedOn&&(!c.last||it.receivedOn>c.last)) c.last=it.receivedOn; }
+  return c;
 }
-function bigProg(status){
-  const st=ST[status]||ST.Open;
-  return h("div",{class:"bigprog","aria-label":`Progress: ${st.label}`},
-    ["Received","Ingested","Checked"].map((l,i)=>h("div",{class: i<st.steps?"on":(st.unknown&&i>0?"q":null)},h("span",{class:"b","aria-hidden":"true"}),l)));
+function perSchool(){
+  const m=new Map();
+  for(const [id] of S.schools) m.set(id,{Open:0,"To check":0,Completed:0,"Awaiting school":0,"Not tracked":0,total:0,last:null});
+  for(const [,it] of S.items){ const c=m.get(it.schoolId); if(!c) continue; if(c[it.status]!=null) c[it.status]++; c.total++; if(it.receivedOn&&(!c.last||it.receivedOn>c.last)) c.last=it.receivedOn; }
+  return m;
 }
-
-/* counts per school */
-function stats(){
-  const per=new Map(); const tot={Open:0,"To check":0,Completed:0,"Awaiting school":0,"Not tracked":0};
-  for(const [,s] of S.schools) per.set(s.__id,{received:0,Open:0,"To check":0,Completed:0,"Awaiting school":0,"Not tracked":0,last:null});
-  for(const [,it] of S.items){
-    const p=per.get(it.schoolId)||(per.set(it.schoolId,{received:0,Open:0,"To check":0,Completed:0,"Awaiting school":0,"Not tracked":0,last:null}),per.get(it.schoolId));
-    if(p[it.status]!=null) p[it.status]++; if(tot[it.status]!=null) tot[it.status]++;
-    if(it.status!=="Awaiting school") p.received++;
-    if(it.receivedOn&&(!p.last||it.receivedOn>p.last)) p.last=it.receivedOn;
-  }
-  return {per,tot};
+function sbar(c,big){
+  const b=h("div",{class:`sbar${big?" big":""}`,role:"img","aria-label":ORDER.map(k=>`${c[k]} ${ST[k].label.toLowerCase()}`).join(", ")});
+  const tot=c.total||0; if(!tot) return b;
+  ["Completed","To check","Open","Not tracked","Awaiting school"].forEach(k=>{ if(c[k]) b.append(h("i",{style:`width:${(c[k]/tot*100).toFixed(2)}%;background:${ST[k].color}`})); });
+  return b;
 }
 
 /* ---------- routing ---------- */
 function setView(){
-  let v=(location.hash||"#dashboard").slice(1); S.param=null;
+  let v=(location.hash||"#home").slice(1); S.param=null;
   if(v.startsWith("school-")){ S.param=v.slice(7); v="school"; }
-  if(!["dashboard","log","queue","schools","school","team"].includes(v)) v="dashboard";
-  if(v==="team"&&!can.admin()) v="dashboard";
-  if(v==="log"&&!can.eb()) v="dashboard";
+  if(!["home","todo","schools","school","log","team"].includes(v)) v="home";
+  if(v==="team"&&!can.admin()) v="home";
+  if(v==="log"&&!can.eb()) v="home";
+  if(v==="school"&&S.view!=="school") S.sch.filter="";
   S.view=v; if(S.drawer) closeDrawer();
-  document.querySelectorAll("nav.tabs a").forEach(a=>{ const on=a.dataset.view===v||(v==="school"&&a.dataset.view==="schools"); on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"); });
-  render(true);
+  document.querySelectorAll("#nav a,#bottom a").forEach(a=>{ const on=a.dataset.v===v||(v==="school"&&a.dataset.v==="schools"); on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"); });
+  window.scrollTo(0,0); render(true);
 }
 window.addEventListener("hashchange",setView);
 const go=hash=>{ if(location.hash===hash) setView(); else location.hash=hash; };
 
-/* ---------- render ---------- */
-let rq=false, force=false;
+let rq=false,force=false;
 function render(f){
-  if(f) force=true;
-  if(rq) return; rq=true;
+  if(f) force=true; if(rq) return; rq=true;
   requestAnimationFrame(()=>{ rq=false; const fr=force; force=false;
-    const root=document.getElementById("view");
-    const ae=document.activeElement;
-    const typing = ae && root.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-    if(S.view==="log"){ if(fr||!root.querySelector("#logForm")) renderLog(root); else refreshLogSide(); }
+    const root=document.getElementById("view"); const ae=document.activeElement;
+    const typing=ae&&root.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    const c=counts(); const todo=c.Open+c["To check"]; const tc=document.getElementById("todoCount"); tc.hidden=!todo; tc.textContent=todo;
+    if(S.view==="log"){ if(fr||!root.querySelector("#logForm")) renderLog(root); else refreshLog(); }
     else if(!typing||fr){
-      root.replaceChildren();
-      ({dashboard:renderDashboard,queue:renderQueue,schools:renderSchools,school:renderSchool,team:renderTeam})[S.view](root);
-      if(typing&&ae.id){ const n=document.getElementById(ae.id); if(n){ n.focus(); if(n.setSelectionRange&&n.value!=null) try{n.setSelectionRange(n.value.length,n.value.length);}catch{} } }
+      root.replaceChildren(); ({home:renderHome,todo:renderTodo,schools:renderSchools,school:renderSchool,team:renderTeam})[S.view](root);
+      if(typing&&ae.id){ const n=document.getElementById(ae.id); if(n){ n.focus(); try{n.setSelectionRange(n.value.length,n.value.length);}catch{} } }
     }
     if(S.drawer) renderDrawer();
   });
 }
 
-/* ---------- Dashboard ---------- */
-function renderDashboard(root){
-  const {per,tot}=stats();
-  root.append(h("h1",null,"Dashboard"),h("p",{class:"sub"},`Where every school’s data stands, as of ${fmt(todayISO())}.`));
-  const k=(n,t,color,tab)=>h("button",{class:"kpi",type:"button",onclick:()=>{ if(tab==="schools") go("#schools"); else { S.q.tab=tab; go("#queue"); } }},
-    h("span",{class:"n"},n),h("span",{class:"t"},color?h("span",{class:"dot",style:`background:${color}`}):null,t));
-  root.append(h("div",{class:"kpis"},
-    k(S.schools.size,"Schools",null,"schools"),
-    k(tot.Open,"Yet to ingest",ST.Open.color,"Open"),
-    k(tot["To check"],"Yet to check",ST["To check"].color,"To check"),
-    k(tot.Completed,"Completed",ST.Completed.color,"Completed"),
-    k(tot["Awaiting school"],"Awaiting from schools",ST["Awaiting school"].color,"Awaiting school"),
-    k(tot["Not tracked"],"Old sheet, not confirmed",ST["Not tracked"].color,"Not tracked")));
-  // two lists
-  const top=(status,limit)=>[...S.items.entries()].filter(([,i])=>i.status===status).sort(queueSort).slice(0,limit);
-  const mini=(rows,empty)=>{ const t=h("div",{class:"table q-table compact"}); if(!rows.length) t.append(h("div",{class:"tr"},h("span"),h("span",{class:"empty"},empty))); rows.forEach(([id,it])=>t.append(qRow(id,it,true))); return t; };
-  root.append(h("div",{class:"cols",style:"margin-bottom:24px"},
-    h("div",null,h("h2",null,"Next to ingest"),mini(top("Open",6),"Nothing waiting for ingestion."),h("p",{style:"margin:8px 0 0"},h("a",{href:"#queue",onclick:()=>S.q.tab="Open"},"See all yet to ingest"))),
-    h("div",null,h("h2",null,"Waiting for EB check"),mini(top("To check",6),"Nothing waiting to be checked."),h("p",{style:"margin:8px 0 0"},h("a",{href:"#queue",onclick:()=>S.q.tab="To check"},"See all yet to check")))));
-  root.append(h("div",{class:"cols",style:"margin-bottom:24px;grid-template-columns:minmax(0,1fr)"},receivedPanel()));
-  // school table
-  const reg=h("select",{"aria-label":"Region",onchange:e=>{S.dash.region=e.target.value;render(true);}},h("option",{value:""},"All regions"),REGIONS.map(r=>h("option",{value:r},r))); reg.value=S.dash.region;
-  const srch=h("input",{type:"search",id:"dashSearch",placeholder:"Find a school",value:S.dash.text,oninput:e=>{S.dash.text=e.target.value;render(true);}});
-  root.append(h("h2",null,"By school"),h("div",{class:"filters"},srch,reg),schoolTable(per));
+/* ---------- Overview ---------- */
+function renderHome(root){
+  const c=counts();
+  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,`${greet()}, ${S.meName.split(" ")[0]}`),h("p",{class:"lede"},`Where every school’s data stands today, ${fmt(todayISO())}.`))));
+  const stage=(st,who,last)=>h("button",{class:"stage",type:"button",onclick:()=>{S.todo.tab=st;go("#todo");}},
+    h("span",{class:"bar",style:`background:${ST[st].color}`}),
+    h("span",{class:"t"},h("span",{class:"dot",style:`background:${ST[st].color}`}),ST[st].label),
+    h("span",{class:"n"},c[st].toLocaleString()),h("span",{class:"w"},who),
+    last?null:h("span",{class:"arrow","aria-hidden":"true"},icon("arrow")));
+  root.append(h("div",{class:"pipe"},
+    stage("Awaiting school","Still to come from schools"),
+    stage("Open","Unni ingests these into iAspire"),
+    stage("To check","EB team checks these in iAspire"),
+    stage("Completed","Ingested and checked",true)));
+  if(c["Not tracked"]) root.append(h("div",{class:"decide-banner"},h("span",{class:"n"},c["Not tracked"]),
+    h("p",null,h("b",null,"Need a decision. "),"Mostly PDFs and report cards where it isn’t clear whether anything needs ingesting."),
+    h("button",{class:"btn",type:"button",onclick:()=>{S.todo.tab="Not tracked";go("#todo");}},"Review them",icon("arrow",16))));
+  else root.append(h("div",{style:"height:14px"}));
+  const left=h("div",{class:"panel"});
+  const per=perSchool();
+  const rows=[...S.schools.entries()].map(([id,s])=>[id,s,per.get(id)]).filter(([,,p])=>p&&p.total)
+    .sort((a,b)=>(b[2].Open+b[2]["To check"])-(a[2].Open+a[2]["To check"])||(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name)).slice(0,10);
+  left.append(h("div",{class:"panel-h"},h("h2",null,"Schools with the most pending"),h("a",{class:"btn ghost sm",href:"#schools"},"All schools",icon("arrow",16))));
+  left.append(schoolHeader());
+  const ul=h("div"); rows.forEach(([id,s,p])=>ul.append(schoolRow(id,s,p))); if(!rows.length) ul.append(h("div",{class:"empty"},isLoaded()?"No school data yet.":"Loading…"));
+  left.append(ul);
+  const right=h("div",{class:"first-m",style:"display:grid;gap:20px"});
+  right.append(nextUp(),receivedPanel());
+  root.append(h("div",{class:"cols"},left,right));
 }
-function schoolTable(per){
-  const t=h("div",{class:"table st-table"});
-  t.append(h("div",{class:"tr head"},h("span",null,"School"),h("span",{class:"hide-m"},"Region"),h("span",{class:"num hide-m"},"Received"),h("span",{class:"num"},"To ingest"),h("span",{class:"num"},"To check"),h("span",{class:"num"},"Done"),h("span",{class:"num"},"Awaiting"),h("span",{class:"hide-m"},"Last data")));
-  const q=S.dash.text.trim().toLowerCase();
-  const rows=[...S.schools.values()].filter(s=>(!S.dash.region||(s.region||"Other")===S.dash.region)&&(!q||`${s.name} ${s.short} ${s.code||""}`.toLowerCase().includes(q)))
-    .map(s=>[s,per.get(s.__id)||{}]).sort((a,b)=>(b[1].Open||0)-(a[1].Open||0)||(b[1]["To check"]||0)-(a[1]["To check"]||0)||(a[0].short||a[0].name).localeCompare(b[0].short||b[0].name));
-  if(!rows.length) t.append(h("div",{class:"tr"},h("span",{class:"empty"},isLoaded()?"No schools match.":"Loading…")));
-  const n=(v,hide)=>h("span",{class:`num${v?"":" z"}${hide?" hide-m":""}`},v||0);
-  for(const [s,p] of rows){
-    t.append(h("div",{class:"tr click",tabindex:"0",role:"link",onclick:()=>go("#school-"+s.__id),onkeydown:e=>{if(e.key==="Enter")go("#school-"+s.__id);}},
-      h("span",null,h("div",{class:"sname"},s.short||s.name),s.short&&s.short!==s.name?h("div",{class:"small clamp"},s.name):null),
-      h("span",{class:"small hide-m"},s.region||"Other"),n(p.received,true),n(p.Open),n(p["To check"]),n(p.Completed),n(p["Awaiting school"]),
-      h("span",{class:"small hide-m"},p.last?fmt(p.last):"—")));
-  }
-  return t;
+function nextUp(){
+  const p=h("div",{class:"panel"});
+  const mine = S.role==="ingestion" ? ["Open"] : S.role==="eb" ? ["To check"] : ["Open","To check"];
+  p.append(h("div",{class:"panel-h"},h("h2",null,S.role==="ingestion"?"Your next to ingest":S.role==="eb"?"Your next to check":"Next up")));
+  const list=[...S.items.entries()].filter(([,i])=>mine.includes(i.status)).sort(itemSort).slice(0,6);
+  if(!list.length) p.append(h("div",{class:"empty"},h("b",null,"All clear"),"Nothing is waiting right now."));
+  const ul=h("div"); list.forEach(([id,it])=>ul.append(itemRow(id,it,{school:true}))); p.append(ul);
+  return p;
 }
 function receivedPanel(){
-  const day=S.day||todayISO();
-  const panel=h("div",{class:"panel"});
-  panel.append(h("div",{class:"dayhead"},
-    h("h2",null,day===todayISO()?"Received today":`Received on ${fmt(day)}`),
-    h("button",{class:"btn quiet",type:"button","aria-label":"Previous day",onclick:()=>{S.day=shiftDay(day,-1);render(true);}},"‹"),
-    h("input",{type:"date",value:day,"aria-label":"Pick a day",onchange:e=>{S.day=e.target.value||todayISO();render(true);}}),
-    h("button",{class:"btn quiet",type:"button","aria-label":"Next day",onclick:()=>{S.day=shiftDay(day,1);render(true);}},"›"),
-    day!==todayISO()?h("button",{class:"btn quiet",type:"button",onclick:()=>{S.day=todayISO();render(true);}},"Today"):null));
+  const day=S.day||todayISO(); const p=h("div",{class:"panel"});
+  p.append(h("div",{class:"panel-h"},h("h2",null,day===todayISO()?"Received today":`Received ${fmt(day)}`),
+    h("button",{class:"iconbtn",type:"button","aria-label":"Previous day",onclick:()=>{S.day=shiftDay(day,-1);render(true);}},icon("back")),
+    h("button",{class:"iconbtn",type:"button","aria-label":"Next day",disabled:day>=todayISO(),onclick:()=>{S.day=shiftDay(day,1);render(true);}},icon("arrow"))));
   const list=[];
   for(const [id,it] of S.items){
-    if(it.receivedOn===day&&it.status!=="Awaiting school"&&it.status!=="Not tracked") list.push({id,schoolId:it.schoolId,text:(it.ay?`AY ${it.ay}: `:"")+it.title, status:it.status});
-    (it.history||[]).forEach(x=>{ if(x.kind==="received"&&x.date===day&&it.receivedOn!==day) list.push({id,schoolId:it.schoolId,text:x.text,status:it.status}); });
+    if(it.receivedOn===day&&it.status!=="Awaiting school") list.push({id,schoolId:it.schoolId,text:(it.ay?`${it.ay}: `:"")+it.title});
+    (it.history||[]).forEach(x=>{ if(x.kind==="received"&&x.date===day&&it.receivedOn!==day) list.push({id,schoolId:it.schoolId,text:x.text}); });
   }
   list.sort((a,b)=>sName(a.schoolId).localeCompare(sName(b.schoolId)));
-  if(!list.length){ panel.append(h("p",{class:"empty"},day===todayISO()?"Nothing logged as received today.":"Nothing was logged as received on this day.")); return panel; }
-  const ul=h("ul",{class:"rlist"});
-  for(const r of list) ul.append(h("li",null,h("button",{class:"linkbtn",type:"button",onclick:()=>openItem(r.id)},sName(r.schoolId))," ",prog(r.status),h("div",{class:"pre"},r.text)));
+  if(!list.length){ p.append(h("div",{class:"empty"},day===todayISO()?"Nothing logged yet today.":"Nothing was logged that day.")); return p; }
+  const ul=h("div"); list.forEach(r=>ul.append(h("div",{class:"li",tabindex:"0",role:"button",onclick:()=>openItem(r.id),onkeydown:e=>{if(e.key==="Enter")openItem(r.id);}},h("div",null,h("div",{class:"t"},sName(r.schoolId)),h("div",{class:"m pre"},r.text)))));
   const groups=new Map(); list.forEach(r=>{const k=sName(r.schoolId); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(r.text.replace(/\s*\n+\s*/g,"; "));});
   let txt=`Data received on ${fmtDMY(day)}\n`; let n=1; for(const [k,l] of groups){ txt+=`\n${n++}. ${k}\n`; l.forEach(t=>txt+=`   - ${t}\n`); }
-  const ta=h("textarea",{readonly:true,"aria-label":"Summary text"}); ta.value=txt.trim();
-  panel.append(ul,h("div",{class:"summary",style:"margin-top:14px"},h("div",{class:"dayhead"},h("h3",{style:"margin:0;flex:1"},"Summary to share"),
-    h("button",{class:"btn",type:"button",onclick:async()=>{ try{ await navigator.clipboard.writeText(ta.value); toast("Summary copied"); }catch{ ta.focus(); ta.select(); toast("Press Ctrl+C to copy the selected summary"); } }},"Copy summary")),ta));
-  return panel;
+  p.append(ul,h("div",{class:"panel-b",style:"border-top:1px solid var(--line)"},h("button",{class:"btn sm",type:"button",onclick:async()=>{ try{ await navigator.clipboard.writeText(txt.trim()); toast("Summary copied"); }catch{ toast("Copy didn’t work in this browser"); } }},icon("copy",16),"Copy summary for WhatsApp")));
+  return p;
 }
 
-/* ---------- Work queue ---------- */
-const queueSort=(a,b)=>((a[1].priority||99)-(b[1].priority||99))||String(a[1].receivedOn||"9").localeCompare(String(b[1].receivedOn||"9"))||sName(a[1].schoolId).localeCompare(sName(b[1].schoolId));
-function qRow(id,it,compact){
-  const age=daysSince(it.statusAt||it.receivedOn);
-  return h("div",{class:"tr click",tabindex:"0",role:"button",onclick:()=>openItem(id),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openItem(id);}}},
-    h("span",null,h("span",{class:`prio${it.priority?"":" none"}`},it.priority?`P${it.priority}`:"–")),
-    h("span",null,h("div",{class:"sname"},sName(it.schoolId)),h("div",{class:"sub2 clamp"},(it.ay?`AY ${it.ay} · `:"")+it.title)),
-    compact?null:h("span",{class:"c3"},prog(it.status)),
-    compact?null:h("span",{class:"c4 small"},it.receivedOn?`Received ${fmt(it.receivedOn)}`:"—"),
-    compact?null:h("span",{class:"c5 small"},[it.assignee||"Unassigned", age!=null&&age>0&&["Open","To check"].includes(it.status)?` · ${age}d`:""].join("")));
+/* ---------- To do ---------- */
+const itemSort=(a,b)=>((a[1].priority||99)-(b[1].priority||99))||String(a[1].receivedOn||"9").localeCompare(String(b[1].receivedOn||"9"))||sName(a[1].schoolId).localeCompare(sName(b[1].schoolId));
+function itemRow(id,it,opt={}){
+  return h("div",{class:"li",tabindex:"0",role:"button",onclick:()=>openItem(id),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openItem(id);}}},
+    h("div",null,
+      opt.school?h("div",{class:"small",style:"font-weight:650"},sName(it.schoolId)):null,
+      h("div",{class:"t"},it.title),
+      h("div",{class:"m"},it.ay?h("span",{class:"chip"},it.ay):null,it.priority?h("span",{class:"chip prio"},`Priority ${it.priority}`):null,
+        it.receivedOn?h("span",null,`Received ${fmt(it.receivedOn)}`):null,it.assignee&&["Open","To check"].includes(it.status)?h("span",null,`for ${it.assignee}`):null)),
+    h("div",{class:"r"},opt.noPill?null:pill(it.status)));
 }
-function renderQueue(root){
-  root.append(h("h1",null,"Work queue"),h("p",{class:"sub"},"Ingestion works from “Yet to ingest”; the EB team checks from “Yet to check”."));
-  const counts={}; Object.keys(ST).forEach(k=>counts[k]=0); for(const [,i] of S.items) counts[i.status]=(counts[i.status]||0)+1;
-  const tabs=["Open","To check","Awaiting school","Completed","Not tracked"];
-  const seg=h("div",{class:"seg",role:"group","aria-label":"Status"},tabs.map(t=>h("button",{type:"button","aria-pressed":String(S.q.tab===t),onclick:()=>{S.q.tab=t;render(true);}},ST[t].label,h("span",{class:"n"},counts[t]))));
-  const reg=h("select",{"aria-label":"Region",onchange:e=>{S.q.region=e.target.value;render(true);}},h("option",{value:""},"All regions"),REGIONS.map(r=>h("option",{value:r},r))); reg.value=S.q.region;
-  const people=[...new Set([...S.items.values()].map(i=>i.assignee).filter(Boolean))].sort();
-  const asg=h("select",{"aria-label":"Assigned to",onchange:e=>{S.q.assignee=e.target.value;render(true);}},h("option",{value:""},"Anyone"),people.map(p=>h("option",{value:p},p))); asg.value=S.q.assignee;
-  const txt=h("input",{type:"search",id:"qSearch",placeholder:"Search school or data",value:S.q.text,oninput:e=>{S.q.text=e.target.value;render(true);}});
-  root.append(h("div",{class:"filters"},seg),h("div",{class:"filters"},txt,reg,asg));
-  const q=S.q.text.trim().toLowerCase();
-  const rows=[...S.items.entries()].filter(([,i])=>i.status===S.q.tab&&(!S.q.region||(school(i.schoolId).region||"Other")===S.q.region)&&(!S.q.assignee||i.assignee===S.q.assignee)&&(!q||`${sName(i.schoolId)} ${school(i.schoolId).name} ${i.title} ${i.ay}`.toLowerCase().includes(q)));
-  rows.sort(S.q.tab==="Completed"?((a,b)=>String(b[1].statusAt||"").localeCompare(String(a[1].statusAt||""))):queueSort);
-  const t=h("div",{class:"table q-table"});
-  t.append(h("div",{class:"tr head"},h("span",null,"Priority"),h("span",null,"School and data"),h("span",null,"Progress"),h("span",null,"Received"),h("span",null,"Assigned to")));
-  if(!rows.length) t.append(h("div",{class:"tr"},h("span"),h("span",{class:"empty"},isLoaded()?"Nothing here.":"Loading…")));
-  rows.slice(0,400).forEach(([id,it])=>t.append(qRow(id,it)));
-  root.append(t);
+function renderTodo(root){
+  const c=counts(); const tabs=["Open","To check","Not tracked","Awaiting school","Completed"];
+  if(!S.todo.tab) S.todo.tab=S.role==="eb"?"To check":"Open";
+  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"To do"),h("p",{class:"lede"},"Everything grouped by stage. Open any item to move it to the next step."))));
+  root.append(h("div",{class:"tabs",role:"group","aria-label":"Stage"},tabs.map(t=>h("button",{type:"button","aria-pressed":String(S.todo.tab===t),onclick:()=>{S.todo.tab=t;render(true);}},h("span",{class:"dot",style:`background:${ST[t].color}`}),ST[t].label,h("span",{class:"n"},c[t])))));
+  root.append(h("p",{class:"explain"},ST[S.todo.tab].who));
+  const reg=h("select",{"aria-label":"Region",onchange:e=>{S.todo.region=e.target.value;render(true);}},h("option",{value:""},"All regions"),REGIONS.map(r=>h("option",{value:r},r))); reg.value=S.todo.region;
+  root.append(h("div",{class:"filters"},h("input",{type:"search",id:"todoSearch",placeholder:"Filter by school or data",value:S.todo.text,oninput:e=>{S.todo.text=e.target.value;render(true);}}),reg));
+  const q=S.todo.text.trim().toLowerCase();
+  const rows=[...S.items.entries()].filter(([,i])=>i.status===S.todo.tab&&(!S.todo.region||(school(i.schoolId).region||"Other")===S.todo.region)&&(!q||`${sName(i.schoolId)} ${school(i.schoolId).name} ${i.title} ${i.ay}`.toLowerCase().includes(q)));
+  const groups=new Map(); rows.sort(S.todo.tab==="Completed"?((a,b)=>String(b[1].statusAt||"").localeCompare(String(a[1].statusAt||""))):itemSort).forEach(r=>{ if(!groups.has(r[1].schoolId)) groups.set(r[1].schoolId,[]); groups.get(r[1].schoolId).push(r); });
+  const p=h("div",{class:"panel"});
+  if(!rows.length) p.append(h("div",{class:"empty"},h("b",null,isLoaded()?"Nothing here":"Loading…"),isLoaded()?"No items at this stage match your filters.":""));
+  let shown=0;
+  for(const [sid,list] of groups){
+    if(shown>600) break;
+    const head=h("div",{class:"group-h"},h("b",null,sName(sid)),h("span",{class:"small"},`${list.length} item${list.length>1?"s":""}`),h("span",{class:"sp"}),
+      S.todo.tab==="Not tracked"&&can.eb()?[h("button",{class:"btn sm go",type:"button",onclick:()=>bulkStatus(list,"Completed","Confirmed as ingested and checked")},icon("check",16),"Mark all done"),h("button",{class:"btn sm",type:"button",onclick:()=>bulkStatus(list,"Open","Sent to ingestion",{assignee:DEFAULT_ASSIGNEE})},"Send all to ingest")]:null,
+      h("a",{class:"btn sm ghost",href:"#school-"+sid},"Open school"));
+    p.append(head); list.forEach(([id,it])=>{ p.append(itemRow(id,it,{noPill:true})); shown++; });
+  }
+  root.append(p);
 }
 
-/* ---------- Schools list & school page ---------- */
+/* ---------- Schools ---------- */
+const schoolHeader=()=>h("div",{class:"shead"},h("span",null,"School"),h("span",{class:"bar-c"},"Progress"),h("span",null,"To ingest"),h("span",null,"To check"),h("span",{class:"hide"},"Done"));
+function schoolRow(id,s,p){
+  const k=(v,hide)=>h("span",{class:`k${v?"":" z"}${hide?" hide":""}`,style:v&&!hide?"":null},v||0);
+  return h("div",{class:"srow",tabindex:"0",role:"link",onclick:()=>go("#school-"+id),onkeydown:e=>{if(e.key==="Enter")go("#school-"+id);}},
+    h("div",{class:"nm"},h("b",null,s.short||s.name),h("span",null,[s.region,p.last?`last data ${fmt(p.last)}`:null].filter(Boolean).join(", "))),
+    h("div",{class:"bar-c"},sbar(p)),k(p.Open),k(p["To check"]),k(p.Completed,true));
+}
 function renderSchools(root){
-  const {per}=stats();
-  root.append(h("div",{class:"shead"},h("div",{class:"grow"},h("h1",null,"Schools"),h("p",{class:"sub",style:"margin:0"},"Open a school to see everything it has sent and where each piece stands.")),
-    can.eb()?h("button",{class:"btn",type:"button",onclick:()=>openDrawer("school",null)},"Add a school"):null));
-  const reg=h("select",{"aria-label":"Region",onchange:e=>{S.dash.region=e.target.value;render(true);}},h("option",{value:""},"All regions"),REGIONS.map(r=>h("option",{value:r},r))); reg.value=S.dash.region;
-  root.append(h("div",{class:"filters"},h("input",{type:"search",id:"sSearch",placeholder:"Find a school",value:S.dash.text,oninput:e=>{S.dash.text=e.target.value;render(true);}}),reg),schoolTable(per));
+  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"Schools"),h("p",{class:"lede"},`${S.schools.size} schools. The bar shows each school’s data from done (green) to still to come (grey).`)),
+    can.eb()?h("button",{class:"btn",type:"button",onclick:()=>openDrawer("school",null)},icon("plus",16),"Add a school"):null));
+  const reg=h("select",{"aria-label":"Region",onchange:e=>{S.sl.region=e.target.value;render(true);}},h("option",{value:""},"All regions"),REGIONS.map(r=>h("option",{value:r},r))); reg.value=S.sl.region;
+  root.append(h("div",{class:"filters"},h("input",{type:"search",id:"slSearch",placeholder:"Filter schools",value:S.sl.text,oninput:e=>{S.sl.text=e.target.value;render(true);}}),reg));
+  const per=perSchool(); const q=S.sl.text.trim().toLowerCase();
+  const p=h("div",{class:"panel"}); p.append(schoolHeader());
+  const rows=[...S.schools.entries()].filter(([,s])=>(!S.sl.region||(s.region||"Other")===S.sl.region)&&(!q||`${s.name} ${s.short} ${s.code||""}`.toLowerCase().includes(q))).sort((a,b)=>(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name));
+  if(!rows.length) p.append(h("div",{class:"empty"},isLoaded()?"No schools match.":"Loading…"));
+  rows.forEach(([id,s])=>p.append(schoolRow(id,s,per.get(id)||{total:0})));
+  root.append(p);
 }
+
+/* ---------- School page ---------- */
 function renderSchool(root){
-  const id=S.param; const s=S.schools.get(id);
-  if(!s){ root.append(h("p",{class:"empty"},isLoaded()?"School not found.":"Loading…"),h("a",{href:"#schools"},"Back to schools")); return; }
-  const {per}=stats(); const p=per.get(id)||{};
-  root.append(h("p",{style:"margin:0 0 8px"},h("a",{href:"#schools",class:"small"},"‹ All schools")));
-  root.append(h("div",{class:"shead"},
-    h("div",{class:"grow"},h("h1",null,s.short||s.name),h("div",{class:"small"},[s.short&&s.short!==s.name?s.name:null,s.region,s.code?`Code ${s.code}`:null].filter(Boolean).join(" · ")),
-      h("div",{class:"minis"},
-        h("div",null,h("b",null,p.received||0),"received"),h("div",null,h("b",{style:`color:${ST.Open.color}`},p.Open||0),"yet to ingest"),
-        h("div",null,h("b",{style:`color:${ST["To check"].color}`},p["To check"]||0),"yet to check"),h("div",null,h("b",{style:`color:${ST.Completed.color}`},p.Completed||0),"completed"),
-        h("div",null,h("b",{style:`color:${ST["Awaiting school"].color}`},p["Awaiting school"]||0),"awaiting from school")),
-      h("div",{class:"linkrow",style:"margin-top:10px"},link(s.folderLink,"Data folder ↗"),link(s.checklistLink,"Availability checklist ↗"))),
-    h("div",{class:"actions"},
-      can.eb()?h("button",{class:"btn primary",type:"button",onclick:()=>{S.logPrefill=id;go("#log");}},"Log data received"):null,
-      can.eb()?h("button",{class:"btn",type:"button",onclick:()=>openDrawer("school",id)},"Edit school"):null,
-      can.eb()?h("button",{class:"btn",type:"button",onclick:()=>openDrawer("awaiting",id)},"Add expected data"):null)));
-  const items=[...S.items.entries()].filter(([,i])=>i.schoolId===id);
-  const nt=items.filter(([,i])=>i.status==="Not tracked");
-  if(nt.length&&can.eb()){
-    root.append(h("div",{class:"note",style:"display:flex;gap:12px;align-items:center;flex-wrap:wrap"},
-      h("span",{style:"flex:1;min-width:240px"},`${nt.length} item${nt.length>1?"s":""} came from the old India / Overseas sheet, where ingestion wasn’t tracked. Confirm them once so the counts are right.`),
-      h("button",{class:"btn ok",type:"button",onclick:()=>bulkStatus(nt,"Completed","Confirmed as ingested and checked")},"All ingested and checked"),
-      h("button",{class:"btn",type:"button",onclick:()=>bulkStatus(nt,"Open","Marked as needing ingestion")},"All still need ingestion")));
+  const id=S.param, s=S.schools.get(id);
+  root.append(h("a",{class:"back",href:"#schools"},icon("back",16),"All schools"));
+  if(!s){ root.append(h("div",{class:"empty"},isLoaded()?"School not found.":"Loading…")); return; }
+  const c=counts(i=>i.schoolId===id);
+  const menuPop=h("div",{class:"menu-pop",hidden:true},
+    h("button",{type:"button",onclick:()=>openDrawer("school",id)},"Edit school details"),
+    h("button",{type:"button",onclick:()=>openDrawer("awaiting",id)},"Add data we’re waiting for"));
+  const menu=can.eb()?h("div",{class:"menu"},h("button",{class:"btn",type:"button","aria-label":"More actions","aria-haspopup":"true",onclick:e=>{e.stopPropagation();menuPop.hidden=!menuPop.hidden;}},icon("more",16)),menuPop):null;
+  document.addEventListener("click",()=>{menuPop.hidden=true;},{once:true});
+  const hero=h("div",{class:"panel hero"},
+    h("div",{class:"top"},h("div",{class:"grow"},h("h1",null,s.short||s.name),h("p",{class:"lede",style:"margin-top:4px"},[s.short&&s.short!==s.name?s.name:null,s.region,s.code?`code ${s.code}`:null].filter(Boolean).join(", "))),
+      h("div",{class:"row"},extLink(s.folderLink,"Data folder","folder"),extLink(s.checklistLink,"Checklist","sheet"),
+        can.eb()?h("button",{class:"btn primary",type:"button",onclick:()=>{S.logPrefill=id;go("#log");}},icon("plus",16),"Log data"):null,menu)),
+    h("div",{style:"margin-top:20px"},sbar(c,true)),
+    h("div",{class:"legend",role:"group","aria-label":"Show items by stage"},
+      [["","All",null,c.total],...ORDER.map(k=>[k,ST[k].label,ST[k].color,c[k]])].filter(x=>x[0]===""||x[3]).map(([k,l,col,n])=>h("button",{type:"button","aria-pressed":String(S.sch.filter===k),onclick:()=>{S.sch.filter=k;render(true);}},col?h("span",{class:"dot",style:`background:${col}`}):null,l,h("b",null,n)))));
+  if(s.iaspire){ const a=s.iaspire;
+    hero.append(h("div",{class:"facts"},
+      h("div",null,h("b",null,(a.files||0).toLocaleString()),"files from the school"),
+      h("div",null,h("b",{style:"color:var(--c-done)"},(a.used||0).toLocaleString()),"used in iAspire"),
+      h("div",null,h("b",{style:"color:var(--c-ingest)"},(a.notUsed||0).toLocaleString()),"not used"),
+      h("div",null,h("b",{style:"color:var(--c-decide)"},(a.cantTell||0).toLocaleString()),"can’t confirm"),
+      h("p",{class:"small"},`From the iAspire data report, ${fmt(a.prepared)}.`)));
   }
-  if(!items.length) root.append(h("p",{class:"empty"},"Nothing logged for this school yet."));
-  const groups=new Map();
-  items.forEach(e=>{const k=ayKey(e[1].ay); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(e);});
+  root.append(hero);
+  const all=[...S.items.entries()].filter(([,i])=>i.schoolId===id);
+  const nt=all.filter(([,i])=>i.status==="Not tracked");
+  if(nt.length&&can.eb()&&(!S.sch.filter||S.sch.filter==="Not tracked")) root.append(h("div",{class:"decide-banner"},h("span",{class:"n"},nt.length),
+    h("p",null,h("b",null,"Need a decision. "),"PDFs, report cards or files that look like duplicates. Settle them all at once, or open each one."),
+    h("button",{class:"btn go",type:"button",onclick:()=>bulkStatus(nt,"Completed","Confirmed as ingested and checked")},icon("check",16),"Mark all done"),
+    h("button",{class:"btn",type:"button",onclick:()=>bulkStatus(nt,"Open","Sent to ingestion",{assignee:DEFAULT_ASSIGNEE})},"Send all to ingest")));
+  const items=all.filter(([,i])=>!S.sch.filter||i.status===S.sch.filter);
+  if(!items.length) root.append(h("div",{class:"panel"},h("div",{class:"empty"},h("b",null,"Nothing here yet"),can.eb()?"Use Log data when this school sends something.":"")));
+  const groups=new Map(); items.forEach(e=>{const k=e[1].ay||""; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(e);});
   const keys=[...groups.keys()].sort((a,b)=>a===""?1:b===""?-1:b.localeCompare(a));
-  const order={"Open":0,"To check":1,"Awaiting school":2,"Not tracked":3,"Completed":4};
+  const rank={"Open":0,"To check":1,"Not tracked":2,"Awaiting school":3,"Completed":4};
   for(const k of keys){
-    const g=groups.get(k).sort((a,b)=>(order[a[1].status]-order[b[1].status])||String(b[1].receivedOn||"").localeCompare(String(a[1].receivedOn||"")));
-    const c={}; g.forEach(([,i])=>c[i.status]=(c[i.status]||0)+1);
-    root.append(h("div",{class:"ay-h"},h("h3",null,k?`AY ${k}`:"Ingestion requests and other data"),h("span",{class:"small"},Object.entries(c).map(([s2,n])=>`${n} ${ST[s2].label.toLowerCase()}`).join(" · "))));
-    const t=h("div",{class:"table inv"});
-    g.forEach(([iid,it])=>t.append(h("div",{class:"tr click",tabindex:"0",role:"button",onclick:()=>openItem(iid),onkeydown:e=>{if(e.key==="Enter")openItem(iid);}},
-      h("span",null,h("div",null,it.title),it.priority?h("span",{class:"small"},`Priority ${it.priority}`):null),
-      h("span",{class:"small"},it.receivedOn?fmt(it.receivedOn):(it.status==="Awaiting school"?"Not yet":"—")),
-      h("span",null,prog(it.status)))));
-    root.append(t);
+    const g=groups.get(k).sort((a,b)=>(rank[a[1].status]-rank[b[1].status])||String(a[1].title).localeCompare(String(b[1].title)));
+    const gc=counts(i=>i.schoolId===id&&(i.ay||"")===k&&(!S.sch.filter||i.status===S.sch.filter));
+    root.append(h("div",{class:"ay"},h("h3",null,k?`Academic year ${k}`:"Requests and other files"),h("span",{class:"small"},ORDER.filter(x=>gc[x]).map(x=>`${gc[x]} ${ST[x].label.toLowerCase()}`).join(", "))));
+    const p=h("div",{class:"panel"}); g.forEach(([iid,it])=>p.append(itemRow(iid,{...it,ay:""}))); root.append(p);
   }
-  if(s.notes) root.append(h("details",{class:"old"},h("summary",null,"Original notes from the India / Overseas sheet"),h("p",{class:"pre small"},s.notes)));
+  if(s.notes) root.append(h("details",{class:"more"},h("summary",null,"Notes from the old India / Overseas sheet"),h("p",{class:"pre small"},s.notes)));
 }
-async function bulkStatus(list,status,text){
-  if(!confirm(`${text}: ${list.length} items. Continue?`)) return;
-  const now=nowISO(), day=todayISO();
-  await write(async()=>{
-    for(let i=0;i<list.length;i+=200){
-      const b=writeBatch(fs);
-      list.slice(i,i+200).forEach(([id,it])=>{
-        b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now});
-        b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:day,type:"status",text,by:S.me,byName:S.meName,createdAt:now});
-      });
-      await b.commit();
-    }
-  },"Updated");
+async function bulkStatus(list,status,text,extra={}){
+  if(!confirm(`${text}: ${list.length} item${list.length>1?"s":""}. Continue?`)) return;
+  const now=nowISO(),day=todayISO();
+  await write(async()=>{ for(let i=0;i<list.length;i+=200){ const b=writeBatch(fs);
+    list.slice(i,i+200).forEach(([id,it])=>{ b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now,...extra}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:day,type:"status",text,by:S.me,byName:S.meName,createdAt:now}); });
+    await b.commit(); } },"Updated");
 }
 
 /* ---------- Log data ---------- */
 function renderLog(root){
   root.replaceChildren();
-  root.append(h("h1",null,"Log data received"),h("p",{class:"sub"},"Record what a school sent. Each line becomes its own item for ingestion, and the school’s record updates straight away."));
+  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"Log new data"),h("p",{class:"lede"},"Record what a school sent. Each line becomes one item in Unni’s “To ingest” list."))));
   const pre=S.logPrefill; S.logPrefill=null;
   const f=h("form",{id:"logForm",class:"panel",novalidate:true});
-  const schools=[...S.schools.values()].sort((a,b)=>(a.short||a.name).localeCompare(b.short||b.name));
-  const dl=h("datalist",{id:"schoolOpts"},schools.map(s=>h("option",{value:s.short||s.name},s.short!==s.name?s.name:null)));
-  const sch=h("input",{type:"text",id:"logSchool",list:"schoolOpts",autocomplete:"off",placeholder:"Start typing a school",value:pre?sName(pre):""});
-  const date=h("input",{type:"date",value:todayISO()});
-  const lk=h("input",{type:"url",placeholder:"https://drive.google.com/…"});
-  const lines=h("div",{id:"lines"});
-  const addLine=(ay="",text="")=>{
-    const sel=h("select",{"aria-label":"Academic year"},h("option",{value:""},"AY…"),ayOptions().map(a=>h("option",{value:a},a))); sel.value=ay;
-    const tx=h("input",{type:"text",placeholder:"e.g. PT2 marks, Grades 6–10",value:text,"aria-label":"What was received"});
-    const row=h("div",{class:"line"},sel,tx,h("button",{class:"btn quiet",type:"button","aria-label":"Remove line",onclick:()=>{ if(lines.children.length>1) row.remove(); }},"✕"));
-    lines.append(row); return tx;
-  };
+  const dl=h("datalist",{id:"schoolOpts"}); fillSchoolOpts(dl);
+  const sch=h("input",{type:"text",id:"logSchool",list:"schoolOpts",autocomplete:"off",placeholder:"Start typing a school name",value:pre?sName(pre):""});
+  const date=h("input",{type:"date",value:todayISO()}); const lk=h("input",{type:"url",placeholder:"https://drive.google.com/…"});
+  const lines=h("div");
+  const addLine=(ay="")=>{ const sel=h("select",{"aria-label":"Academic year"},h("option",{value:""},"Year"),ayOptions().map(a=>h("option",{value:a},a))); sel.value=ay;
+    const tx=h("input",{type:"text",placeholder:"e.g. PT2 marks, Grades 6–10","aria-label":"What came in"});
+    const row=h("div",{class:"line"},sel,tx,h("button",{class:"iconbtn",type:"button","aria-label":"Remove line",onclick:()=>{ if(lines.children.length>1) row.remove(); }},icon("x"))); lines.append(row); return tx; };
   addLine(ayOptions()[1]);
-  const comment=h("textarea",{placeholder:"Instructions for ingestion: exam pattern, which sheet to use, what to replace…"});
+  const comment=h("textarea",{placeholder:"Anything Unni should know: exam pattern, which sheet to use, what to replace…"});
   const prio=h("select",null,h("option",{value:""},"No priority"),[1,2,3,4,5,6].map(n=>h("option",{value:String(n)},`Priority ${n}`)));
-  const asgList=h("datalist",{id:"asgOpts"},assigneeOptions().map(n=>h("option",{value:n})));
-  const asg=h("input",{type:"text",list:"asgOpts",value:DEFAULT_ASSIGNEE});
-  const pres=h("input",{type:"date"});
-  const awaitBox=h("div",{id:"awaitBox"});
-  const err=h("p",{class:"err",role:"alert"});
-  const btn=h("button",{class:"btn primary",type:"submit"},"Log data received");
+  const asgL=h("datalist",{id:"asgOpts"},assigneeOptions().map(n=>h("option",{value:n}))); const asg=h("input",{type:"text",list:"asgOpts",value:DEFAULT_ASSIGNEE});
+  const pres=h("input",{type:"date"}); const awaitBox=h("div"); const err=h("p",{class:"err",role:"alert"});
+  const btn=h("button",{class:"btn primary",type:"submit"},"Log data");
   const findSchool=()=>{ const v=sch.value.trim().toLowerCase(); if(!v) return null; for(const [id,s] of S.schools) if((s.short||"").toLowerCase()===v||s.name.toLowerCase()===v) return id; return null; };
-  const fillAwait=()=>{
-    awaitBox.replaceChildren(); const sid=findSchool(); if(!sid) return;
-    const aw=[...S.items.entries()].filter(([,i])=>i.schoolId===sid&&i.status==="Awaiting school").sort((a,b)=>String(b[1].ay).localeCompare(String(a[1].ay)));
+  const fillAwait=()=>{ awaitBox.replaceChildren(); const sid=findSchool(); if(!sid) return;
+    const aw=[...S.items.entries()].filter(([,i])=>i.schoolId===sid&&i.status==="Awaiting school");
     if(!aw.length) return;
-    awaitBox.append(h("div",{class:"field"},h("span",null,"Data this school still owed us. Tick anything that arrived in this batch:"),
-      h("div",{class:"checks"},aw.map(([id,i])=>h("label",null,h("input",{type:"checkbox",value:id}),h("span",null,(i.ay?`AY ${i.ay}: `:"")+i.title))))));
-  };
+    awaitBox.append(h("span",{class:"flabel",style:"margin-top:14px"},"Did any of this awaited data arrive? Tick it."),h("div",{class:"checks"},aw.map(([id,i])=>h("label",null,h("input",{type:"checkbox",value:id}),h("span",null,(i.ay?`${i.ay}: `:"")+i.title))))); };
   sch.addEventListener("input",fillAwait);
-  f.append(dl,asgList,
-    h("div",{class:"row3"},h("label",{class:"field"},h("span",null,"School ",h("b",null,"required")),sch),h("label",{class:"field"},h("span",null,"Date received"),date),h("label",{class:"field"},h("span",null,"Data folder link"),lk)),
-    h("div",{class:"field"},h("span",null,"What was received ",h("b",null,"one line per exam or dataset")),lines,h("button",{class:"btn",type:"button",onclick:()=>addLine(lines.lastElementChild?.querySelector("select").value||"").focus()},"Add another line")),
-    awaitBox,
-    h("label",{class:"field"},h("span",null,"EB comments for ingestion"),comment),
-    h("div",{class:"row3"},h("label",{class:"field"},h("span",null,"Priority"),prio),h("label",{class:"field"},h("span",null,"Assign to"),asg),h("label",{class:"field"},h("span",null,"Presentation date"),pres)),
-    err,h("div",{class:"actions"},btn));
+  f.append(dl,asgL,h("div",{class:"steps"},
+    h("div",{class:"step"},h("span",{class:"num"},"1"),h("div",null,h("h3",null,"Which school, and when?"),h("div",{class:"g3"},h("label",{class:"f",style:"grid-column:span 1"},h("span",null,"School"),sch),h("label",{class:"f"},h("span",null,"Date received"),date),h("label",{class:"f"},h("span",null,"Data folder link (optional)"),lk)))),
+    h("div",{class:"step"},h("span",{class:"num"},"2"),h("div",null,h("h3",null,"What came in?"),lines,h("button",{class:"btn sm ghost",type:"button",onclick:()=>addLine(lines.lastElementChild?.querySelector("select").value||"").focus()},icon("plus",16),"Add another line"),awaitBox)),
+    h("div",{class:"step"},h("span",{class:"num"},"3"),h("div",null,h("h3",null,"Instructions for ingestion"),h("label",{class:"f"},h("span",null,"Comments"),comment),
+      h("div",{class:"g3"},h("label",{class:"f"},h("span",null,"Priority"),prio),h("label",{class:"f"},h("span",null,"Assign to"),asg),h("label",{class:"f"},h("span",null,"Presentation date (optional)"),pres))))),
+    h("div",{class:"formfoot"},err,btn,h("a",{class:"btn ghost",href:"#home"},"Cancel")));
   fillAwait();
   f.addEventListener("submit",async ev=>{
     ev.preventDefault(); err.textContent="";
-    const sid=findSchool(); if(!sid){ err.textContent="Pick a school from the list. If it’s new, add it on the Schools page first."; sch.focus(); return; }
+    const sid=findSchool(); if(!sid){ err.textContent="Choose a school from the list."; sch.focus(); return; }
     const rows=[...lines.children].map(r=>({ay:r.querySelector("select").value,text:r.querySelector("input").value.trim()})).filter(r=>r.text);
     const ticks=[...awaitBox.querySelectorAll("input:checked")].map(c=>c.value);
-    if(!rows.length&&!ticks.length){ err.textContent="Add at least one line describing what was received."; lines.querySelector("input").focus(); return; }
-    const l=lk.value.trim(); if(l&&!safeUrl(l)){ err.textContent="Links need to start with https://"; lk.focus(); return; }
-    btn.disabled=true;
-    const now=nowISO(), d=date.value||todayISO(), c=comment.value.trim();
-    const base={schoolId:sid,status:"Open",receivedOn:d,priority:prio.value?+prio.value:null,assignee:asg.value.trim(),presentationDate:pres.value||null,dataLink:safeUrl(l),checklistLink:null,notes:c,history:[],source:"app",createdAt:now,updatedAt:now,statusAt:now,createdBy:S.me};
-    const ok=await write(async()=>{
-      const b=writeBatch(fs);
-      rows.forEach(r=>{
-        const ref=doc(collection(fs,"items"));
-        b.set(ref,{...base,kind:"data",title:r.text,ay:r.ay});
-        b.set(doc(collection(fs,"updates")),{itemId:ref.id,schoolId:sid,date:d,type:"received",text:c||"Received from school",link:safeUrl(l),by:S.me,byName:S.meName,createdAt:now});
-      });
-      ticks.forEach(id=>{
-        b.update(doc(fs,"items",id),{status:"Open",receivedOn:d,priority:base.priority,assignee:base.assignee,presentationDate:base.presentationDate,dataLink:base.dataLink,notes:c,statusAt:now,updatedAt:now});
-        b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:sid,date:d,type:"received",text:c||"Received from school",link:safeUrl(l),by:S.me,byName:S.meName,createdAt:now});
-      });
-      await b.commit();
-    },`Logged ${rows.length+ticks.length} item${rows.length+ticks.length>1?"s":""} for ${sName(sid)}`);
-    btn.disabled=false;
-    if(ok){ go("#school-"+sid); }
+    if(!rows.length&&!ticks.length){ err.textContent="Describe what came in."; lines.querySelector("input").focus(); return; }
+    const l=lk.value.trim(); if(l&&!safeUrl(l)){ err.textContent="The link must start with https://"; lk.focus(); return; }
+    btn.disabled=true; const now=nowISO(),d=date.value||todayISO(),c=comment.value.trim();
+    const base={schoolId:sid,status:"Open",receivedOn:d,priority:prio.value?+prio.value:null,assignee:asg.value.trim(),presentationDate:pres.value||null,dataLink:safeUrl(l),checklistLink:null,notes:c,history:[],source:"Logged in the tracker",createdAt:now,updatedAt:now,statusAt:now,createdBy:S.me};
+    const ok=await write(async()=>{ const b=writeBatch(fs);
+      rows.forEach(r=>{ const ref=doc(collection(fs,"items")); b.set(ref,{...base,kind:"data",title:r.text,ay:r.ay}); b.set(doc(collection(fs,"updates")),{itemId:ref.id,schoolId:sid,date:d,type:"received",text:c||"Received from school",link:safeUrl(l),by:S.me,byName:S.meName,createdAt:now}); });
+      ticks.forEach(id=>{ b.update(doc(fs,"items",id),{status:"Open",receivedOn:d,priority:base.priority,assignee:base.assignee,presentationDate:base.presentationDate,dataLink:base.dataLink,notes:c,statusAt:now,updatedAt:now}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:sid,date:d,type:"received",text:c||"Received from school",link:safeUrl(l),by:S.me,byName:S.meName,createdAt:now}); });
+      await b.commit(); },`Logged for ${sName(sid)}`);
+    btn.disabled=false; if(ok) go("#school-"+sid);
   });
   root.append(f);
 }
-function refreshLogSide(){
-  const dl=document.getElementById("schoolOpts"); if(!dl||dl.children.length===S.schools.size) return;
-  dl.replaceChildren(...[...S.schools.values()].sort((a,b)=>(a.short||a.name).localeCompare(b.short||b.name)).map(s=>h("option",{value:s.short||s.name},s.short!==s.name?s.name:null)));
-}
-function assigneeOptions(){
-  const s=new Set([DEFAULT_ASSIGNEE]);
-  for(const [,m] of S.members) if(m.role==="ingestion"&&m.name) s.add(m.name);
-  for(const [,i] of S.items) if(i.assignee) s.add(i.assignee);
-  return [...s].sort();
-}
+function fillSchoolOpts(dl){ dl.replaceChildren(...[...S.schools.values()].sort((a,b)=>(a.short||a.name).localeCompare(b.short||b.name)).map(s=>h("option",{value:s.short||s.name},s.short!==s.name?s.name:null))); }
+function refreshLog(){ const dl=document.getElementById("schoolOpts"); if(dl&&dl.children.length!==S.schools.size) fillSchoolOpts(dl); }
+function assigneeOptions(){ const s=new Set([DEFAULT_ASSIGNEE]); for(const [,m] of S.members) if(m.role==="ingestion"&&m.name) s.add(m.name); for(const [,i] of S.items) if(i.assignee) s.add(i.assignee); return [...s].sort(); }
 
 /* ---------- Drawer ---------- */
-const drawer=document.getElementById("drawer"), scrim=document.getElementById("scrim");
-let lastFocus=null;
-function openDrawer(kind,id){ if(!S.drawer) lastFocus=document.activeElement; S.drawer={kind,id}; drawer.dataset.for=""; renderDrawer(); drawer.hidden=false; scrim.hidden=false; drawer.querySelector(".x")?.focus(); }
+const drawer=document.getElementById("drawer"),scrim=document.getElementById("scrim"); let lastFocus=null;
+function openDrawer(kind,id){ if(!S.drawer) lastFocus=document.activeElement; S.drawer={kind,id}; drawer.dataset.for=""; renderDrawer(); drawer.hidden=false; scrim.hidden=false; drawer.querySelector(".dclose")?.focus(); }
 function closeDrawer(){ S.drawer=null; drawer.hidden=true; scrim.hidden=true; drawer.replaceChildren(); if(lastFocus&&lastFocus.isConnected) lastFocus.focus(); }
 const openItem=id=>openDrawer("item",id);
 scrim.addEventListener("click",closeDrawer);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.drawer) closeDrawer(); });
 function renderDrawer(){
-  const key=`${S.drawer.kind}:${S.drawer.id}`;
-  const ae=document.activeElement;
-  if(drawer.dataset.for===key && drawer.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
-  const scroll=drawer.querySelector(".dbody")?.scrollTop||0;
-  drawer.dataset.for=key; drawer.replaceChildren();
+  const key=`${S.drawer.kind}:${S.drawer.id}`, ae=document.activeElement;
+  if(drawer.dataset.for===key&&drawer.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+  const sc=drawer.querySelector(".db")?.scrollTop||0; drawer.dataset.for=key; drawer.replaceChildren();
   ({item:drawItem,school:drawSchool,awaiting:drawAwaiting})[S.drawer.kind](S.drawer.id);
-  const b=drawer.querySelector(".dbody"); if(b) b.scrollTop=scroll;
+  const b=drawer.querySelector(".db"); if(b) b.scrollTop=sc;
 }
-const dHead=(title,sub)=>h("div",{class:"dhead"},h("div",null,h("h2",{id:"drawerTitle"},title),sub?h("div",{class:"small"},sub):null),h("button",{class:"btn quiet x",type:"button","aria-label":"Close",onclick:closeDrawer},"✕"));
-
+const dHead=(title,sub,subHref)=>h("div",{class:"dh"},h("div",{class:"grow"},sub?(subHref?h("a",{class:"sch",href:subHref},sub):h("div",{class:"sch"},sub)):null,h("h2",{id:"drawerTitle"},title)),h("button",{class:"iconbtn dclose",type:"button","aria-label":"Close",onclick:closeDrawer},icon("x")));
 async function changeStatus(id,it,status,type,text,extra={}){
   const now=nowISO();
-  return write(async()=>{
-    const b=writeBatch(fs);
-    b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now,...extra});
-    b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type,text:text||"",by:S.me,byName:S.meName,createdAt:now});
-    await b.commit();
-  },({ingested:"Marked ingested, now with the EB team to check",completed:"Marked completed",sentback:"Sent back for re-ingestion",reopened:"Reopened",received:"Marked received",status:"Status updated"})[type]);
+  return write(async()=>{ const b=writeBatch(fs); b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now,...extra}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type,text:text||"",by:S.me,byName:S.meName,createdAt:now}); await b.commit(); },
+    ({ingested:"Marked ingested. Sent to the EB team to check.",completed:"Marked done",sentback:"Sent back to ingestion",reopened:"Reopened",received:"Marked received",status:"Updated"})[type]);
 }
-
 function drawItem(id){
   const it=S.items.get(id);
-  if(!it){ drawer.append(dHead("Item not found"),h("div",{class:"dbody"},h("p",null,"It may have been deleted."))); return; }
-  const s=school(it.schoolId);
-  drawer.append(dHead(sName(it.schoolId),(it.ay?`AY ${it.ay} · `:"")+(ST[it.status]||ST.Open).label));
-  const body=h("div",{class:"dbody"}); drawer.append(body);
-  body.append(h("div",{class:"section"},h("h3",{style:"font-size:17px"},it.title),bigProg(it.status)));
-  // Workflow action
-  const act=h("div",{class:"actbox"});
-  const noteIn=(ph)=>h("textarea",{placeholder:ph,style:"min-height:64px;margin-bottom:10px"});
+  if(!it){ drawer.append(dHead("Item not found"),h("div",{class:"db"},h("p",null,"It may have been deleted."))); return; }
+  drawer.append(dHead(it.title,`${sName(it.schoolId)}${it.ay?`, ${it.ay}`:""}`,"#school-"+it.schoolId));
+  const body=h("div",{class:"db"}); drawer.append(body);
+  const st=ST[it.status]||ST.Open;
+  const steps=["Received","Ingested","Checked"];
+  body.append(h("div",{class:"sec"},h("div",{class:"row",style:"margin-bottom:6px"},pill(it.status)),
+    h("div",{class:"stepper"},steps.map((l,i)=>h("div",{class:[i<st.steps?"on":null,i===st.steps&&it.status!=="Completed"?"now":null].filter(Boolean).join(" ")||null},h("span",{class:"b"},i<st.steps?icon("check"):null),l)))));
+  // next step
+  const nx=h("div",{class:"next"}); const ta=ph=>h("textarea",{placeholder:ph});
   if(it.status==="Open"){
-    if(can.ingest()){
-      const n=noteIn("What was ingested, anything skipped or unclear (optional)");
-      act.append(h("h3",null,"Finished ingesting?"),n,h("button",{class:"btn primary",type:"button",onclick:()=>changeStatus(id,it,"To check","ingested",n.value.trim())},"Mark ingested, send to EB for checking"));
-    } else act.append(h("p",{style:"margin:0"},`Waiting for ingestion${it.assignee?` by ${it.assignee}`:""}. It moves to “Yet to check” once it’s marked ingested.`));
+    if(can.ingest()){ const n=ta("What did you ingest? Anything skipped or unclear? (optional)");
+      nx.append(h("h3",null,"Ingested into iAspire?"),h("p",null,"This sends it to the EB team to check."),n,h("button",{class:"btn primary",type:"button",onclick:()=>changeStatus(id,it,"To check","ingested",n.value.trim())},icon("check",16),"Mark as ingested")); }
+    else nx.append(h("h3",null,"Waiting for ingestion"),h("p",{style:"margin:0"},`${it.assignee||"Unni"} will mark this as ingested once it’s in iAspire.`));
   } else if(it.status==="To check"){
-    if(can.eb()){
-      const n=noteIn("Check notes. Required when sending back: say what’s wrong.");
-      const e=h("p",{class:"err",role:"alert"});
-      act.append(h("h3",null,"Check the ingested data in iAspire"),n,e,h("div",{class:"actions"},
-        h("button",{class:"btn ok",type:"button",onclick:()=>changeStatus(id,it,"Completed","completed",n.value.trim())},"Mark completed"),
-        h("button",{class:"btn danger",type:"button",onclick:()=>{ if(!n.value.trim()){ e.textContent="Write what needs fixing before sending it back."; n.focus(); return; } changeStatus(id,it,"Open","sentback",n.value.trim()); }},"Send back to ingestion")));
-    } else act.append(h("p",{style:"margin:0"},"Ingested. Waiting for the EB team to check it."));
+    if(can.eb()){ const n=ta("Check notes. Required if you send it back."); const e=h("p",{class:"err",role:"alert"});
+      nx.append(h("h3",null,"Check it in iAspire"),h("p",null,"Does the data in iAspire match what the school sent?"),n,e,h("div",{class:"row"},
+        h("button",{class:"btn go",type:"button",onclick:()=>changeStatus(id,it,"Completed","completed",n.value.trim())},icon("check",16),"Looks right, mark done"),
+        h("button",{class:"btn warn",type:"button",onclick:()=>{ if(!n.value.trim()){ e.textContent="Say what needs fixing before sending it back."; n.focus(); return; } changeStatus(id,it,"Open","sentback",n.value.trim()); }},"Send back to Unni"))); }
+    else nx.append(h("h3",null,"Waiting for the EB team"),h("p",{style:"margin:0"},"It’s ingested. The EB team will check it in iAspire."));
   } else if(it.status==="Awaiting school"){
-    if(can.eb()){
-      const d=h("input",{type:"date",value:todayISO()}); const l=h("input",{type:"url",placeholder:"Data folder link (optional)"});
-      act.append(h("h3",null,"Has the school sent this?"),h("div",{class:"row2"},d,l),h("div",{class:"actions",style:"margin-top:10px"},
-        h("button",{class:"btn primary",type:"button",onclick:()=>{ const u=l.value.trim(); if(u&&!safeUrl(u)){ toast("Links need to start with https://"); return; } changeStatus(id,it,"Open","received","Received from school",{receivedOn:d.value||todayISO(),dataLink:safeUrl(u)||it.dataLink||null,assignee:it.assignee||DEFAULT_ASSIGNEE}); }},"Mark received")));
-    } else act.append(h("p",{style:"margin:0"},"The school hasn’t sent this yet."));
+    if(can.eb()){ const d=h("input",{type:"date",value:todayISO()}); const l=h("input",{type:"url",placeholder:"Data folder link (optional)"});
+      nx.append(h("h3",null,"Has the school sent this?"),h("div",{class:"g2",style:"margin:10px 0"},d,l),h("button",{class:"btn primary",type:"button",onclick:()=>{ const u=l.value.trim(); if(u&&!safeUrl(u)){ toast("The link must start with https://"); return; } changeStatus(id,it,"Open","received","Received from school",{receivedOn:d.value||todayISO(),dataLink:safeUrl(u)||it.dataLink||null,assignee:it.assignee||DEFAULT_ASSIGNEE}); }},"Yes, mark as received")); }
+    else nx.append(h("h3",null,"Not received yet"),h("p",{style:"margin:0"},"The school hasn’t sent this yet."));
   } else if(it.status==="Not tracked"){
-    if(can.eb()) act.append(h("h3",null,"This came from the old sheet. Was it ingested?"),h("div",{class:"actions"},
-      h("button",{class:"btn ok",type:"button",onclick:()=>changeStatus(id,it,"Completed","status","Confirmed as ingested and checked")},"Yes, ingested and checked"),
-      h("button",{class:"btn",type:"button",onclick:()=>changeStatus(id,it,"Open","status","Marked as needing ingestion",{assignee:it.assignee||DEFAULT_ASSIGNEE})},"No, needs ingestion")));
-    else act.append(h("p",{style:"margin:0"},"Received earlier; ingestion not yet confirmed by the EB team."));
-  } else if(it.status==="Completed"){
-    act.append(h("p",{style:"margin:0 0 8px"},"Ingested and checked."));
-    if(can.eb()){ const n=noteIn("Why is it being reopened?"); act.append(n,h("button",{class:"btn",type:"button",onclick:()=>{ if(!n.value.trim()){ n.focus(); toast("Add a reason first"); return; } changeStatus(id,it,"Open","reopened",n.value.trim()); }},"Reopen for ingestion")); }
+    if(can.eb()) nx.append(h("h3",null,"Does this need ingesting?"),h("p",null,"Usually report cards or PDFs, or files that duplicate data already in iAspire."),h("div",{class:"row"},
+      h("button",{class:"btn go",type:"button",onclick:()=>changeStatus(id,it,"Completed","status","Confirmed: nothing more to ingest")},icon("check",16),"No, mark done"),
+      h("button",{class:"btn",type:"button",onclick:()=>changeStatus(id,it,"Open","status","Sent to ingestion",{assignee:it.assignee||DEFAULT_ASSIGNEE})},"Yes, send to Unni")));
+    else nx.append(h("h3",null,"Waiting for a decision"),h("p",{style:"margin:0"},"The EB team will decide whether this needs ingesting."));
+  } else {
+    nx.append(h("h3",null,"Done"),h("p",null,"Ingested and checked."));
+    if(can.eb()){ const n=ta("Why reopen it?"); nx.append(n,h("button",{class:"btn sm",type:"button",onclick:()=>{ if(!n.value.trim()){ n.focus(); toast("Add a reason first"); return; } changeStatus(id,it,"Open","reopened",n.value.trim()); }},"Reopen")); }
   }
-  body.append(h("div",{class:"section"},act));
-  // Details
-  const ro=!can.eb();
-  const upd=(data,msg)=>write(()=>updateDoc(doc(fs,"items",id),{...data,updatedAt:nowISO()}),msg);
-  const title=h("textarea",{disabled:ro,style:"min-height:54px",onchange:e=>{ const v=e.target.value.trim(); if(v) upd({title:v},"Saved"); }}); title.value=it.title||"";
+  body.append(h("div",{class:"sec"},nx));
+  if(it.notes) body.append(h("div",{class:"sec"},h("h3",null,"Notes"),h("p",{class:"pre",style:"margin:0"},it.notes)));
+  const s=school(it.schoolId);
+  const links=h("div",{class:"linkrow"},extLink(it.dataLink,"Data folder","folder"),extLink(it.checklistLink,"Checklist","sheet"),it.dataLink!==s.folderLink?extLink(s.folderLink,"School folder","folder"):null);
+  if(links.children.length) body.append(h("div",{class:"sec"},links));
+  // details (collapsed)
+  const ro=!can.eb(); const upd=(data,msg)=>write(()=>updateDoc(doc(fs,"items",id),{...data,updatedAt:nowISO()}),msg);
+  const title=h("textarea",{disabled:ro,style:"min-height:56px",onchange:e=>{const v=e.target.value.trim(); if(v) upd({title:v},"Saved");}}); title.value=it.title||"";
   const ay=h("select",{disabled:ro,onchange:e=>upd({ay:e.target.value},"Saved")},h("option",{value:""},"Not year-specific"),ayOptions().map(a=>h("option",{value:a},a))); ay.value=it.ay||"";
-  const pr=h("select",{disabled:ro,onchange:e=>upd({priority:e.target.value?+e.target.value:null},"Priority saved")},h("option",{value:""},"No priority"),[1,2,3,4,5,6].map(n=>h("option",{value:String(n)},`Priority ${n}`))); pr.value=it.priority?String(it.priority):"";
-  const asgList=h("datalist",{id:"asgOpts2"},assigneeOptions().map(n=>h("option",{value:n})));
-  const asg=h("input",{type:"text",list:"asgOpts2",disabled:ro,value:it.assignee||"",onchange:e=>upd({assignee:e.target.value.trim()},"Assignee saved")});
+  const pr=h("select",{disabled:ro,onchange:e=>upd({priority:e.target.value?+e.target.value:null},"Saved")},h("option",{value:""},"No priority"),[1,2,3,4,5,6].map(n=>h("option",{value:String(n)},`Priority ${n}`))); pr.value=it.priority?String(it.priority):"";
+  const asgL=h("datalist",{id:"asgOpts2"},assigneeOptions().map(n=>h("option",{value:n})));
+  const asg=h("input",{type:"text",list:"asgOpts2",disabled:ro,value:it.assignee||"",onchange:e=>upd({assignee:e.target.value.trim()},"Saved")});
+  const rec=h("input",{type:"date",disabled:ro,value:it.receivedOn||"",onchange:e=>upd({receivedOn:e.target.value||null},"Saved")});
   const pres=h("input",{type:"date",disabled:ro,value:it.presentationDate||"",onchange:e=>upd({presentationDate:e.target.value||null},"Saved")});
-  const rec=h("input",{type:"date",disabled:ro||it.status==="Awaiting school",value:it.receivedOn||"",onchange:e=>upd({receivedOn:e.target.value||null},"Saved")});
-  const urlIn=(key)=>h("input",{type:"url",disabled:ro,placeholder:"https://…",value:it[key]||"",onchange:e=>{ const v=e.target.value.trim(); if(v&&!safeUrl(v)){ toast("Links need to start with https://"); return; } upd({[key]:v||null},"Link saved"); }});
-  body.append(h("div",{class:"section"},h("h3",null,"Details"),
-    h("label",{class:"field"},h("span",null,"What was received"),title),
-    h("div",{class:"row2"},h("label",{class:"field"},h("span",null,"Academic year"),ay),h("label",{class:"field"},h("span",null,"Date received"),rec)),
-    h("div",{class:"row3"},h("label",{class:"field"},h("span",null,"Priority"),pr),h("label",{class:"field"},h("span",null,"Assigned to"),asg,asgList),h("label",{class:"field"},h("span",null,"Presentation date"),pres)),
-    h("div",{class:"row2"},h("label",{class:"field"},h("span",null,"Data folder"),urlIn("dataLink")),h("label",{class:"field"},h("span",null,"Checklist sheet"),urlIn("checklistLink"))),
-    h("div",{class:"linkrow"},link(it.dataLink,"Open data folder ↗"),link(it.checklistLink,"Open checklist ↗"),link(s.folderLink,"School folder ↗"),h("a",{href:"#school-"+it.schoolId,onclick:closeDrawer},"School record"))));
-  // Comment
-  if(can.write()){
-    const c=h("textarea",{placeholder:"Add a comment for the team"});
-    body.append(h("div",{class:"section"},h("h3",null,"Comment"),c,h("button",{class:"btn",type:"button",style:"margin-top:8px",onclick:async()=>{
-      const t=c.value.trim(); if(!t){ c.focus(); return; }
-      const now=nowISO(); if(await write(()=>setDoc(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type:"comment",text:t,by:S.me,byName:S.meName,createdAt:now}),"Comment added")) c.value="";
-    }},"Add comment")));
-  }
-  // Timeline
-  const tl=h("ul",{class:"timeline"});
+  const url=key=>h("input",{type:"url",disabled:ro,placeholder:"https://…",value:it[key]||"",onchange:e=>{const v=e.target.value.trim(); if(v&&!safeUrl(v)){ toast("The link must start with https://"); return; } upd({[key]:v||null},"Saved");}});
+  body.append(h("div",{class:"sec"},h("details",{class:"box"},h("summary",null,ro?"Details":"Edit details"),
+    h("label",{class:"f"},h("span",null,"What it is"),title),
+    h("div",{class:"g2"},h("label",{class:"f"},h("span",null,"Academic year"),ay),h("label",{class:"f"},h("span",null,"Date received"),rec)),
+    h("div",{class:"g3"},h("label",{class:"f"},h("span",null,"Priority"),pr),h("label",{class:"f"},h("span",null,"Assigned to"),asg,asgL),h("label",{class:"f"},h("span",null,"Presentation"),pres)),
+    h("div",{class:"g2"},h("label",{class:"f"},h("span",null,"Data folder link"),url("dataLink")),h("label",{class:"f"},h("span",null,"Checklist link"),url("checklistLink"))),
+    it.source?h("p",{class:"small",style:"margin:0 0 12px"},`Source: ${it.source}`):null,
+    can.admin()?h("button",{class:"btn danger sm",type:"button",style:"margin-bottom:12px",onclick:async()=>{ if(!confirm("Delete this item?")) return; if(await write(()=>deleteDoc(doc(fs,"items",id)),"Deleted")) closeDrawer(); }},"Delete item"):null)));
+  // comments + history
+  const feed=h("ul",{class:"feed"});
   const ups=[...S.updates.entries()].filter(([,u])=>u.itemId===id).map(([uid,u])=>({...u,uid})).sort((a,b)=>String(b.createdAt||b.date).localeCompare(String(a.createdAt||a.date)));
-  const li=(kind,date,who,text,lnk,uid,mine)=>h("li",{class:`k-${kind}`},
-    h("div",null,h("span",{class:"kind"},UPD[kind]||kind),h("span",{class:"when"},` ${date?fmt(date):""}${who?` · ${who}`:""}`),
-      uid&&(can.admin()||mine)?h("button",{class:"btn quiet",type:"button",style:"padding:0 6px;font-size:13px",onclick:async()=>{ if(confirm("Delete this update?")) await write(()=>deleteDoc(doc(fs,"updates",uid)),"Deleted"); }},"Delete"):null),
-    text?h("p",{class:"txt"},text):null,link(lnk,"Open link ↗"));
-  ups.forEach(u=>tl.append(li(u.type,u.date,u.byName||u.by,u.text,u.link,u.uid,u.by===S.me&&u.type==="comment")));
-  if(it.notes&&!ups.some(u=>u.type==="received"&&u.text===it.notes)) tl.append(li("received",it.receivedOn,null,it.notes));
-  const hist=(it.history||[]); const dated=hist.filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date)), und=hist.filter(x=>!x.date);
-  if(hist.length) tl.append(h("div",{class:"tl-sep"},"From the old priority sheet"));
-  dated.forEach(x=>tl.append(li(x.kind,x.date,null,x.text))); und.forEach(x=>tl.append(li(x.kind,null,null,x.text)));
-  if(!tl.children.length) tl.append(h("li",null,h("p",{class:"small",style:"margin:0"},`No updates yet. Source: ${it.source||"app"}.`)));
-  body.append(h("div",{class:"section"},h("h3",null,"History"),tl));
-  if(can.admin()) body.append(h("div",{class:"section"},h("button",{class:"btn danger",type:"button",onclick:async()=>{ if(!confirm("Delete this item? Its history stays stored but won’t be shown.")) return; if(await write(()=>deleteDoc(doc(fs,"items",id)),"Item deleted")) closeDrawer(); }},"Delete item")));
+  const li=(kind,date,who,text,uid,mine)=>h("li",null,h("span",{class:"d","aria-hidden":"true"}),h("div",null,
+    h("div",null,h("span",{class:"k"},UPD[kind]||kind),h("span",{class:"w"},`  ${[date?fmt(date):null,who].filter(Boolean).join(", ")}`),
+      uid&&(can.admin()||mine)?h("button",{class:"btn ghost sm",type:"button",style:"min-height:24px;padding:0 6px;margin-left:4px",onclick:async()=>{ if(confirm("Delete this update?")) await write(()=>deleteDoc(doc(fs,"updates",uid)),"Deleted"); }},"Delete"):null),
+    text?h("p",null,text):null));
+  ups.forEach(u=>feed.append(li(u.type,u.date,u.byName||u.by,u.text,u.uid,u.by===S.me&&u.type==="comment")));
+  const hist=it.history||[]; [...hist.filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date)),...hist.filter(x=>!x.date)].forEach(x=>feed.append(li(x.kind,x.date,"old priority sheet",x.text)));
+  const sec=h("div",{class:"sec"},h("h3",null,"Comments and history"));
+  if(can.write()){ const c=h("textarea",{placeholder:"Write a comment for the team",style:"min-height:60px"});
+    sec.append(c,h("div",{class:"row",style:"margin:8px 0 16px"},h("button",{class:"btn sm",type:"button",onclick:async()=>{ const t=c.value.trim(); if(!t){ c.focus(); return; } if(await write(()=>setDoc(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type:"comment",text:t,by:S.me,byName:S.meName,createdAt:nowISO()}),"Comment added")) c.value=""; }},"Add comment"))); }
+  sec.append(feed.children.length?feed:h("p",{class:"small"},"No history yet."));
+  body.append(sec);
 }
-
 function drawSchool(id){
-  const s=id?S.schools.get(id):null; const isNew=!s;
-  drawer.append(dHead(isNew?"Add a school":`Edit ${s.short||s.name}`));
-  const body=h("div",{class:"dbody"}); drawer.append(body);
-  const name=h("input",{type:"text",value:s?.name||""}), short=h("input",{type:"text",value:s?.short||"",placeholder:"e.g. SIS Boys"}), code=h("input",{type:"text",value:s?.code||""});
+  const s=id?S.schools.get(id):null, isNew=!s;
+  drawer.append(dHead(isNew?"Add a school":"Edit school",isNew?null:(s.short||s.name)));
+  const body=h("div",{class:"db"}); drawer.append(body);
+  const name=h("input",{type:"text",value:s?.name||""}),short=h("input",{type:"text",value:s?.short||"",placeholder:"e.g. SIS Boys"}),code=h("input",{type:"text",value:s?.code||""});
   const reg=h("select",null,REGIONS.map(r=>h("option",{value:r},r))); reg.value=s?.region||"India";
-  const folder=h("input",{type:"url",value:s?.folderLink||"",placeholder:"https://…"}), check=h("input",{type:"url",value:s?.checklistLink||"",placeholder:"https://…"});
+  const folder=h("input",{type:"url",value:s?.folderLink||"",placeholder:"https://…"}),check=h("input",{type:"url",value:s?.checklistLink||"",placeholder:"https://…"});
   const err=h("p",{class:"err",role:"alert"});
   const save=h("button",{class:"btn primary",type:"button",onclick:async()=>{
     err.textContent=""; const n=name.value.trim(); if(!n){ err.textContent="Enter the school’s full name."; name.focus(); return; }
-    for(const u of [folder.value.trim(),check.value.trim()]) if(u&&!safeUrl(u)){ err.textContent="Links need to start with https://"; return; }
+    for(const u of [folder.value.trim(),check.value.trim()]) if(u&&!safeUrl(u)){ err.textContent="Links must start with https://"; return; }
     const data={name:n,short:short.value.trim()||n,code:code.value.trim(),region:reg.value,folderLink:safeUrl(folder.value)||null,checklistLink:safeUrl(check.value)||null,updatedAt:nowISO()};
-    let sid=id;
-    if(isNew){ sid=slug(n); if(S.schools.has(sid)){ err.textContent="A school with this name already exists."; return; } }
+    let sid=id; if(isNew){ sid=slug(n); if(S.schools.has(sid)){ err.textContent="This school already exists."; return; } }
     save.disabled=true;
-    const ok=await write(()=>isNew?setDoc(doc(fs,"schools",sid),{...data,notes:"",mailerStatus:"",createdAt:nowISO()}):updateDoc(doc(fs,"schools",sid),data),isNew?`Added ${data.short}`:"School saved");
+    const ok=await write(()=>isNew?setDoc(doc(fs,"schools",sid),{...data,notes:"",mailerStatus:"",createdAt:nowISO()}):updateDoc(doc(fs,"schools",sid),data),isNew?`Added ${data.short}`:"Saved");
     save.disabled=false; if(ok){ closeDrawer(); if(isNew) go("#school-"+sid); }
-  }},isNew?"Add school":"Save");
-  body.append(h("label",{class:"field"},h("span",null,"Full name"),name),h("div",{class:"row2"},h("label",{class:"field"},h("span",null,"Short name"),short),h("label",{class:"field"},h("span",null,"Region"),reg)),
-    h("label",{class:"field"},h("span",null,"School code"),code),h("label",{class:"field"},h("span",null,"Data folder"),folder),h("label",{class:"field"},h("span",null,"Availability checklist"),check),err,save);
+  }},isNew?"Add school":"Save changes");
+  body.append(h("label",{class:"f"},h("span",null,"Full name"),name),h("div",{class:"g2"},h("label",{class:"f"},h("span",null,"Short name"),short),h("label",{class:"f"},h("span",null,"Region"),reg)),
+    h("label",{class:"f"},h("span",null,"School code"),code),h("label",{class:"f"},h("span",null,"Data folder link"),folder),h("label",{class:"f"},h("span",null,"Checklist link"),check),err,save);
 }
-
 function drawAwaiting(sid){
-  drawer.append(dHead("Add expected data",`${sName(sid)}: data the school still has to send`));
-  const body=h("div",{class:"dbody"}); drawer.append(body);
+  drawer.append(dHead("Data we’re waiting for",sName(sid)));
+  const body=h("div",{class:"db"}); drawer.append(body);
   const lines=h("div");
-  const add=(ay="")=>{ const sel=h("select",{"aria-label":"Academic year"},h("option",{value:""},"AY…"),ayOptions().map(a=>h("option",{value:a},a))); sel.value=ay; const tx=h("input",{type:"text",placeholder:"e.g. Grade 10 Board results","aria-label":"Expected data"}); const row=h("div",{class:"line"},sel,tx,h("button",{class:"btn quiet",type:"button","aria-label":"Remove line",onclick:()=>{ if(lines.children.length>1) row.remove(); }},"✕")); lines.append(row); return tx; };
+  const add=(ay="")=>{ const sel=h("select",{"aria-label":"Academic year"},h("option",{value:""},"Year"),ayOptions().map(a=>h("option",{value:a},a))); sel.value=ay; const tx=h("input",{type:"text",placeholder:"e.g. Grade 10 board results","aria-label":"What we’re waiting for"}); const row=h("div",{class:"line"},sel,tx,h("button",{class:"iconbtn",type:"button","aria-label":"Remove line",onclick:()=>{ if(lines.children.length>1) row.remove(); }},icon("x"))); lines.append(row); return tx; };
   add(ayOptions()[1]);
   const save=h("button",{class:"btn primary",type:"button",onclick:async()=>{
     const rows=[...lines.children].map(r=>({ay:r.querySelector("select").value,text:r.querySelector("input").value.trim()})).filter(r=>r.text);
     if(!rows.length){ toast("Describe at least one item"); return; }
     const now=nowISO(); save.disabled=true;
-    const ok=await write(async()=>{ const b=writeBatch(fs); rows.forEach(r=>b.set(doc(collection(fs,"items")),{schoolId:sid,kind:"data",title:r.text,ay:r.ay,status:"Awaiting school",receivedOn:null,priority:null,assignee:"",presentationDate:null,dataLink:null,checklistLink:null,notes:"",history:[],source:"app",createdAt:now,updatedAt:now,statusAt:now,createdBy:S.me})); await b.commit(); },`Added ${rows.length} expected item${rows.length>1?"s":""}`);
+    const ok=await write(async()=>{ const b=writeBatch(fs); rows.forEach(r=>b.set(doc(collection(fs,"items")),{schoolId:sid,kind:"data",title:r.text,ay:r.ay,status:"Awaiting school",receivedOn:null,priority:null,assignee:"",presentationDate:null,dataLink:null,checklistLink:null,notes:"",history:[],source:"Logged in the tracker",createdAt:now,updatedAt:now,statusAt:now,createdBy:S.me})); await b.commit(); },"Added");
     save.disabled=false; if(ok) closeDrawer();
-  }},"Add to the school’s list");
-  body.append(h("p",{class:"small"},"Listed items show as “Awaiting from school”. When the data arrives, tick them in Log data or open one and mark it received."),lines,h("div",{class:"actions",style:"margin:8px 0 16px"},h("button",{class:"btn",type:"button",onclick:()=>add(lines.lastElementChild?.querySelector("select").value||"").focus()},"Add another line")),save);
+  }},"Add to the list");
+  body.append(h("p",{class:"muted",style:"margin-top:0"},"These show as “Awaited from school”. When the data arrives, tick it on the Log new data page."),lines,h("button",{class:"btn sm ghost",type:"button",style:"margin:4px 0 18px",onclick:()=>add(lines.lastElementChild?.querySelector("select").value||"").focus()},icon("plus",16),"Add another line"),h("div",null,save));
 }
 
 /* ---------- Team ---------- */
 function renderTeam(root){
-  root.append(h("h1",null,"Team"),h("p",{class:"sub"},"Only people on this list can sign in. EB team members log data, check and complete. Ingestion marks data as ingested. Viewers can only look."));
-  const em=h("input",{type:"email",placeholder:"name@company.com","aria-label":"Email address",id:"tEmail"}), nm=h("input",{type:"text",placeholder:"Name (e.g. Unni)","aria-label":"Name",id:"tName"});
-  const rl=h("select",{"aria-label":"Role"},Object.entries(ROLES).filter(([k])=>k!=="admin").concat([["admin",ROLES.admin]]).map(([k,v])=>h("option",{value:k},v)));
-  const add=h("button",{class:"btn primary",type:"button",onclick:async()=>{
-    const e=em.value.trim().toLowerCase(); if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(e)){ toast("Enter a full email address"); em.focus(); return; }
-    if(await write(()=>setDoc(doc(fs,"members",e),{role:rl.value,name:nm.value.trim(),addedBy:S.me,addedAt:nowISO()}),`Added ${e}`)){ em.value=""; nm.value=""; }
-  }},"Add person");
-  root.append(h("div",{class:"panel",style:"margin-bottom:20px"},h("h2",null,"Add a team member"),h("p",{class:"small"},"Use the Google account they’ll sign in with."),h("div",{class:"filters",style:"margin:0"},em,nm,rl,add)));
-  const t=h("div",{class:"table mtable"});
-  t.append(h("div",{class:"tr head"},h("span",null,"Email"),h("span",null,"Name"),h("span",null,"Role"),h("span")));
+  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"Team"),h("p",{class:"lede"},"Only people on this list can sign in. EB team logs and checks data, Ingestion marks data as ingested, Viewers can only look."))));
+  const em=h("input",{type:"email",id:"tEmail",placeholder:"name@edubrisk.com","aria-label":"Email"}),nm=h("input",{type:"text",id:"tName",placeholder:"Name","aria-label":"Name"});
+  const rl=h("select",{"aria-label":"Role"},["eb","ingestion","viewer","admin"].map(k=>h("option",{value:k},ROLES[k])));
+  const add=h("button",{class:"btn primary",type:"button",onclick:async()=>{ const e=em.value.trim().toLowerCase(); if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(e)){ toast("Enter a full email address"); em.focus(); return; }
+    if(await write(()=>setDoc(doc(fs,"members",e),{role:rl.value,name:nm.value.trim(),addedBy:S.me,addedAt:nowISO()}),`Added ${e}`)){ em.value=""; nm.value=""; } }},"Add person");
+  root.append(h("div",{class:"panel",style:"margin-bottom:20px"},h("div",{class:"panel-h"},h("h2",null,"Add someone")),h("div",{class:"panel-b"},h("div",{class:"filters",style:"margin:0"},em,nm,rl,add))));
+  const p=h("div",{class:"panel"}); p.append(h("div",{class:"panel-h"},h("h2",null,`People (${S.members.size})`)));
   [...S.members.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([e,m])=>{
-    const sel=h("select",{"aria-label":`Role for ${e}`,disabled:e===S.me,onchange:ev=>write(()=>updateDoc(doc(fs,"members",e),{role:ev.target.value}),"Role updated")},Object.entries(ROLES).map(([k,v])=>h("option",{value:k},v))); sel.value=m.role||"viewer";
-    const nIn=h("input",{type:"text",value:m.name||"","aria-label":`Name for ${e}`,onchange:ev=>write(()=>updateDoc(doc(fs,"members",e),{name:ev.target.value.trim()}),"Name saved")});
-    t.append(h("div",{class:"tr"},h("span",{style:"overflow-wrap:anywhere"},e),nIn,sel,e===S.me?h("span",{class:"small"},"You"):h("button",{class:"btn quiet",type:"button",onclick:async()=>{ if(confirm(`Remove ${e}? They won’t be able to open the tracker.`)) await write(()=>deleteDoc(doc(fs,"members",e)),`Removed ${e}`); }},"Remove")));
+    const sel=h("select",{"aria-label":`Role for ${e}`,disabled:e===S.me,style:"width:auto",onchange:ev=>write(()=>updateDoc(doc(fs,"members",e),{role:ev.target.value}),"Role updated")},Object.entries(ROLES).map(([k,v])=>h("option",{value:k},v))); sel.value=m.role||"viewer";
+    p.append(h("div",{class:"li",style:"cursor:default"},h("div",null,h("div",{class:"t"},m.name||e),h("div",{class:"m"},e)),h("div",{class:"r"},sel,e===S.me?h("span",{class:"small"},"You"):h("button",{class:"btn ghost sm",type:"button",onclick:async()=>{ if(confirm(`Remove ${e}? They won’t be able to sign in.`)) await write(()=>deleteDoc(doc(fs,"members",e)),`Removed ${e}`); }},"Remove"))));
   });
-  root.append(h("h2",null,"People"),t);
-  const file=h("input",{type:"file",accept:".json,application/json","aria-label":"Starting data file"});
+  root.append(p);
+  const file=h("input",{type:"file",accept:".json,application/json","aria-label":"Data file"});
   const imp=h("button",{class:"btn",type:"button",onclick:async()=>{
-    const f=file.files[0]; if(!f){ toast("Choose the starting-data file first"); return; }
-    let data; try{ data=JSON.parse(await f.text()); }catch{ toast("That file isn’t valid JSON"); return; }
-    const ops=[]; for(const c of ["schools","items","updates"]) for(const [id,d] of Object.entries(data[c]||{})) if(d&&typeof d==="object"&&!Array.isArray(d)&&!/\//.test(id)) ops.push([c,id,d]);
-    if(!ops.length){ toast("No schools, items or updates found in that file"); return; }
-    if(!confirm(`Import ${ops.length} records? Records with the same id will be replaced.`)) return;
-    imp.disabled=true;
-    const ok=await write(async()=>{ for(let i=0;i<ops.length;i+=400){ const b=writeBatch(fs); ops.slice(i,i+400).forEach(([c,id,d])=>b.set(doc(fs,c,id),d)); await b.commit(); } },`Imported ${ops.length} records`);
+    const f=file.files[0]; if(!f){ toast("Choose a file first"); return; }
+    let data; try{ data=JSON.parse(await f.text()); }catch{ toast("That file isn’t a valid data file"); return; }
+    const ops=[]; for(const c of ["schools","items","updates"]) for(const [id,d] of Object.entries(data[c]||{})) if(d&&typeof d==="object"&&!Array.isArray(d)&&!/\//.test(id)) ops.push(["set",c,id,d]);
+    const dels=[]; for(const c of ["items","updates"]) for(const id of ((data.delete||{})[c]||[])) if(typeof id==="string"&&!/\//.test(id)) dels.push(["del",c,id]);
+    if(!ops.length&&!dels.length){ toast("Nothing to import in that file"); return; }
+    if(!confirm(`Import ${ops.length} records${dels.length?` and remove ${dels.length} outdated items`:""}?`)) return;
+    imp.disabled=true; const all=[...ops,...dels];
+    const ok=await write(async()=>{ for(let i=0;i<all.length;i+=400){ const b=writeBatch(fs); all.slice(i,i+400).forEach(([t,c,id,d])=>t==="set"?b.set(doc(fs,c,id),d):b.delete(doc(fs,c,id))); await b.commit(); } },`Imported ${ops.length}${dels.length?`, removed ${dels.length}`:""}`);
     imp.disabled=false; if(ok) file.value="";
   }},"Import");
-  root.append(h("div",{class:"panel",style:"margin-top:24px"},h("h2",null,"Import starting data"),h("p",{class:"small"},"Load exam-intake-starting-data.json once to bring in the schools, the India and Overseas data lists, and the priority sheet."),h("div",{class:"filters",style:"margin:0"},file,imp)));
+  root.append(h("div",{class:"panel",style:"margin-top:20px"},h("div",{class:"panel-h"},h("h2",null,"Import a data file")),h("div",{class:"panel-b"},h("p",{class:"muted",style:"margin-top:0"},"For files prepared for this tracker, such as the iAspire report update."),h("div",{class:"row"},file,imp))));
 }
 
-/* ---------- Firebase: sign-in and live data ---------- */
-const gate=document.getElementById("gate"), gateMsg=document.getElementById("gateMsg"), signInBtn=document.getElementById("signInBtn"), gateSignOut=document.getElementById("gateSignOut");
-const userBox=document.getElementById("userBox"), teamTab=document.getElementById("teamTab"), logTab=document.getElementById("logTab");
-if(/PASTE_/.test(JSON.stringify(FIREBASE_CONFIG))){ gate.hidden=false; signInBtn.hidden=true; gateMsg.textContent="Setup needed: paste your Firebase config at the top of index.html, as described in SETUP.md."; return; }
+/* ---------- global school search ---------- */
+const gs=document.getElementById("gsearch"), gr=document.getElementById("gresults"); let gIdx=0;
+function gRender(){
+  const q=gs.value.trim().toLowerCase(); if(!q){ gr.hidden=true; return; }
+  const per=perSchool();
+  const score=s=>{const a=(s.short||"").toLowerCase(),b=s.name.toLowerCase(),c=(s.code||"").toLowerCase(); return a.startsWith(q)||c===q?0:b.startsWith(q)?1:new RegExp("\\b"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(a+" "+b)?2:3;};
+  const hits=[...S.schools.entries()].filter(([,s])=>`${s.name} ${s.short} ${s.code||""}`.toLowerCase().includes(q)).sort((x,y)=>score(x[1])-score(y[1])||(x[1].short||x[1].name).localeCompare(y[1].short||y[1].name)).slice(0,8);
+  gr.replaceChildren(); gIdx=Math.min(gIdx,Math.max(hits.length-1,0));
+  if(!hits.length) gr.append(h("div",{class:"small",style:"padding:10px"},"No school matches."));
+  hits.forEach(([id,s],i)=>{ const p=per.get(id)||{Open:0,"To check":0}; gr.append(h("button",{type:"button",role:"option",class:i===gIdx?"on":null,onmousedown:e=>{e.preventDefault();pick(id);}},h("span",null,s.short||s.name),h("small",null,p.Open||p["To check"]?`${p.Open} to ingest, ${p["To check"]} to check`:s.region||""))); });
+  gr.hidden=false; gr._hits=hits;
+}
+function pick(id){ gs.value=""; gr.hidden=true; gs.blur(); go("#school-"+id); }
+gs.addEventListener("input",()=>{gIdx=0;gRender();});
+gs.addEventListener("focus",gRender);
+gs.addEventListener("blur",()=>setTimeout(()=>gr.hidden=true,120));
+gs.addEventListener("keydown",e=>{ const hits=gr._hits||[]; if(e.key==="ArrowDown"){gIdx=Math.min(gIdx+1,hits.length-1);gRender();e.preventDefault();} else if(e.key==="ArrowUp"){gIdx=Math.max(gIdx-1,0);gRender();e.preventDefault();} else if(e.key==="Enter"&&hits[gIdx]){pick(hits[gIdx][0]);} else if(e.key==="Escape"){gs.value="";gr.hidden=true;} });
+document.addEventListener("keydown",e=>{ if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){ e.preventDefault(); gs.focus(); } });
+
+/* ---------- sign-in and live data ---------- */
+const gate=document.getElementById("gate"),gateMsg=document.getElementById("gateMsg"),signInBtn=document.getElementById("signInBtn"),gateSignOut=document.getElementById("gateSignOut");
 const app=initializeApp(FIREBASE_CONFIG); const auth=getAuth(app); fs=getFirestore(app);
 let unsubs=[];
 function stopAll(){ unsubs.forEach(u=>{try{u();}catch{}}); unsubs=[]; [S.schools,S.items,S.updates,S.members].forEach(m=>m.clear()); S.loaded={schools:false,items:false,updates:false}; }
-function deny(m){ gate.hidden=false; gateMsg.textContent=m; signInBtn.hidden=true; gateSignOut.hidden=false; userBox.hidden=true; }
-signInBtn.addEventListener("click",async()=>{
-  const p=new GoogleAuthProvider(); p.setCustomParameters(ALLOWED_DOMAIN?{hd:ALLOWED_DOMAIN,prompt:"select_account"}:{prompt:"select_account"});
-  try{ await signInWithPopup(auth,p); }catch(e){
-    if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request") return;
-    gateMsg.textContent=e.code==="auth/unauthorized-domain"?"This website address isn’t allowed to sign in yet. Add it in Firebase under Authentication → Settings → Authorized domains.":e.code==="auth/popup-blocked"?"Your browser blocked the sign-in window. Allow pop-ups for this site, then try again.":"Sign-in didn’t complete. Try again.";
-  }
-});
-const out=()=>signOut(auth); gateSignOut.addEventListener("click",out); document.getElementById("signOutBtn").addEventListener("click",out);
+function deny(m){ gate.hidden=false; gateMsg.textContent=m; signInBtn.hidden=true; gateSignOut.hidden=false; }
+signInBtn.addEventListener("click",async()=>{ const p=new GoogleAuthProvider(); p.setCustomParameters(ALLOWED_DOMAIN?{hd:ALLOWED_DOMAIN,prompt:"select_account"}:{prompt:"select_account"});
+  try{ await signInWithPopup(auth,p); }catch(e){ if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request") return;
+    gateMsg.textContent=e.code==="auth/unauthorized-domain"?"This web address isn’t allowed to sign in. Add it in Firebase under Authentication → Settings → Authorized domains.":e.code==="auth/popup-blocked"?"Your browser blocked the sign-in window. Allow pop-ups for this site and try again.":"Sign-in didn’t finish. Try again."; } });
+const out=()=>signOut(auth); gateSignOut.addEventListener("click",out); document.getElementById("signOutBtn").addEventListener("click",out); document.getElementById("mSignOut").addEventListener("click",out);
 onAuthStateChanged(auth,async u=>{
   stopAll(); if(S.drawer) closeDrawer(); S.role=null; S.me=null;
-  if(!u){ gate.hidden=false; signInBtn.hidden=false; gateSignOut.hidden=true; userBox.hidden=true; gateMsg.textContent="Sign in with your work Google account to open the tracker."; return; }
+  if(!u){ gate.hidden=false; signInBtn.hidden=false; gateSignOut.hidden=true; gateMsg.textContent="Use your EduBrisk Google account."; return; }
   const email=(u.email||"").toLowerCase();
-  if(ALLOWED_DOMAIN&&!email.endsWith("@"+ALLOWED_DOMAIN.toLowerCase())){ deny(`${email} isn’t a ${ALLOWED_DOMAIN} account. Sign in with your work account.`); return; }
+  if(ALLOWED_DOMAIN&&!email.endsWith("@"+ALLOWED_DOMAIN.toLowerCase())){ deny(`${email} isn’t a ${ALLOWED_DOMAIN} account.`); return; }
   let m=null; try{ const sn=await getDoc(doc(fs,"members",email)); m=sn.exists()?sn.data():null; }catch{ m=null; }
-  if(!m){ deny(`${email} isn’t on the team list yet. Ask an admin to add you on the Team page.`); return; }
+  if(!m){ deny(`${email} isn’t on the team list yet. Ask an admin to add you.`); return; }
   S.me=email; S.meName=m.name||u.displayName||email; S.role=ROLES[m.role]?m.role:"viewer";
-  gate.hidden=true; userBox.hidden=false; document.getElementById("userName").textContent=S.meName; document.getElementById("userRole").textContent=ROLES[S.role];
-  teamTab.hidden=!can.admin(); logTab.hidden=!can.eb();
-  const timer=setTimeout(()=>{ if(!isLoaded()) note("The tracker data can’t be reached yet. Check your internet connection."); },10000);
-  const sub=(name,map,counts=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{
-    map.clear(); snap.docs.forEach(d=>map.set(d.id,name==="schools"?{...d.data(),__id:d.id}:d.data()));
-    if(counts){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } }
-    render();
-  },e=>{ clearTimeout(timer); note(e.code==="permission-denied"?"Your account can’t read the tracker. Ask an admin to check your access.":"The tracker stopped updating. Reload the page to reconnect."); }));
+  gate.hidden=true; document.getElementById("meBox").hidden=false; document.getElementById("mSignOut").hidden=false;
+  document.getElementById("meName").textContent=S.meName; document.getElementById("meRole").textContent=ROLES[S.role]; document.getElementById("meAvatar").textContent=(S.meName[0]||"?").toUpperCase();
+  document.getElementById("teamNav").hidden=!can.admin(); document.getElementById("newBtn").hidden=!can.eb(); document.getElementById("mLog").hidden=!can.eb();
+  if(!can.eb()) document.getElementById("bottom").style.gridTemplateColumns="repeat(3,1fr)";
+  const timer=setTimeout(()=>{ if(!isLoaded()) note("The tracker can’t reach its data. Check your internet connection."); },10000);
+  const sub=(name,map,cnt=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id,d.data())); if(cnt){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } } render(); },
+    e=>{ clearTimeout(timer); note(e.code==="permission-denied"?"Your account can’t read the tracker. Ask an admin to check your access.":"The tracker stopped updating. Reload the page."); }));
   sub("schools",S.schools); sub("items",S.items); sub("updates",S.updates); sub("members",S.members,false);
   setView();
 });
