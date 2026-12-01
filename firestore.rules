@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Who is signed in, and what role they have on the team list (members/{email})
+    function email() { return request.auth.token.email.lower(); }
+    function memberPath() { return /databases/$(database)/documents/members/$(email()); }
+    function isMember() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(memberPath());
+    }
+    function role() { return get(memberPath()).data.role; }
+    function canEdit() { return isMember() && role() in ['admin', 'editor']; }
+    function isAdmin() { return isMember() && role() == 'admin'; }
+
+    // Team list: each person can check their own entry; only admins see or change the list
+    match /members/{memberEmail} {
+      allow get: if request.auth != null && email() == memberEmail;
+      allow read, write: if isAdmin();
+    }
+
+    match /schools/{id} {
+      allow read: if isMember();
+      allow create, update: if canEdit();
+      allow delete: if isAdmin();
+    }
+
+    match /requests/{id} {
+      allow read: if isMember();
+      allow create, update: if canEdit();
+      allow delete: if isAdmin();
+    }
+
+    // Timeline updates: editors add them; people can delete their own, admins any
+    match /entries/{id} {
+      allow read: if isMember();
+      allow create: if isAdmin() || (canEdit() && request.resource.data.by == email());
+      allow update, delete: if isAdmin() || (canEdit() && resource.data.by == email());
+    }
+  }
+}
