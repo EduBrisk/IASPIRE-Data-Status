@@ -224,6 +224,30 @@ details.more summary{cursor:pointer;font-weight:650;color:var(--muted)}
 .checks input{margin-top:4px}
 .formfoot{display:flex;gap:10px;align-items:center;padding:18px 24px;border-top:1px solid var(--line);background:var(--sunk);border-radius:0 0 16px 16px}
 
+/* priority list */
+.pl{display:grid;gap:12px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pcard.has-p{border-left:5px solid var(--brand)}
+.pc-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 20px;cursor:pointer}
+.pc-head:hover{background:var(--sunk)}
+.pbadge{min-width:46px;height:46px;border-radius:12px;background:var(--brand);color:var(--on-brand);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1}
+.pbadge small{font-size:10px;font-weight:700;opacity:.8;margin-bottom:2px}
+.pbadge.none{background:var(--sunk);color:var(--faint)}
+.pc-name{font-weight:800;font-size:16px}
+.pc-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
+.pc-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+@media (max-width:760px){.pc-cols{grid-template-columns:1fr}.pc-head{grid-template-columns:auto minmax(0,1fr)}.pc-head .pc-right{grid-column:1/-1}}
+.cbox{background:var(--sunk);border-radius:10px;padding:10px 12px;font-size:14px}
+.cbox .who{font-size:12px;color:var(--muted);font-weight:650;margin-bottom:3px}
+.cbox p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cbox.unni{background:var(--c-ingest-bg)}
+.pc-body{border-top:1px solid var(--line);padding:14px 20px 18px}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task .t{font-weight:650;cursor:pointer}
+.task .t:hover{text-decoration:underline}
+.pc-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pc-right select,.hero .row select{width:190px;min-height:34px;padding:5px 10px}
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(16,19,26,.38);z-index:40}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--surface);z-index:41;box-shadow:var(--shadow);display:flex;flex-direction:column}
@@ -276,7 +300,7 @@ details.box[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px
   .mlogo{display:flex}
   .topbar .mo:not([hidden]){display:inline-flex}
   .content{padding:4px 16px 96px}
-  .bottom{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
   .bottom a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:650;color:var(--muted);text-decoration:none;padding:6px 0;border-radius:8px}
   .bottom a[aria-current="page"]{color:var(--brand)}
   .search{width:auto;flex:1;max-width:none}
@@ -292,6 +316,7 @@ details.box[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px
     <a class="newbtn" href="#log" id="newBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log new data</a>
     <nav class="nav" id="nav">
       <a href="#home" data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+      <a href="#priority" data-v="priority"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h4M17 4v16M17 4l-3 3M17 4l3 3"/></svg>Priority list</a>
       <a href="#todo" data-v="todo"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To do<span class="count" id="todoCount" hidden></span></a>
       <a href="#schools" data-v="schools"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>Schools</a>
       <a href="#team" data-v="team" id="teamNav" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Team</a>
@@ -320,6 +345,7 @@ details.box[open] summary{border-bottom:1px solid var(--line);margin-bottom:14px
 </div>
 <nav class="bottom" id="bottom" aria-label="Main navigation">
   <a href="#home" data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+  <a href="#priority" data-v="priority"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h4M17 4v16M17 4l-3 3M17 4l3 3"/></svg>Priority</a>
   <a href="#todo" data-v="todo"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To do</a>
   <a href="#schools" data-v="schools"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>Schools</a>
   <a href="#log" data-v="log" id="mLog"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Log data</a>
@@ -364,7 +390,7 @@ const ST = {
   "Not tracked":     {label:"Needs a decision", short:"Decide", cls:"p-decide", color:"var(--c-decide)", steps:1, who:"Received, but it isn’t clear whether it needs ingesting."}
 };
 const ORDER=["Open","To check","Not tracked","Awaiting school","Completed"];
-const UPD={received:"Data received",comment:"Comment",ingested:"Marked ingested",completed:"Checked and done",sentback:"Sent back to ingestion",reopened:"Reopened",status:"Status changed",instruction:"Ingestion note",eb:"EduBrisk comment",unni:"Unni’s comment",remark:"Remark"};
+const UPD={priority:"Priority",received:"Data received",comment:"Comment",ingested:"Marked ingested",completed:"Checked and done",sentback:"Sent back to ingestion",reopened:"Reopened",status:"Status changed",instruction:"Ingestion note",eb:"EduBrisk comment",unni:"Unni’s comment",remark:"Remark"};
 const ROLES={admin:"Admin",eb:"EB team",ingestion:"Ingestion",viewer:"Viewer"};
 const REGIONS=["India","UAE","Saudi Arabia","Other"];
 
@@ -388,7 +414,7 @@ function loadXLSX(){ if(window.XLSX) return Promise.resolve(window.XLSX);
   return xlsxP; }
 const statusLabel=st=>(ST[st]||{label:st||""}).label;
 const itemRowX=(id,i)=>({"School":sName(i.schoolId),"Full school name":school(i.schoolId).name,"Region":school(i.schoolId).region||"","Academic year":i.ay||"","What":i.title||"","Stage":statusLabel(i.status),
-  "Priority":i.priority||"","Assigned to":i.assignee||"","Date received":i.receivedOn||"","Presentation date":i.presentationDate||"","Data folder":i.dataLink||"","Notes":i.notes||"",
+  "Priority":prioOf(i)||"","Assigned to":i.assignee||"","Date received":i.receivedOn||"","Presentation date":i.presentationDate||"","Data folder":i.dataLink||"","Notes":i.notes||"",
   "Source":(SOURCES.find(([k])=>k===sourceOf(i))||[,""])[1],"Last change":(i.statusAt||i.updatedAt||"").slice(0,10),"Item ID":id});
 async function downloadXLSX(filename,sheets){
   let X; try{ X=await loadXLSX(); }catch{ toast("Couldn’t load the Excel tool. Check your internet connection and try again."); return; }
@@ -409,6 +435,43 @@ async function exportBackup(){
   if(can.admin()) sheets.push(["Team",[...S.members.entries()].map(([e,m])=>({"Email":e,"Name":m.name||"","Role":ROLES[m.role]||m.role||""}))]);
   await downloadXLSX(`iAspire tracker backup ${todayISO()}.xlsx`,sheets);
 }
+/* ---------- priority belongs to the school; one school per number ---------- */
+const MAXP=15;
+const prioOf=it=>{ const sc=S.schools.get(it.schoolId); return sc&&sc.priority?sc.priority:null; };
+const takenBy=(p,except)=>{ for(const [id,sc] of S.schools) if(id!==except&&sc.priority===p) return id; return null; };
+function prioSelect(sid,onPick,disabled){ const cur=sid?(S.schools.get(sid)||{}).priority:null;
+  const sel=h("select",{"aria-label":"Priority",disabled:disabled||!sid,onchange:e=>onPick(e.target.value?+e.target.value:null)},h("option",{value:""},"No priority"),
+    Array.from({length:MAXP},(_,k)=>k+1).map(n=>{ const t=takenBy(n,sid); return h("option",{value:String(n),disabled:!!t},`Priority ${n}${t?` (${sName(t)})`:""}`); }));
+  sel.value=cur?String(cur):""; return sel; }
+async function setSchoolPriority(sid,p){
+  const sc=S.schools.get(sid); if(!sc) return false; if((sc.priority||null)===(p||null)) return true;
+  if(p){ const t=takenBy(p,sid); if(t){ toast(`Priority ${p} is already given to ${sName(t)}. Remove it there first.`); render(true); return false; } }
+  const now=nowISO();
+  return write(async()=>{ const b=writeBatch(fs); b.update(doc(fs,"schools",sid),{priority:p||null,priorityAt:now});
+    b.set(doc(collection(fs,"updates")),{itemId:null,schoolId:sid,date:todayISO(),type:"priority",text:p?`Priority set to ${p}`:"Priority removed",by:S.me,byName:S.meName,createdAt:now}); await b.commit(); },
+    p?`${sName(sid)} is now Priority ${p}`:`Priority removed for ${sName(sid)}`);
+}
+async function clearPriorityIfFinished(sid,doneIds){
+  const sc=S.schools.get(sid); if(!sc||!sc.priority) return;
+  const left=[...S.items.entries()].some(([id,i])=>i.schoolId===sid&&!doneIds.includes(id)&&(i.status==="Open"||i.status==="To check"));
+  if(left) return; const p=sc.priority, now=nowISO();
+  await write(async()=>{ const b=writeBatch(fs); b.update(doc(fs,"schools",sid),{priority:null,priorityAt:now});
+    b.set(doc(collection(fs,"updates")),{itemId:null,schoolId:sid,date:todayISO(),type:"priority",text:`Priority ${p} removed: nothing left to ingest or check`,by:S.me,byName:S.meName,createdAt:now}); await b.commit(); },
+    `Priority ${p} removed for ${sName(sid)}: everything is done`);
+}
+const roleOf=email=>((S.members.get(email)||{}).role)||"";
+const commentType=()=>S.role==="ingestion"?"unni":"eb";
+function latestComment(sid,kind){
+  let best=null;
+  for(const [,u] of S.updates){ if(u.schoolId!==sid||!u.text) continue;
+    const isUnni=u.type==="unni"||u.type==="ingested"||(u.type==="comment"&&roleOf(u.by)==="ingestion");
+    const isEB=u.type==="eb"||(u.type==="comment"&&roleOf(u.by)!=="ingestion")||(u.type==="received"&&u.text!=="Received from school")||u.type==="sentback";
+    if(kind==="unni"?!isUnni:!isEB) continue;
+    const key=String(u.createdAt||u.date||""); if(!best||key>String(best.createdAt||best.date||"")) best=u; }
+  return best;
+}
+async function addSchoolComment(sid,text){ const t=text.trim(); if(!t) return false;
+  return write(()=>setDoc(doc(collection(fs,"updates")),{itemId:null,schoolId:sid,date:todayISO(),type:commentType(),text:t,by:S.me,byName:S.meName,createdAt:nowISO()}),"Comment added"); }
 const daysAgo=iso=>{ if(!iso) return null; const [y,m,d]=iso.slice(0,10).split("-").map(Number); return Math.round((new Date(todayISO())-new Date(y,m-1,d))/86400000); };
 let fs=null;
 
@@ -478,9 +541,9 @@ function sbar(c,big){
 
 /* ---------- routing ---------- */
 function setView(){
-  let v=(location.hash||"#home").slice(1); S.param=null;
+  let v=(location.hash||(S.role==="ingestion"?"#priority":"#home")).slice(1); S.param=null;
   if(v.startsWith("school-")){ S.param=v.slice(7); v="school"; }
-  if(!["home","todo","schools","school","log","team"].includes(v)) v="home";
+  if(!["home","priority","todo","schools","school","log","team"].includes(v)) v="home";
   if(v==="team"&&!can.admin()) v="home";
   if(v==="log"&&!can.eb()) v="home";
   if(v==="school"&&S.view!=="school"){ S.sch.filter=""; S.sch.text=""; }
@@ -500,7 +563,7 @@ function render(f){
     const c=counts(); const todo=c.Open+c["To check"]; const tc=document.getElementById("todoCount"); tc.hidden=!todo; tc.textContent=todo;
     if(S.view==="log"){ if(fr||!root.querySelector("#logForm")) renderLog(root); else refreshLog(); }
     else if(!typing||fr){
-      root.replaceChildren(); ({home:renderHome,todo:renderTodo,schools:renderSchools,school:renderSchool,team:renderTeam})[S.view](root);
+      root.replaceChildren(); ({home:renderHome,priority:renderPriority,todo:renderTodo,schools:renderSchools,school:renderSchool,team:renderTeam})[S.view](root);
       if(typing&&ae.id){ const n=document.getElementById(ae.id); if(n){ n.focus(); try{n.setSelectionRange(n.value.length,n.value.length);}catch{} } }
     }
     if(S.drawer) renderDrawer();
@@ -566,14 +629,76 @@ function receivedPanel(){
   return p;
 }
 
+/* ---------- Priority list (like the Data Priority sheet) ---------- */
+S.pl={region:"",text:"",open:{}};
+function renderPriority(root){
+  const isUnni=S.role==="ingestion";
+  if(S.pl.show===undefined||S.pl.init!==S.role){ S.pl.show=isUnni?"ingest":""; S.pl.init=S.role; }
+  const per=perSchool();
+  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,isUnni?"Your work, in priority order":"Priority list"),
+    h("p",{class:"lede"},isUnni?"Start at the top. Open a school to see what to ingest, mark items as ingested, and leave your comments for the EB team.":"Schools in priority order, with the latest EB and Unni comments. A priority number can only belong to one school, and it is removed automatically once everything for that school is done."))));
+  const L=S.pl, q=L.text.trim().toLowerCase();
+  root.append(h("div",{class:"filters"},
+    h("input",{type:"search",id:"plSearch",placeholder:"Search schools or comments",value:L.text,oninput:e=>{L.text=e.target.value;render(true);}}),
+    fsel("Region",L.region,REGIONS,v=>L.region=v,"All regions"),
+    fsel("Show",L.show,[["ingest","Has data to ingest"],["check","Has data to check"],["prio","Has a priority"],["all","All schools"]],v=>L.show=v,"With pending work")));
+  const SHOW={"":c=>c.Open+c["To check"]>0,ingest:c=>c.Open>0,check:c=>c["To check"]>0,prio:(c,sc)=>!!sc.priority,all:()=>true};
+  const rows=[...S.schools.entries()].map(([id,sc])=>[id,sc,per.get(id)||{Open:0,"To check":0,total:0}])
+    .filter(([id,sc,c])=>(SHOW[L.show]||SHOW[""])(c,sc)&&(!L.region||(sc.region||"Other")===L.region))
+    .filter(([id,sc])=>{ if(!q) return true; const e=latestComment(id,"eb"),u=latestComment(id,"unni"); return `${sc.name} ${sc.short} ${e?e.text:""} ${u?u.text:""}`.toLowerCase().includes(q); })
+    .sort((a,b)=>(a[1].priority||999)-(b[1].priority||999)||(b[2].Open-a[2].Open)||(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name));
+  root.append(h("p",{class:"fcount"},`${rows.length} school${rows.length===1?"":"s"}`));
+  const wrap=h("div",{class:"pl"});
+  if(!rows.length) wrap.append(h("div",{class:"panel"},h("div",{class:"empty"},h("b",null,isLoaded()?"Nothing pending":"Loading…"),isLoaded()?"No school matches these filters.":"")));
+  for(const [sid,sc,c] of rows){
+    const e=latestComment(sid,"eb"), u=latestComment(sid,"unni");
+    const items=[...S.items.entries()].filter(([,i])=>i.schoolId===sid&&(i.status==="Open"||i.status==="To check")).sort((a,b)=>(a[1].status==="Open"?0:1)-(b[1].status==="Open"?0:1)||String(a[1].receivedOn||"9").localeCompare(String(b[1].receivedOn||"9")));
+    const pres=items.map(([,i])=>i.presentationDate).filter(Boolean).sort()[0];
+    const last=c.last;
+    const isOpen=L.open[sid]??(isUnni&&c.Open>0&&wrap.children.length<3);
+    const card=h("div",{class:`pcard${sc.priority?" has-p":""}`});
+    const cmt=(u0,cls,label)=>h("div",{class:`cbox${cls?" "+cls:""}`},h("div",{class:"who"},`${label}${u0?` · ${[u0.date?fmt(u0.date):null,u0.byName||null].filter(Boolean).join(", ")}`:""}`),h("p",null,u0?u0.text:"No comment yet"));
+    const head=h("div",{class:"pc-head",role:"button",tabindex:"0","aria-expanded":String(!!isOpen),onclick:ev=>{ if(ev.target.closest("select,button,a,textarea,input")) return; L.open[sid]=!isOpen; render(true); },onkeydown:ev=>{ if(ev.key==="Enter"&&ev.target===ev.currentTarget){ L.open[sid]=!isOpen; render(true);} }},
+      h("div",{class:`pbadge${sc.priority?"":" none"}`},sc.priority?[h("small",null,"P"),String(sc.priority)]:"–"),
+      h("div",null,h("div",{class:"pc-name"},sc.short||sc.name),
+        h("div",{class:"pc-meta"},c.Open?h("span",{class:"pill p-ingest"},`${c.Open} to ingest`):null,c["To check"]?h("span",{class:"pill p-check"},`${c["To check"]} to check`):null,
+          !c.Open&&!c["To check"]?h("span",{class:"pill p-done"},"Nothing pending"):null,
+          last?h("span",null,`Last data ${fmt(last)}`):null,pres?h("span",null,`Presentation ${fmt(pres)}`):null),
+        h("div",{class:"pc-cols"},cmt(e,"","EB comment"),cmt(u,"unni","Unni’s comment"))),
+      h("div",{class:"pc-right"},can.eb()?prioSelect(sid,v=>setSchoolPriority(sid,v),false):null,
+        h("a",{class:"btn ghost sm",href:"#school-"+sid},"Open school"),
+        h("span",{class:"small"},isOpen?"Hide details ▲":"Show details ▼")));
+    card.append(head);
+    if(isOpen){
+      const body=h("div",{class:"pc-body"});
+      if(!items.length) body.append(h("p",{class:"small",style:"margin:0 0 10px"},"Nothing to ingest or check for this school."));
+      items.forEach(([iid,it])=>{
+        const acts=h("div",{class:"row"});
+        if(it.status==="Open"){ if(can.ingest()) acts.append(h("button",{class:"btn sm primary",type:"button",onclick:()=>changeStatus(iid,it,"To check","ingested","")},icon("check",14),"Mark ingested")); else acts.append(pill("Open")); }
+        else { if(can.eb()) acts.append(h("button",{class:"btn sm",type:"button",onclick:()=>openItem(iid)},"Check it")); else acts.append(pill("To check")); }
+        body.append(h("div",{class:"task"},h("div",null,h("div",{class:"t",onclick:()=>openItem(iid)},it.title),
+          h("div",{class:"small"},[it.ay,it.receivedOn?`received ${fmt(it.receivedOn)}`:null,it.status==="To check"?"ingested, waiting for EB check":null].filter(Boolean).join(" · ")),
+          it.notes&&it.status==="Open"?h("div",{class:"small pre",style:"margin-top:4px;color:var(--ink)"},it.notes.length>300?it.notes.slice(0,300)+"…":it.notes):null),acts));
+      });
+      if(can.write()){
+        const ta=h("textarea",{id:"plc-"+sid,placeholder:isUnni?"Your comment for the EB team (questions, what you ingested, anything missing)":"Comment for Unni (instructions, what changed)",style:"min-height:60px;margin-top:12px"});
+        body.append(ta,h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn sm primary",type:"button",onclick:async()=>{ if(await addSchoolComment(sid,ta.value)) ta.value=""; }},isUnni?"Add my comment":"Add comment")));
+      }
+      card.append(body);
+    }
+    wrap.append(card);
+  }
+  root.append(wrap);
+}
+
 /* ---------- To do ---------- */
-const itemSort=(a,b)=>((a[1].priority||99)-(b[1].priority||99))||String(a[1].receivedOn||"9").localeCompare(String(b[1].receivedOn||"9"))||sName(a[1].schoolId).localeCompare(sName(b[1].schoolId));
+const itemSort=(a,b)=>((prioOf(a[1])||99)-(prioOf(b[1])||99))||String(a[1].receivedOn||"9").localeCompare(String(b[1].receivedOn||"9"))||sName(a[1].schoolId).localeCompare(sName(b[1].schoolId));
 function itemRow(id,it,opt={}){
   return h("div",{class:"li",tabindex:"0",role:"button",onclick:()=>openItem(id),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openItem(id);}}},
     h("div",null,
       opt.school?h("div",{class:"small",style:"font-weight:650"},sName(it.schoolId)):null,
       h("div",{class:"t"},it.title),
-      h("div",{class:"m"},it.ay?h("span",{class:"chip"},it.ay):null,it.priority?h("span",{class:"chip prio"},`Priority ${it.priority}`):null,
+      h("div",{class:"m"},it.ay?h("span",{class:"chip"},it.ay):null,prioOf(it)&&(it.status==="Open"||it.status==="To check")?h("span",{class:"chip prio"},`Priority ${prioOf(it)}`):null,
         it.receivedOn?h("span",null,`Received ${fmt(it.receivedOn)}`):null,it.assignee&&["Open","To check"].includes(it.status)?h("span",null,`for ${it.assignee}`):null)),
     h("div",{class:"r"},opt.noPill?null:pill(it.status)));
 }
@@ -604,7 +729,7 @@ function renderTodo(root){
     if(T.school&&i.schoolId!==T.school) return false;
     if(T.ay&&i.ay!==T.ay) return false;
     if(T.assignee&&(T.assignee==="-"?!!i.assignee:i.assignee!==T.assignee)) return false;
-    if(T.prio==="any"&&!i.priority) return false; if(T.prio==="none"&&i.priority) return false; if(/^\d$/.test(T.prio)&&String(i.priority)!==T.prio) return false;
+    const ip=prioOf(i); if(T.prio==="any"&&!ip) return false; if(T.prio==="none"&&ip) return false; if(/^\d+$/.test(T.prio)&&String(ip)!==T.prio) return false;
     if(T.source&&sourceOf(i)!==T.source) return false;
     if(T.when){ const d=daysAgo(i.receivedOn); if(T.when==="nodate"){ if(d!=null) return false; } else if(d==null||d>+T.when) return false; }
     if(q&&!`${sName(i.schoolId)} ${school(i.schoolId).name} ${i.title} ${i.ay} ${i.notes||""}`.toLowerCase().includes(q)) return false;
@@ -676,6 +801,7 @@ function renderSchool(root){
   const hero=h("div",{class:"panel hero"},
     h("div",{class:"top"},h("div",{class:"grow"},h("h1",null,s.short||s.name),h("p",{class:"lede",style:"margin-top:4px"},[s.short&&s.short!==s.name?s.name:null,s.region,s.code?`code ${s.code}`:null].filter(Boolean).join(", "))),
       h("div",{class:"row"},extLink(s.folderLink,"Data folder","folder"),extLink(s.checklistLink,"Checklist","sheet"),
+        can.eb()?prioSelect(id,v=>setSchoolPriority(id,v),false):(s.priority?h("span",{class:"chip prio"},`Priority ${s.priority}`):null),
         can.eb()?h("button",{class:"btn primary",type:"button",onclick:()=>{S.logPrefill=id;go("#log");}},icon("plus",16),"Log data"):null,menu)),
     h("div",{style:"margin-top:20px"},sbar(c,true)),
     h("div",{class:"legend",role:"group","aria-label":"Show items by stage"},
@@ -716,6 +842,13 @@ function renderSchool(root){
     root.append(h("div",{class:"ay"},h("h3",null,k?`Academic year ${k}`:"Requests and other files"),h("span",{class:"small"},ORDER.filter(x=>gc[x]).map(x=>`${gc[x]} ${ST[x].label.toLowerCase()}`).join(", "))));
     const p=h("div",{class:"panel"}); g.forEach(([iid,it])=>p.append(itemRow(iid,{...it,ay:""}))); root.append(p);
   }
+  { const sc=[...S.updates.entries()].filter(([,u])=>u.schoolId===id&&!u.itemId).map(([,u])=>u).sort((a,b)=>String(b.createdAt||b.date).localeCompare(String(a.createdAt||a.date)));
+    const box=h("div",{class:"panel",style:"margin-top:24px"},h("div",{class:"panel-h"},h("h2",null,"School comments"),h("span",{class:"small"},"These show in the Priority list")));
+    const b2=h("div",{class:"panel-b"});
+    if(can.write()){ const ta=h("textarea",{id:"scc-"+id,placeholder:S.role==="ingestion"?"Your comment for the EB team":"Comment for Unni",style:"min-height:60px"});
+      b2.append(ta,h("div",{class:"row",style:"margin:8px 0 14px"},h("button",{class:"btn sm primary",type:"button",onclick:async()=>{ if(await addSchoolComment(id,ta.value)) ta.value=""; }},"Add comment"))); }
+    const fd=h("ul",{class:"feed"}); sc.slice(0,30).forEach(u=>fd.append(h("li",null,h("span",{class:"d","aria-hidden":"true"}),h("div",null,h("div",null,h("span",{class:"k"},UPD[u.type]||u.type),h("span",{class:"w"},`  ${[u.date?fmt(u.date):null,u.byName].filter(Boolean).join(", ")}`)),h("p",null,u.text)))));
+    b2.append(sc.length?fd:h("p",{class:"small",style:"margin:0"},"No school comments yet.")); box.append(b2); root.append(box); }
   if(s.notes) root.append(h("details",{class:"more"},h("summary",null,"Notes from the old India / Overseas sheet"),h("p",{class:"pre small"},s.notes)));
 }
 async function bulkStatus(list,status,text,extra={}){
@@ -724,6 +857,8 @@ async function bulkStatus(list,status,text,extra={}){
   await write(async()=>{ for(let i=0;i<list.length;i+=200){ const b=writeBatch(fs);
     list.slice(i,i+200).forEach(([id,it])=>{ b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now,...extra}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:day,type:"status",text,by:S.me,byName:S.meName,createdAt:now}); });
     await b.commit(); } },"Updated");
+  if(status==="Completed"){ const bySchool=new Map(); list.forEach(([id,it])=>{ if(!bySchool.has(it.schoolId)) bySchool.set(it.schoolId,[]); bySchool.get(it.schoolId).push(id); });
+    for(const [sid,ids] of bySchool) await clearPriorityIfFinished(sid,ids); }
 }
 
 /* ---------- Log data ---------- */
@@ -741,7 +876,8 @@ function renderLog(root){
     const row=h("div",{class:"line"},sel,tx,h("button",{class:"iconbtn",type:"button","aria-label":"Remove line",onclick:()=>{ if(lines.children.length>1) row.remove(); }},icon("x"))); lines.append(row); return tx; };
   addLine(ayOptions()[1]);
   const comment=h("textarea",{placeholder:"Anything Unni should know: exam pattern, which sheet to use, what to replace…"});
-  const prio=h("select",null,h("option",{value:""},"No priority"),[1,2,3,4,5,6].map(n=>h("option",{value:String(n)},`Priority ${n}`)));
+  const prioWrap=h("div"); let prioVal;
+  const fillPrio=()=>{ const sid=findSchool(); prioVal=sid?((S.schools.get(sid)||{}).priority||null):null; prioWrap.replaceChildren(prioSelect(sid,v=>{prioVal=v;},false)); };
   const asgL=h("datalist",{id:"asgOpts"},assigneeOptions().map(n=>h("option",{value:n}))); const asg=h("input",{type:"text",list:"asgOpts",value:DEFAULT_ASSIGNEE});
   const pres=h("input",{type:"date"}); const awaitBox=h("div"); const err=h("p",{class:"err",role:"alert"});
   const btn=h("button",{class:"btn primary",type:"submit"},"Log data");
@@ -750,14 +886,15 @@ function renderLog(root){
     const aw=[...S.items.entries()].filter(([,i])=>i.schoolId===sid&&i.status==="Awaiting school");
     if(!aw.length) return;
     awaitBox.append(h("span",{class:"flabel",style:"margin-top:14px"},"Did any of this awaited data arrive? Tick it."),h("div",{class:"checks"},aw.map(([id,i])=>h("label",null,h("input",{type:"checkbox",value:id}),h("span",null,(i.ay?`${i.ay}: `:"")+i.title))))); };
-  sch.addEventListener("input",fillAwait);
+  sch.addEventListener("input",()=>{fillAwait();fillPrio();});
   f.append(dl,asgL,h("div",{class:"steps"},
     h("div",{class:"step"},h("span",{class:"num"},"1"),h("div",null,h("h3",null,"Which school, and when?"),h("div",{class:"g3"},h("label",{class:"f",style:"grid-column:span 1"},h("span",null,"School"),sch),h("label",{class:"f"},h("span",null,"Date received"),date),h("label",{class:"f"},h("span",null,"Data folder link (optional)"),lk)))),
     h("div",{class:"step"},h("span",{class:"num"},"2"),h("div",null,h("h3",null,"What came in?"),lines,h("button",{class:"btn sm ghost",type:"button",onclick:()=>addLine(lines.lastElementChild?.querySelector("select").value||"").focus()},icon("plus",16),"Add another line"),awaitBox)),
     h("div",{class:"step"},h("span",{class:"num"},"3"),h("div",null,h("h3",null,"Instructions for ingestion"),h("label",{class:"f"},h("span",null,"Comments"),comment),
-      h("div",{class:"g3"},h("label",{class:"f"},h("span",null,"Priority"),prio),h("label",{class:"f"},h("span",null,"Assign to"),asg),h("label",{class:"f"},h("span",null,"Presentation date (optional)"),pres))))),
+      h("div",{class:"g3"},h("label",{class:"f"},h("span",null,"Priority (for this school)"),prioWrap),h("label",{class:"f"},h("span",null,"Assign to"),asg),h("label",{class:"f"},h("span",null,"Presentation date (optional)"),pres))))),
     h("div",{class:"formfoot"},err,btn,h("a",{class:"btn ghost",href:"#home"},"Cancel")));
   fillAwait();
+  fillPrio();
   f.addEventListener("submit",async ev=>{
     ev.preventDefault(); err.textContent="";
     const sid=findSchool(); if(!sid){ err.textContent="Choose a school from the list."; sch.focus(); return; }
@@ -766,11 +903,13 @@ function renderLog(root){
     if(!rows.length&&!ticks.length){ err.textContent="Describe what came in."; lines.querySelector("input").focus(); return; }
     const l=lk.value.trim(); if(l&&!safeUrl(l)){ err.textContent="The link must start with https://"; lk.focus(); return; }
     btn.disabled=true; const now=nowISO(),d=date.value||todayISO(),c=comment.value.trim();
-    const base={schoolId:sid,status:"Open",receivedOn:d,priority:prio.value?+prio.value:null,assignee:asg.value.trim(),presentationDate:pres.value||null,dataLink:safeUrl(l),checklistLink:null,notes:c,history:[],source:"Logged in the tracker",createdAt:now,updatedAt:now,statusAt:now,createdBy:S.me};
+    const base={schoolId:sid,status:"Open",receivedOn:d,priority:null,assignee:asg.value.trim(),presentationDate:pres.value||null,dataLink:safeUrl(l),checklistLink:null,notes:c,history:[],source:"Logged in the tracker",createdAt:now,updatedAt:now,statusAt:now,createdBy:S.me};
     const ok=await write(async()=>{ const b=writeBatch(fs);
       rows.forEach(r=>{ const ref=doc(collection(fs,"items")); b.set(ref,{...base,kind:"data",title:r.text,ay:r.ay}); b.set(doc(collection(fs,"updates")),{itemId:ref.id,schoolId:sid,date:d,type:"received",text:c||"Received from school",link:safeUrl(l),by:S.me,byName:S.meName,createdAt:now}); });
-      ticks.forEach(id=>{ b.update(doc(fs,"items",id),{status:"Open",receivedOn:d,priority:base.priority,assignee:base.assignee,presentationDate:base.presentationDate,dataLink:base.dataLink,notes:c,statusAt:now,updatedAt:now}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:sid,date:d,type:"received",text:c||"Received from school",link:safeUrl(l),by:S.me,byName:S.meName,createdAt:now}); });
+      ticks.forEach(id=>{ b.update(doc(fs,"items",id),{status:"Open",receivedOn:d,assignee:base.assignee,presentationDate:base.presentationDate,dataLink:base.dataLink,notes:c,statusAt:now,updatedAt:now}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:sid,date:d,type:"received",text:c||"Received from school",link:safeUrl(l),by:S.me,byName:S.meName,createdAt:now}); });
+      if(c) b.set(doc(collection(fs,"updates")),{itemId:null,schoolId:sid,date:d,type:"eb",text:c,by:S.me,byName:S.meName,createdAt:now});
       await b.commit(); },`Logged for ${sName(sid)}`);
+    if(ok&&(prioVal||null)!==((S.schools.get(sid)||{}).priority||null)) await setSchoolPriority(sid,prioVal);
     btn.disabled=false; if(ok) go("#school-"+sid);
   });
   root.append(f);
@@ -796,6 +935,8 @@ function renderDrawer(){
 const dHead=(title,sub,subHref)=>h("div",{class:"dh"},h("div",{class:"grow"},sub?(subHref?h("a",{class:"sch",href:subHref},sub):h("div",{class:"sch"},sub)):null,h("h2",{id:"drawerTitle"},title)),h("button",{class:"iconbtn dclose",type:"button","aria-label":"Close",onclick:closeDrawer},icon("x")));
 async function changeStatus(id,it,status,type,text,extra={}){
   const now=nowISO();
+  if(status==="Completed"){ const ok=await write(async()=>{ const b=writeBatch(fs); b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now,priority:null,...extra}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type,text:text||"",by:S.me,byName:S.meName,createdAt:now}); await b.commit(); },"Marked done");
+    if(ok) await clearPriorityIfFinished(it.schoolId,[id]); return ok; }
   return write(async()=>{ const b=writeBatch(fs); b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now,...extra}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type,text:text||"",by:S.me,byName:S.meName,createdAt:now}); await b.commit(); },
     ({ingested:"Marked ingested. Sent to the EB team to check.",completed:"Marked done",sentback:"Sent back to ingestion",reopened:"Reopened",received:"Marked received",status:"Updated"})[type]);
 }
@@ -842,7 +983,7 @@ function drawItem(id){
   const ro=!can.eb(); const upd=(data,msg)=>write(()=>updateDoc(doc(fs,"items",id),{...data,updatedAt:nowISO()}),msg);
   const title=h("textarea",{disabled:ro,style:"min-height:56px",onchange:e=>{const v=e.target.value.trim(); if(v) upd({title:v},"Saved");}}); title.value=it.title||"";
   const ay=h("select",{disabled:ro,onchange:e=>upd({ay:e.target.value},"Saved")},h("option",{value:""},"Not year-specific"),ayOptions().map(a=>h("option",{value:a},a))); ay.value=it.ay||"";
-  const pr=h("select",{disabled:ro,onchange:e=>upd({priority:e.target.value?+e.target.value:null},"Saved")},h("option",{value:""},"No priority"),[1,2,3,4,5,6].map(n=>h("option",{value:String(n)},`Priority ${n}`))); pr.value=it.priority?String(it.priority):"";
+  const pr=prioSelect(it.schoolId,v=>setSchoolPriority(it.schoolId,v),ro);
   const asgL=h("datalist",{id:"asgOpts2"},assigneeOptions().map(n=>h("option",{value:n})));
   const asg=h("input",{type:"text",list:"asgOpts2",disabled:ro,value:it.assignee||"",onchange:e=>upd({assignee:e.target.value.trim()},"Saved")});
   const rec=h("input",{type:"date",disabled:ro,value:it.receivedOn||"",onchange:e=>upd({receivedOn:e.target.value||null},"Saved")});
@@ -851,7 +992,7 @@ function drawItem(id){
   body.append(h("div",{class:"sec"},h("details",{class:"box"},h("summary",null,ro?"Details":"Edit details"),
     h("label",{class:"f"},h("span",null,"What it is"),title),
     h("div",{class:"g2"},h("label",{class:"f"},h("span",null,"Academic year"),ay),h("label",{class:"f"},h("span",null,"Date received"),rec)),
-    h("div",{class:"g3"},h("label",{class:"f"},h("span",null,"Priority"),pr),h("label",{class:"f"},h("span",null,"Assigned to"),asg,asgL),h("label",{class:"f"},h("span",null,"Presentation"),pres)),
+    h("div",{class:"g3"},h("label",{class:"f"},h("span",null,"School priority"),pr),h("label",{class:"f"},h("span",null,"Assigned to"),asg,asgL),h("label",{class:"f"},h("span",null,"Presentation"),pres)),
     h("div",{class:"g2"},h("label",{class:"f"},h("span",null,"Data folder link"),url("dataLink")),h("label",{class:"f"},h("span",null,"Checklist link"),url("checklistLink"))),
     it.source?h("p",{class:"small",style:"margin:0 0 12px"},`Source: ${it.source}`):null,
     can.admin()?h("button",{class:"btn danger sm",type:"button",style:"margin-bottom:12px",onclick:async()=>{ if(!confirm("Delete this item?")) return; if(await write(()=>deleteDoc(doc(fs,"items",id)),"Deleted")) closeDrawer(); }},"Delete item"):null)));
@@ -866,7 +1007,7 @@ function drawItem(id){
   const hist=it.history||[]; [...hist.filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date)),...hist.filter(x=>!x.date)].forEach(x=>feed.append(li(x.kind,x.date,"old priority sheet",x.text)));
   const sec=h("div",{class:"sec"},h("h3",null,"Comments and history"));
   if(can.write()){ const c=h("textarea",{placeholder:"Write a comment for the team",style:"min-height:60px"});
-    sec.append(c,h("div",{class:"row",style:"margin:8px 0 16px"},h("button",{class:"btn sm",type:"button",onclick:async()=>{ const t=c.value.trim(); if(!t){ c.focus(); return; } if(await write(()=>setDoc(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type:"comment",text:t,by:S.me,byName:S.meName,createdAt:nowISO()}),"Comment added")) c.value=""; }},"Add comment"))); }
+    sec.append(c,h("div",{class:"row",style:"margin:8px 0 16px"},h("button",{class:"btn sm",type:"button",onclick:async()=>{ const t=c.value.trim(); if(!t){ c.focus(); return; } if(await write(()=>setDoc(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type:S.role==="ingestion"?"unni":"comment",text:t,by:S.me,byName:S.meName,createdAt:nowISO()}),"Comment added")) c.value=""; }},"Add comment"))); }
   sec.append(feed.children.length?feed:h("p",{class:"small"},"No history yet."));
   body.append(sec);
 }
@@ -978,7 +1119,7 @@ onAuthStateChanged(auth,async u=>{
   gate.hidden=true; document.getElementById("meBox").hidden=false; document.getElementById("mSignOut").hidden=false;
   document.getElementById("meName").textContent=S.meName; document.getElementById("meRole").textContent=ROLES[S.role]; document.getElementById("meAvatar").textContent=(S.meName[0]||"?").toUpperCase();
   document.getElementById("teamNav").hidden=!can.admin(); document.getElementById("newBtn").hidden=!can.eb(); document.getElementById("mLog").hidden=!can.eb();
-  if(!can.eb()) document.getElementById("bottom").style.gridTemplateColumns="repeat(3,1fr)";
+  if(!can.eb()) document.getElementById("bottom").style.gridTemplateColumns="repeat(4,1fr)";
   const timer=setTimeout(()=>{ if(!isLoaded()) note("The tracker can’t reach its data. Check your internet connection."); },10000);
   const sub=(name,map,cnt=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id,d.data())); if(cnt){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } } render(); },
     e=>{ clearTimeout(timer); note(e.code==="permission-denied"?"Your account can’t read the tracker. Ask an admin to check your access.":"The tracker stopped updating. Reload the page."); }));
