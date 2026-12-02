@@ -508,6 +508,10 @@ details.sect>summary .small{margin-left:auto}
 @media (max-width:760px){.mxp .panel-h,.datamap .panel-h{flex-wrap:wrap;gap:4px}.mxp .panel-h h2,.datamap .panel-h h2{flex:1 1 100%}.mxp .panel-h .small,.datamap .panel-h .small{margin-left:0}.mx-legend{padding:10px 16px}.mx-wrap{padding:4px 10px 8px}.mx td{min-width:96px}}
 .mx-rev2{background:#F1EEF7;color:#5D4B86;border-color:#D9CFEE}
 .mxl .mx-rev2{background:#B9A6DD}
+.gapbox.old{background:var(--surface-2,#f4f3f8);border-color:var(--line,#ddd)}.gapbox.old h3{color:inherit}
+.chip.nd-new{background:var(--c-ingest,#b4233c);color:#fff;border-color:transparent}.chip.nd-log{background:rgba(180,35,60,.12);color:var(--c-ingest,#b4233c);border-color:transparent}.newdata .li .m{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.scanban{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border-radius:14px;background:rgba(180,35,60,.08);border:1px solid rgba(180,35,60,.25);font-size:14px}.scanban>span{flex:1;min-width:200px}.scanban.ok{background:rgba(30,120,80,.08);border-color:rgba(30,120,80,.25)}
+.twin{display:flex;gap:8px;align-items:flex-start;margin:4px 0 12px;font-size:14px;color:var(--ink-2,inherit);cursor:pointer}.twin input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--c-check,#7a5cff)}
 .gapbox{background:var(--c-ingest-bg);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .gapbox h3{margin:0 0 6px;color:var(--c-ingest)}
 .gapbox ul{margin:0;padding-left:18px;display:grid;gap:3px}
@@ -594,12 +598,12 @@ details.sect>summary .small{margin-left:auto}
 <script type="module">
 /* ===== Firebase project ===== */
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCAwhiz1ok7_F2SLj3sViWBytKhlwcE-VU",
-  authDomain: "iaspiredatastatus.firebaseapp.com",
-  projectId: "iaspiredatastatus",
-  storageBucket: "iaspiredatastatus.firebasestorage.app",
-  messagingSenderId: "100569088",
-  appId: "1:100569088:web:f3897b5abcbca77eec88e5"
+  apiKey: "AIzaSyBMH_dXiEe-Dcv-bdX1YlqqOpnL21SQ4jc",
+  authDomain: "iaspiredatastatus-217a0.firebaseapp.com",
+  projectId: "iaspiredatastatus-217a0",
+  storageBucket: "iaspiredatastatus-217a0.firebasestorage.app",
+  messagingSenderId: "1089564690208",
+  appId: "1:1089564690208:web:7db42046652e495e2d3945"
 };
 const ALLOWED_DOMAIN = "";
 const DEFAULT_ASSIGNEE = "Unni";
@@ -615,12 +619,12 @@ import { getFirestore, initializeFirestore, persistentLocalCache, persistentMult
 const ST = {
   "Awaiting school": {label:"Awaited from school", short:"Awaited", cls:"p-await", color:"var(--c-await)", steps:0, who:"The school hasn’t sent this yet."},
   "Open":            {label:"To ingest", short:"To ingest", cls:"p-ingest", color:"var(--c-ingest)", steps:1, who:"Received. Waiting for Unni to ingest it into iAspire."},
-  "To check":        {label:"To check", short:"To check", cls:"p-check", color:"var(--c-check)", steps:2, who:"Ingested. Waiting for the EB team to check it in iAspire."},
-  "Completed":       {label:"Done", short:"Done", cls:"p-done", color:"var(--c-done)", steps:3, who:"Ingested and checked."},
+  "To check":        {label:"Ingested, to check", short:"To check", cls:"p-check", color:"var(--c-check)", steps:2, who:"Ingested. Waiting for the EB team to check it in iAspire."},
+  "Completed":       {label:"Ingested", short:"Ingested", cls:"p-done", color:"var(--c-done)", steps:3, who:"In iAspire."},
   "Not tracked":     {label:"Files to review", short:"Review", cls:"p-decide", color:"var(--c-decide)", steps:1, who:"Received, but it isn’t clear whether it needs ingesting."}
 };
-const ORDER=["Open","To check","Not tracked","Awaiting school","Completed"];
-const UPD={priority:"Priority",received:"Data received",comment:"Comment",ingested:"Marked ingested",completed:"Checked and done",sentback:"Sent back to ingestion",reopened:"Reopened",status:"Status changed",instruction:"Ingestion note",eb:"EduBrisk comment",unni:"Unni’s comment",remark:"Remark"};
+const ORDER=["Open","Not tracked","Awaiting school","Completed"];
+const UPD={priority:"Priority",received:"Data received",comment:"Comment",ingested:"Marked ingested",completed:"Marked done",sentback:"Sent back to ingestion",reopened:"Reopened",status:"Status changed",instruction:"Ingestion note",eb:"EduBrisk comment",unni:"Unni’s comment",remark:"Remark"};
 const ROLES={admin:"Admin",eb:"EB team",ingestion:"Ingestion",viewer:"Viewer"};
 const REGIONS=["India","UAE","Saudi Arabia","Other"];
 
@@ -656,10 +660,19 @@ async function downloadXLSX(filename,sheets){
   X.writeFile(wb,filename); toast("Excel file downloaded");
 }
 const exportBtn=(label,fn)=>h("button",{class:"btn sm",type:"button",onclick:fn},h("span",{"aria-hidden":"true"},"⬇"),label);
+async function exportFullCopy(){
+  // every record, exactly as stored, so it can be imported into another Firebase project
+  toast("Preparing the full copy…"); const out={note:`Full copy of the iAspire data tracker, ${nowISO()}`,exportedBy:S.me};
+  try{ for(const c of ["schools","items","updates","members","iaspire","meta"]){ const sn=await getDocs(collection(fs,c)); out[c]={}; sn.docs.forEach(d=>out[c][d.id]=d.data()); }
+  }catch(e){ console.error(e); toast(`Couldn’t read everything: ${errMsg(e)}`); return; }
+  const blob=new Blob([JSON.stringify(out)],{type:"application/json"}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=`iAspire tracker FULL COPY ${todayISO()}.json`; document.body.append(a); a.click(); a.remove();
+  toast(`Saved: ${Object.keys(out.items).length} items, ${Object.keys(out.updates).length} updates, ${Object.keys(out.members).length} people`);
+}
 async function exportBackup(){
   const items=[...S.items.entries()].sort((a,b)=>sName(a[1].schoolId).localeCompare(sName(b[1].schoolId))||String(b[1].ay).localeCompare(String(a[1].ay))).map(([id,i])=>itemRowX(id,i));
   const per=perSchool();
-  const schools=[...S.schools.entries()].sort((a,b)=>(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name)).map(([id,s])=>{ const c=per.get(id)||{}; return {"School":s.short||s.name,"Full name":s.name,"Region":s.region||"","Code":s.code||"","To ingest":c.Open||0,"To check":c["To check"]||0,"Files to review":c["Not tracked"]||0,"Awaited from school":c["Awaiting school"]||0,"Done":c.Completed||0,"Last data received":c.last||"","Data folder":s.folderLink||"","Checklist":s.checklistLink||"","School ID":id}; });
+  const schools=[...S.schools.entries()].sort((a,b)=>(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name)).map(([id,s])=>{ const c=per.get(id)||{}; return {"School":s.short||s.name,"Full name":s.name,"Region":s.region||"","Code":s.code||"","To ingest":c.Open||0,"Files to review":c["Not tracked"]||0,"Awaited from school":c["Awaiting school"]||0,"Done":c.Completed||0,"Last data received":c.last||"","Data folder":s.folderLink||"","Checklist":s.checklistLink||"","School ID":id}; });
   const hist=[...S.updates.entries()].map(([id,u])=>{ const it=S.items.get(u.itemId)||{}; return {"Date":u.date||"","School":sName(u.schoolId||it.schoolId),"Item":it.title||"(deleted item)","What happened":UPD[u.type]||u.type||"","Note":u.text||"","By":u.byName||u.by||"","Time":u.createdAt||"","Item ID":u.itemId||""}; }).sort((a,b)=>String(b.Time).localeCompare(String(a.Time)));
   const sheets=[["Schools",schools],["All items",items],["History",hist]];
   if(can.admin()) sheets.push(["Team",[...S.members.entries()].map(([e,m])=>({"Email":e,"Name":m.name||"","Role":ROLES[m.role]||m.role||""}))]);
@@ -811,7 +824,7 @@ function setView(){
   let v=(location.hash||(S.role==="ingestion"?"#priority":"#home")).slice(1); S.param=null;
   if(v.startsWith("school-")){ S.param=v.slice(7); v="school"; }
   if(!["home","priority","todo","schools","school","log","team"].includes(v)) v="home";
-  if(v==="team"&&!can.admin()) v="home";
+  if(v==="team"&&!can.eb()) v="home";
   if(v==="log"&&!can.eb()) v="home";
   if(v==="school"&&S.view!=="school"){ S.sch.filter=""; S.sch.text=""; }
   S.view=v; if(S.drawer) closeDrawer();
@@ -827,7 +840,7 @@ function render(f){
   requestAnimationFrame(()=>{ rq=false; const fr=force; force=false;
     const root=document.getElementById("view"); const ae=document.activeElement;
     const typing=ae&&root.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-    const c=counts(); const todo=S.role==="ingestion"?c.Open:c.Open+c["To check"]; const tc=document.getElementById("todoCount"); tc.hidden=!todo; tc.textContent=todo;
+    const c=counts(); const todo=c.Open; const tc=document.getElementById("todoCount"); tc.hidden=!todo; tc.textContent=todo;
     if(S.view==="log"){ if(fr||!root.querySelector("#logForm")) renderLog(root); else refreshLog(); }
     else if(!typing||fr){
       root.replaceChildren(); ({home:renderHome,priority:renderPriority,todo:renderTodo,schools:renderSchools,school:renderSchool,team:renderTeam})[S.view](root);
@@ -850,11 +863,43 @@ function renderHome(root){
   hero.append(h("div",{class:"pipe"},
     stage("Awaiting school","Still to come from schools"),
     stage("Open","Waiting for Unni"),
-    stage("To check","Waiting for the EB team"),
-    stage("Completed","Ingested and checked")));
+    stage("Completed","In iAspire")));
   if(c["Not tracked"]) hero.append(h("button",{class:"hero-note",type:"button",onclick:()=>{S.todo.tab="Not tracked";go("#todo");}},`${c["Not tracked"]} groups of PDFs and other files still to review`,icon("arrow",14)));
   root.append(hero);
+  if(can.eb()) root.append(scanBanner());
+  root.append(newDataPanel());
   root.append(h("div",{class:"cols"},focusPanel(),h("div",{class:"first-m",style:"display:grid;gap:20px"},receivedPanel(),activityPanel())));
+}
+function scanBanner(){
+  // reminds the EB team that new Drive uploads only reach Unni after a scan
+  const el=h("div",{class:"scanban",hidden:true});
+  const show=d=>{ const today=todayISO(), day=d&&d.at?d.at.slice(0,10):"";
+    const t=d&&d.at?new Date(d.at):null, when=t&&!isNaN(t)?t.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+    el.className="scanban"+(day===today?" ok":"");
+    el.replaceChildren(icon("folder",18),h("span",null,day===today?`Drive scanned today (${when}${d.by?`, by ${d.by}`:""}). New uploads from schools are with Unni.`:
+      h("span",null,h("b",null,day?`Drive last scanned ${fmt(day)}.`:"Drive hasn’t been scanned yet."),` Files schools upload reach Unni only after a scan.`)),
+      day===today?null:h("a",{class:"btn sm primary",href:"#team"},"Scan Drive now")); el.hidden=false; };
+  if(S.scanMeta&&Date.now()-S.scanMeta.t<60000) show(S.scanMeta.d);
+  else getDoc(doc(fs,"meta","scan")).then(m=>{ const d=m.exists()?m.data():null; S.scanMeta={t:Date.now(),d}; show(d); }).catch(()=>{});
+  return el;
+}
+function newDataPanel(){
+  // everything waiting for Unni, newest data first: data the team logged and files the Drive scan found
+  const list=[...S.items.entries()].filter(([,i])=>i.status==="Open").sort((a,b)=>String(b[1].receivedOn||"").localeCompare(String(a[1].receivedOn||""))||sName(a[1].schoolId).localeCompare(sName(b[1].schoolId)));
+  const p=h("div",{class:"panel newdata",style:"margin-bottom:20px"});
+  p.append(h("div",{class:"panel-h"},h("h2",null,S.role==="ingestion"?"New data for you to ingest":"New data waiting for Unni"),
+    h("span",{class:"small"},`${list.length} waiting, newest first`),h("a",{class:"btn ghost sm",href:"#todo",onclick:()=>{S.todo.tab="Open";}},"See all",icon("arrow",16))));
+  if(!list.length){ p.append(h("div",{class:"empty"},h("b",null,"All clear"),"Nothing is waiting to be ingested.")); return p; }
+  const ul=h("div");
+  list.slice(0,10).forEach(([id,it])=>{ const cell=it.kind==="cell", fresh=cell&&it.stage==="New in Drive";
+    const what=cell?`${it.dataType}${it.ay?`, ${it.ay}`:""}`:`${it.ay?it.ay+": ":""}${it.title}`;
+    const tag=fresh?h("span",{class:"chip nd-new"},"New in Drive"):cell?h("span",{class:"chip"},"From Drive"):h("span",{class:"chip nd-log"},"Logged by team");
+    const sub=fresh?`${it.newCount||0} new file${it.newCount===1?"":"s"}`:cell?(it.gapGrades?`Missing ${it.gapGrades}`:`${it.notInCount||it.fileCount||0} files`):(it.assignee?`for ${it.assignee}`:"");
+    ul.append(h("div",{class:"li",tabindex:"0",role:"button",onclick:()=>openItem(id),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openItem(id);}}},
+      h("div",null,h("div",{class:"t"},sName(it.schoolId)),h("div",{class:"m"},tag,h("span",null,what),sub?h("span",{class:"small"},sub):null)),
+      h("div",{class:"r small"},it.receivedOn?fmt(it.receivedOn):"")));
+  });
+  p.append(ul); return p;
 }
 function focusPanel(){
   const per=perSchool();
@@ -887,8 +932,8 @@ function activityPanel(){
 }
 function nextUp(){
   const p=h("div",{class:"panel"});
-  const mine = S.role==="ingestion" ? ["Open"] : S.role==="eb" ? ["To check"] : ["Open","To check"];
-  p.append(h("div",{class:"panel-h"},h("h2",null,S.role==="ingestion"?"Your next to ingest":S.role==="eb"?"Your next to check":"Next up")));
+  const mine = ["Open"];
+  p.append(h("div",{class:"panel-h"},h("h2",null,S.role==="ingestion"?"Your next to ingest":"Next to ingest")));
   const list=[...S.items.entries()].filter(([,i])=>mine.includes(i.status)).sort(itemSort).slice(0,6);
   if(!list.length) p.append(h("div",{class:"empty"},h("b",null,"All clear"),"Nothing is waiting right now."));
   const ul=h("div"); list.forEach(([id,it])=>ul.append(itemRow(id,it,{school:true}))); p.append(ul);
@@ -920,13 +965,14 @@ function renderPriority(root){
   if(S.pl.show===undefined||S.pl.init!==S.role){ S.pl.show=isUnni?"ingest":""; S.pl.init=S.role; }
   const per=perSchool();
   root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,isUnni?"Your work, in priority order":"Priority list"),
-    h("p",{class:"lede"},isUnni?"Start at the top. Open a school to see what to ingest, mark items as ingested, and leave your comments for the EB team.":"Schools in priority order, with the latest EB and Unni comments. A priority number can only belong to one school, and it is removed automatically once everything for that school is done."))));
+    h("p",{class:"lede"},isUnni?"New data from schools is at the top, newest first. Below it, schools in priority order. Mark each item as ingested once it’s in iAspire.":"Schools in priority order, with the latest EB and Unni comments. A priority number can only belong to one school, and it is removed automatically once everything for that school is done."))));
+  if(isUnni) root.append(newDataPanel());
   const L=S.pl, q=L.text.trim().toLowerCase();
   root.append(h("div",{class:"filters"},
     h("input",{type:"search",id:"plSearch",placeholder:"Search schools or comments",value:L.text,oninput:e=>{L.text=e.target.value;render(true);}}),
     fsel("Region",L.region,REGIONS,v=>L.region=v,"All regions"),
-    fsel("Show",L.show,[["ingest","Has data to ingest"],["check","Has data to check"],["prio","Has a priority"],["all","All schools"]],v=>L.show=v,"With pending work")));
-  const SHOW={"":c=>c.Open+c["To check"]>0,ingest:c=>c.Open>0,check:c=>c["To check"]>0,prio:(c,sc)=>!!sc.priority,all:()=>true};
+    fsel("Show",L.show,[["ingest","Has data to ingest"],["prio","Has a priority"],["all","All schools"]],v=>L.show=v,"With pending work")));
+  const SHOW={"":c=>c.Open>0,ingest:c=>c.Open>0,prio:(c,sc)=>!!sc.priority,all:()=>true};
   const rows=[...S.schools.entries()].map(([id,sc])=>[id,sc,per.get(id)||{Open:0,"To check":0,total:0}])
     .filter(([id,sc,c])=>(SHOW[L.show]||SHOW[""])(c,sc)&&(!L.region||(sc.region||"Other")===L.region))
     .filter(([id,sc])=>{ if(!q) return true; const e=latestComment(id,"eb"),u=latestComment(id,"unni"); return `${sc.name} ${sc.short} ${e?e.text:""} ${u?u.text:""}`.toLowerCase().includes(q); })
@@ -958,10 +1004,10 @@ function renderPriority(root){
       if(!items.length) body.append(h("p",{class:"small",style:"margin:0 0 10px"},"Nothing to ingest or check for this school."));
       items.forEach(([iid,it])=>{
         const acts=h("div",{class:"row"});
-        if(it.status==="Open"){ if(can.ingest()) acts.append(h("button",{class:"btn sm primary",type:"button",onclick:()=>changeStatus(iid,it,"To check","ingested","")},icon("check",14),"Mark ingested")); else acts.append(pill("Open")); }
+        if(it.status==="Open"){ if(can.ingest()) acts.append(h("button",{class:"btn sm primary",type:"button",onclick:()=>changeStatus(iid,it,"Completed","ingested","")},icon("check",14),"Mark ingested")); else acts.append(pill("Open")); }
         else { if(can.eb()) acts.append(h("button",{class:"btn sm",type:"button",onclick:()=>openItem(iid)},"Check it")); else acts.append(pill("To check")); }
         body.append(h("div",{class:"task"},h("div",null,h("div",{class:"t",onclick:()=>openItem(iid)},it.title),
-          h("div",{class:"small"},[it.ay,it.receivedOn?`received ${fmt(it.receivedOn)}`:null,it.status==="To check"?"ingested, waiting for EB check":null].filter(Boolean).join(" · ")),
+          h("div",{class:"small"},[it.ay,it.receivedOn?`received ${fmt(it.receivedOn)}`:null,null].filter(Boolean).join(" · ")),
           (()=>{ const sb=sentBackNote(iid,it); return sb?h("div",{style:"margin-top:4px"},h("span",{class:"sentback"},"Sent back: fix and re-ingest"),h("div",{class:"small",style:"color:var(--ink);margin-top:3px"},sb.text||"")):null; })(),
           it.notes&&it.status==="Open"?h("div",{class:"small pre clamp3",style:"margin-top:4px;color:var(--ink)",title:it.notes},it.notes):null),h("div",{class:"row",style:"justify-content:flex-end"},folderBtn(folderOf(it)),acts)));
       });
@@ -989,8 +1035,8 @@ function itemRow(id,it,opt={}){
     h("div",{class:"r"},opt.noPill?null:pill(it.status),opt.noFolder?null:folderBtn(folderOf(it))));
 }
 function renderTodo(root){
-  const c=counts(); const tabs=["Open","To check","Not tracked","Awaiting school","Completed"];
-  if(!S.todo.tab) S.todo.tab=S.role==="eb"?"To check":"Open";
+  const c=counts(); const tabs=["Open","Not tracked","Awaiting school","Completed"];
+  if(!S.todo.tab||S.todo.tab==="To check") S.todo.tab="Open";
   root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"To do"),h("p",{class:"lede"},"Everything grouped by stage. Open any item to move it to the next step."))));
   root.append(h("div",{class:"tabs",role:"group","aria-label":"Stage"},tabs.map(t=>h("button",{type:"button","aria-pressed":String(S.todo.tab===t),onclick:()=>{S.todo.tab=t;S.todo.school="";saveFilters();render(true);}},h("span",{class:"dot",style:`background:${ST[t].color}`}),ST[t].label,h("span",{class:"n"},c[t])))));
   root.append(h("p",{class:"explain"},ST[S.todo.tab].who));
@@ -1035,7 +1081,7 @@ function renderTodo(root){
   for(const [sid,list] of groups){
     if(shown>600) break;
     const sp=(S.schools.get(sid)||{}).priority; const head=h("div",{class:"group-h"},sp?h("span",{class:"chip prio"},`Priority ${sp}`):null,h("b",null,sName(sid)),h("span",{class:"small"},`${list.length} item${list.length>1?"s":""}`),h("span",{class:"sp"}),
-      S.todo.tab==="Not tracked"&&can.eb()?[h("button",{class:"btn sm go",type:"button",onclick:()=>bulkStatus(list,"Completed","Confirmed as ingested and checked")},icon("check",16),"Mark all done"),h("button",{class:"btn sm",type:"button",onclick:()=>bulkStatus(list,"Open","Sent to ingestion",{assignee:DEFAULT_ASSIGNEE})},"Send all to ingest")]:null,
+      S.todo.tab==="Not tracked"&&can.eb()?[h("button",{class:"btn sm go",type:"button",onclick:()=>bulkStatus(list,"Completed","Confirmed: nothing more to ingest")},icon("check",16),"Mark all done"),h("button",{class:"btn sm",type:"button",onclick:()=>bulkStatus(list,"Open","Sent to ingestion",{assignee:DEFAULT_ASSIGNEE})},"Send all to ingest")]:null,
       h("a",{class:"btn sm ghost",href:"#school-"+sid},"Open school"));
     p.append(head); list.forEach(([id,it])=>{ p.append(itemRow(id,it,{noPill:true,noPrio:true})); shown++; });
   }
@@ -1043,12 +1089,12 @@ function renderTodo(root){
 }
 
 /* ---------- Schools ---------- */
-const schoolHeader=()=>h("div",{class:"shead"},h("span",null,"School"),h("span",{class:"bar-c"},"Progress"),h("span",null,"To ingest"),h("span",null,"To check"),h("span",{class:"hide"},"Done"),h("span",{class:"fcell"},"Folder"));
+const schoolHeader=()=>h("div",{class:"shead"},h("span",null,"School"),h("span",{class:"bar-c"},"Progress"),h("span",null,"To ingest"),h("span",{class:"hide"},"Done"),h("span",{class:"fcell"},"Folder"));
 function schoolRow(id,s,p){
   const k=(v,hide)=>h("span",{class:`k${v?"":" z"}${hide?" hide":""}`,style:v&&!hide?"":null},v||0);
   return h("div",{class:"srow",tabindex:"0",role:"link",onclick:()=>go("#school-"+id),onkeydown:e=>{if(e.key==="Enter")go("#school-"+id);}},
     h("div",{class:"nm"},h("b",null,s.short||s.name,s.priority?h("span",{class:"chip prio",style:"margin-left:8px;vertical-align:1px"},`P${s.priority}`):null),(()=>{ const L=latestData(id); return h("span",null,[s.region,L?`latest ${fmt(L.on)}: ${L.name.length>48?L.name.slice(0,47)+"…":L.name}`:null].filter(Boolean).join(", ")); })()),
-    h("div",{class:"bar-c"},sbar(p)),k(p.Open),k(p["To check"]),k(p.Completed,true),h("span",{class:"fcell"},folderBtn(s.folderLink,"")));
+    h("div",{class:"bar-c"},sbar(p)),k(p.Open),k(p.Completed,true),h("span",{class:"fcell"},folderBtn(s.folderLink,"")));
 }
 function renderSchools(root){
   root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"Schools"),h("p",{class:"lede"},`${S.schools.size} schools. The bar shows each school’s data from done (green) to still to come (grey).`)),
@@ -1057,8 +1103,8 @@ function renderSchools(root){
   root.append(h("div",{class:"filters"},
     h("input",{type:"search",id:"slSearch",placeholder:"Search schools",value:L.text,oninput:e=>{L.text=e.target.value;saveFilters();render(true);}}),
     fsel("Region",L.region,REGIONS,v=>L.region=v,"All regions"),
-    fsel("Show",L.show,[["ingest","Has data to ingest"],["check","Has data to check"],["decide","Has files to review"],["await","Waiting for school data"],["done","Everything done"],["empty","No data yet"]],v=>L.show=v,"All schools"),
-    fsel("Sort",L.sort,[["ingest","Sort: most to ingest"],["check","Sort: most to check"],["recent","Sort: latest data"]],v=>L.sort=v,"Sort: A–Z"),
+    fsel("Show",L.show,[["ingest","Has data to ingest"],["decide","Has files to review"],["await","Waiting for school data"],["done","Everything done"],["empty","No data yet"]],v=>L.show=v,"All schools"),
+    fsel("Sort",L.sort,[["ingest","Sort: most to ingest"],["recent","Sort: latest data"]],v=>L.sort=v,"Sort: A–Z"),
     clearBtn(L,["text","region","show"])));
   const p=h("div",{class:"panel"}); p.append(schoolHeader());
   const SHOW={ingest:c=>c.Open>0,check:c=>c["To check"]>0,decide:c=>c["Not tracked"]>0,await:c=>c["Awaiting school"]>0,done:c=>c.total>0&&c.Completed===c.total,empty:c=>!c.total};
@@ -1069,7 +1115,7 @@ function renderSchools(root){
       if(L.sort==="recent") return String((latestData(b[0])||{}).on||"").localeCompare(String((latestData(a[0])||{}).on||""));
       return (a[1].short||a[1].name).localeCompare(b[1].short||b[1].name); });
   root.append(h("div",{class:"row",style:"justify-content:space-between;margin:-4px 0 12px"},h("span",{class:"fcount",style:"margin:0"},`Showing ${rows.length} of ${all.length} schools`),
-    exportBtn("Export this list",()=>downloadXLSX(`Schools ${todayISO()}.xlsx`,[["Schools",rows.map(([id,s])=>{ const c=per.get(id)||{}; return {"School":s.short||s.name,"Full name":s.name,"Region":s.region||"","To ingest":c.Open||0,"To check":c["To check"]||0,"Files to review":c["Not tracked"]||0,"Awaited from school":c["Awaiting school"]||0,"Done":c.Completed||0,"Last data received":c.last||""}; })]]))));
+    exportBtn("Export this list",()=>downloadXLSX(`Schools ${todayISO()}.xlsx`,[["Schools",rows.map(([id,s])=>{ const c=per.get(id)||{}; return {"School":s.short||s.name,"Full name":s.name,"Region":s.region||"","To ingest":c.Open||0,"Files to review":c["Not tracked"]||0,"Awaited from school":c["Awaiting school"]||0,"Done":c.Completed||0,"Last data received":c.last||""}; })]]))));
   if(!rows.length) p.append(h("div",{class:"empty"},isLoaded()?"No schools match these filters.":"Loading…"));
   rows.forEach(([id,s])=>p.append(schoolRow(id,s,per.get(id)||{total:0})));
   root.append(p);
@@ -1206,6 +1252,8 @@ function analyseSchool(files,prof){
     if(!listed&&byName[norm(f.name)]){ used=byName[norm(f.name)][0]; listed=true; }
     f.used=listed?used:null; f.listed=listed;
     f.isNew=!!(repDate&&f.modified&&new Date(f.modified)>repDate);
+    // uploaded on or after the iAspire report day: iAspire can't have it yet
+    f.upl=!!(prof.date&&f.created&&String(f.created).slice(0,10)>=String(prof.date).slice(0,10));
     f.kind=String(f.type).includes("image/")?"image":String(f.type).includes("pdf")?"pdf":String(f.type).includes("zip")?"zip":"sheet";
     const hits=prof.fmap[norm(full)]||(fmapName[norm(f.name)]?[...fmapName[norm(f.name)]]:null);
     if(hits&&hits.length){ for(const k of hits){ const g={...f}; [g.t,g.ay]=k.split("|"); (dv[k]||(dv[k]=[])).push(g); } }
@@ -1250,14 +1298,16 @@ function analyseSchool(files,prof){
     if(!L.length&&!inc&&!nsh) continue;
     const notf=L.filter(f=>f.status==="not"||f.status==="not-new"), npdf=L.filter(f=>f.status.startsWith("pdf")).length;
     const sm=summarize(notf,inc?(prof.cov[k]||[]):[],t);
+    const newF=INFO.has(t)?[]:L.filter(f=>f.upl&&!(f.listed&&f.used==="Yes")&&f.kind!=="pdf"&&f.kind!=="image");
     let stage;
     if(INFO.has(t)) stage="Received";
+    else if(newF.length) stage="New in Drive";
     else if(nsh&&!inc) stage="Not shown";
     else if(inc) stage=sm.missing?"Some missing":sm.unclear?"Check files":"In iAspire";
     else if(notf.length) stage="To ingest";
     else if(npdf) stage="PDF only";
     else continue;
-    cells.push(cellItem(t,a||"",stage,L,v,sm,notf));
+    cells.push(cellItem(t,a||"",stage,L,v,sm,notf,newF));
   }
   return {cells,admin:admin.length,dataFiles:all.length};
 }
@@ -1298,7 +1348,7 @@ function summarize(files,cov,dt){
   const ga=new Set(); for(const gs of miss.values()) gs.forEach(x=>{ if(x!=="?") ga.add(x); });
   return {missing:nm,covered:nc,unclear:nu,lines,grades:ga.size?grtxt(ga):"",mfiles,ufiles};
 }
-function cellItem(t,a,stage,L,v,sm,notf){
+function cellItem(t,a,stage,L,v,sm,notf,newF){ newF=newF||[];
   const byp=new Map(); for(const f of L){ const k=f.path+"\u0000"+f.flink; (byp.get(k)||byp.set(k,[]).get(k)).push(f); }
   const mset=new Set(sm.mfiles), uset=new Set(sm.ufiles);
   const folders=[...byp.values()].map(FL=>({path:FL[0].path||"(top of the school folder)",link:FL[0].flink,files:FL.length,missing:FL.filter(f=>mset.has(f)).length,unclear:FL.filter(f=>uset.has(f)).length,notIn:FL.filter(f=>f.status==="not"||f.status==="not-new").length,pdf:FL.filter(f=>f.status.startsWith("pdf")).length}))
@@ -1306,14 +1356,16 @@ function cellItem(t,a,stage,L,v,sm,notf){
   const exams=v&&v.exams.length?v.exams.slice(0,10).join(", "):"";
   const ia=exams?`${exams} (Gr ${grRange(v.grades)})`:"";
   const withDate=L.filter(f=>f.created); const lf=withDate.length?withDate.reduce((a,b)=>a.created>b.created?a:b):null;
-  const status={"To ingest":"Open","Some missing":"Open","Check files":"Not tracked","In iAspire":"Completed","Not shown":"To check","PDF only":"Not tracked","Received":"Completed"}[stage];
+  const status={"New in Drive":"Open","To ingest":"Open","Some missing":"Open","Check files":"Not tracked","In iAspire":"Completed","Not shown":"Completed","PDF only":"Not tracked","Received":"Completed"}[stage];
   const pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
   let note;
-  if(stage==="To ingest") note="Nothing in iAspire yet. In Drive:\n"+sm.lines.join("\n");
+  const nl=newF.reduce((m,f)=>String(f.created)>m?String(f.created):m,"");
+  if(stage==="New in Drive") note=`${pl(newF.length,"new file")} uploaded to Drive on or after ${String(nl).slice(0,10)}, after the last iAspire report. Ingest them.`+(sm.lines.length?"\n\nAlso missing in iAspire:\n"+sm.lines.join("\n"):"")+(ia?`\n\nAlready in iAspire: ${ia}.`:"");
+  else if(stage==="To ingest") note="Nothing in iAspire yet. In Drive:\n"+sm.lines.join("\n");
   else if(stage==="Some missing") note="Missing in iAspire:\n"+sm.lines.join("\n")+(ia?`\n\nAlready in iAspire: ${ia}.`:"");
   else if(stage==="Check files") note=`iAspire has this year (${ia}). ${pl(sm.unclear,"file")} in Drive weren't used and their names don't say which grade or exam they are. Open them and decide if anything is missing.`;
   else if(stage==="In iAspire") note=`In iAspire: ${ia}.`+(sm.covered?` ${pl(sm.covered,"more file")} in Drive are copies of data already in iAspire.`:"");
-  else if(stage==="Not shown") note=`iAspire read this data but doesn't show it (${ia||"board results"}). Check in iAspire whether it should be shown.`;
+  else if(stage==="Not shown") note=`In iAspire but set to not show (${ia||"board results"}).`;
   else if(stage==="PDF only") note=`Only PDFs or images in Drive (${L.length} files). Check whether an Excel copy is needed or if this is report cards.`;
   else note=`Received: ${pl(L.length,"file")} (not marks data, kept for reference).`;
   return {kind:"cell",dataType:t,title:t,ay:a,status,stage,receivedOn:lf?String(lf.created).slice(0,10):null,
@@ -1321,11 +1373,12 @@ function cellItem(t,a,stage,L,v,sm,notf){
     fileCount:L.length,notInCount:notf.length,inCount:L.filter(f=>f.status==="in").length,iaspire:ia,
     examples:[...new Set(sm.mfiles.map(f=>f.name))].sort().slice(0,6).join("; "),unclearExamples:[...new Set(sm.ufiles.map(f=>f.name))].sort().slice(0,6).join("; "),
     gaps:sm.lines,gapGrades:sm.grades,missingCount:sm.missing,unclearCount:sm.unclear,coveredCount:sm.covered,
+    newCount:newF.length,newLatest:newF.reduce((m,f)=>String(f.created)>m?String(f.created):m,""),newFiles:newF.slice(0,8).map(f=>({name:f.name,on:String(f.created).slice(0,10),link:f.link,path:f.path})),
     latest:lf?{name:lf.name,on:String(lf.created).slice(0,10),link:lf.link,folder:lf.flink,path:lf.path}:null,notes:note};
 }
 function cellId(sid,t,a){ // FNV-1a 64-bit (two 32-bit halves) -> stable id
   const s=`${sid}|${t}|${a||""}`; let h1=0x811c9dc5, h2=0x01000193^0x5bd1e995;
-  for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1^=c; h1=Math.imul(h1,0x01000193)>>>0; h2^=c; h2=Math.imul(h2,0x5bd1e995)>>>0; h2^=h2>>>13; }
+  for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1^=c; h1=Math.imul(h1,0x01000193)>>>0; h2^=c; h2=Math.imul(h2,0x5bd1e995)>>>0; h2=(h2^(h2>>>13))>>>0; }
   return "c-"+h1.toString(16).padStart(8,"0")+h2.toString(16).padStart(8,"0");
 }
 function mimeShort(m){ return String(m||"").replace("application/vnd.","").replace("openxmlformats-officedocument.",""); }
@@ -1406,11 +1459,14 @@ async function runDriveScan(say,onlySid){
   const schoolsNow=[...S.schools.entries()], itemsNow=new Map(S.items), updatesNow=[...S.updates.values()];
   const token=await driveToken();
   const profSnap=await getDocs(collection(fs,"iaspire")); const PROF={}; profSnap.docs.forEach(d=>PROF[d.id]=unpackProfile(d.data()));
-  const schools=schoolsNow.filter(([id,s])=>folderIdOf(s.folderLink)&&(!onlySid||id===onlySid));
+  const roots=s=>[s.folderLink,...(Array.isArray(s.extraFolders)?s.extraFolders:[])].map(folderIdOf).filter((x,i,a)=>x&&a.indexOf(x)===i);
+  const schools=schoolsNow.filter(([id,s])=>roots(s).length&&(!onlySid||id===onlySid));
   const now=nowISO(), today=todayISO(); let nFiles=0, nCells=0, failed=[]; const ops=[];
   const moved=new Map(); for(const u of updatesNow) if(u.itemId&&["ingested","completed","sentback","reopened","status","received"].includes(u.type)){ const t=String(u.createdAt||""); if(!moved.has(u.itemId)||moved.get(u.itemId)<t) moved.set(u.itemId,t); }
   for(let i=0;i<schools.length;i++){ const [sid,s]=schools[i]; say(`Scanning Drive… ${i+1} of ${schools.length}: ${s.short||s.name} (${nFiles.toLocaleString()} files so far)`);
-    let files; try{ files=await crawlFolder(token,folderIdOf(s.folderLink)); }catch(e){ failed.push(`${s.short||s.name}: ${e.message}`); continue; }
+    let files=[]; try{ const seen=new Set(); for(const r of roots(s)){ const got=await crawlFolder(token,r); const add=got.filter(f=>!seen.has(f.path+"/"+f.name)); add.forEach(f=>files.push(f)); got.forEach(f=>seen.add(f.path+"/"+f.name)); } }catch(e){ failed.push(`${s.short||s.name}: ${e.message}`); continue; }
+    // an empty result usually means the folder isn't shared with you: keep the boxes as they are
+    if(!files.length){ failed.push(`${s.short||s.name}: no files found (is the folder shared with you?)`); continue; }
     nFiles+=files.length; const prof=PROF[sid]||null;
     const res=ENG.analyseSchool(files,prof);
     const src=`Drive scan ${fmt(today)} vs iAspire report ${prof&&prof.date?fmt(prof.date.slice(0,10)):"(none loaded)"}`;
@@ -1419,7 +1475,9 @@ async function runDriveScan(say,onlySid){
       if(!e){ ops.push([id,{...d,priority:null,presentationDate:null,checklistLink:null,history:[],createdAt:now,statusAt:now,createdBy:S.me}]); continue; }
       const since=prof&&prof.date?prof.date:"";
       const teamAfterReport=moved.has(id)&&moved.get(id)>since;
-      if(teamAfterReport){ d.status=e.status; d.assignee=e.assignee||d.assignee; }
+      // keep the team's progress, unless the school uploaded new files after that
+      const newerUpload=d.stage==="New in Drive"&&String(d.newLatest||"")>String(moved.get(id)||"");
+      if(teamAfterReport&&!newerUpload){ d.status=e.status; d.assignee=e.assignee||d.assignee; }
       else if(e.status!==d.status) d.statusAt=now;
       ops.push([id,d]); }
     ops.push(["__school",sid,{scannedAt:now,driveFiles:files.length}]);
@@ -1428,8 +1486,8 @@ async function runDriveScan(say,onlySid){
   for(let i=0;i<ops.length;i+=150){ const b=writeBatch(fs);
     ops.slice(i,i+150).forEach(o=>o[0]==="__school"?b.set(doc(fs,"schools",o[1]),o[2],{merge:true}):b.set(doc(fs,"items",o[0]),o[1],{merge:true}));
     await b.commit(); }
-  if(!onlySid) await setDoc(doc(fs,"meta","scan"),{at:now,by:S.meName||S.me,files:nFiles,schools:schools.length-failed.length,failed});
-  return {nFiles,nCells,schools:schools.length,failed};
+  if(!onlySid){ const m={at:now,by:S.meName||S.me,files:nFiles,schools:schools.length-failed.length,failed}; await setDoc(doc(fs,"meta","scan"),m); S.scanMeta={t:Date.now(),d:m}; }
+  return {nFiles,nCells,schools:schools.length-failed.length,failed};
 }
 const SCAN={msg:"",busy:false};
 function scanSay(t){ SCAN.msg=t; const el=document.getElementById("scanProg"); if(el) el.textContent=t; }
@@ -1485,14 +1543,15 @@ function latestData(sid){
 /* ---------- Drive vs iAspire matrix (one cell per data type and year) ---------- */
 const DTYPES=["Internal assessment","Grade 10 Board","Grade 12 Board","CAT4","ASSET","ACER / IBT","Arabic, Islamic & MoE","Olympiad","Baseline / Diagnostic","SOD / POD","Gifted & Talented","PISA / TIMSS / PIRLS"];
 function cellStage(it){
-  if(it.status==="Completed") return it.stage==="Received"?"Received":"In iAspire";
-  if(it.status==="To check") return it.stage==="Not shown"?"Not shown":"Ingested, to check";
+  if(it.status==="Completed") return it.stage==="Received"?"Received":it.stage==="Not shown"?"Not shown":"In iAspire";
+  if(it.status==="Open"&&it.stage==="New in Drive") return "New in Drive";
   if(it.status==="Not tracked") return it.stage==="Check files"?"Check files":"PDF only";
   if(it.status==="Awaiting school") return "Awaited";
   return (it.stage==="Some missing"||it.stage==="Partly")?"Some missing":"To ingest";
 }
-const STAGE={"To ingest":["ing","To ingest","In Drive, nothing in iAspire"],"Some missing":["part","Some missing","iAspire has part; the grades or exams shown are missing"],"Check files":["rev2","Check files","Unused files whose names don’t say grade or exam"],"Ingested, to check":["chk","To check","Unni ingested it; EB to check"],"Not shown":["chk2","Not shown","In iAspire but not shown; EB to check"],"In iAspire":["done","In iAspire","Done"],"PDF only":["rev","PDF / images","Only PDFs or images"],"Received":["recv","Received","Not marks data"],"Awaited":["aw","Awaited",""]};
+const STAGE={"New in Drive":["ing","New in Drive","Uploaded after the last iAspire report: ingest"],"To ingest":["ing","To ingest","In Drive, nothing in iAspire"],"Some missing":["part","Some missing","iAspire has part; the grades or exams shown are missing"],"Check files":["rev2","Check files","Unused files whose names don’t say grade or exam"],"Not shown":["done","In iAspire (hidden)","In iAspire, set not to show"],"In iAspire":["done","In iAspire","Done"],"PDF only":["rev","PDF / images","Only PDFs or images"],"Received":["recv","Received","Not marks data"],"Awaited":["aw","Awaited",""]};
 function cellSub(it,stg){ const n=it.notInCount||0, f=it.fileCount||0;
+  if(stg==="New in Drive") return `${it.newCount||0} new file${it.newCount===1?"":"s"}`;
   if(stg==="To ingest") return it.gapGrades||`${n||f} file${(n||f)===1?"":"s"}`;
   if(stg==="Some missing") return it.gapGrades||`${it.missingCount||n} files`;
   if(stg==="Check files") return `${it.unclearCount||n} file${(it.unclearCount||n)===1?"":"s"}`;
@@ -1506,23 +1565,26 @@ function dataMatrix(cells,s,logged){
   const allTypes=new Set(cells.map(([,i])=>i.dataType).concat(logged.map(([,i])=>typeOf(i))));
   const types=DTYPES.filter(t=>allTypes.has(t)).concat([...allTypes].filter(t=>!DTYPES.includes(t)));
   const at=(t,y)=>cells.find(([,i])=>i.dataType===t&&(i.ay||"")===y);
-  const NEWS={"Open":["ing","New data: to ingest"],"To check":["chk","New data: to check"],"Not tracked":["rev2","New data: review"]};
+  const NEWS={"Open":["ing","New data: to ingest"],"Not tracked":["rev2","New data: review"]};
   const used=new Set(cells.map(([,i])=>cellStage(i)));
   const p=h("div",{class:"panel mxp",style:"margin-bottom:16px"});
   p.append(h("div",{class:"panel-h"},h("h2",null,"Data in Drive and in iAspire"),h("span",{class:"small"},"Built from every file in the school’s Drive folder, plus data your team logs. Click a box to open it.")));
   p.append(h("div",{class:"mx-legend"},Object.entries(STAGE).filter(([k])=>used.has(k)).map(([k,[c,l,d]])=>h("span",{class:"mxl"},h("span",{class:"sw mx-"+c}),h("b",null,l),d?h("span",null,d):null)),
-    logged.some(([,i])=>NEWS[i.status])?h("span",{class:"mxl"},h("span",{class:"sw mx-ing"}),h("b",null,"New data"),h("span",null,"Logged by the team, not in iAspire yet")):null));
+    logged.some(([,i])=>NEWS[i.status])?h("span",{class:"mxl"},h("span",{class:"sw mx-ing"}),h("b",null,"Logged by the team"),h("span",null,"New data waiting to be ingested")):null));
   const tb=h("tbody");
   for(const t of types){
     const tr=h("tr",null,h("th",{scope:"row"},t));
     for(const y of years){ const e=at(t,y); const lg=(L.get(key(t,y))||[]).sort((a,b)=>String(b[1].receivedOn||"").localeCompare(String(a[1].receivedOn||"")));
-      const scan=e?String(e[1].createdAt||"").slice(0,10):"";
-      const act=lg.filter(([,i])=>NEWS[i.status]&&(!e||String(i.receivedOn||"")>=scan)).sort((a,b)=>["Open","To check","Not tracked"].indexOf(a[1].status)-["Open","To check","Not tracked"].indexOf(b[1].status));
+      const scan=e?String(e[1].scannedAt||e[1].createdAt||"").slice(0,10):"";
+      const after=i=>String(i.receivedOn||"")>=scan||(i.status!=="Open"&&String(i.statusAt||"").slice(0,10)>=scan);
+      const act=lg.filter(([,i])=>NEWS[i.status]&&(!e||after(i))).sort((a,b)=>["Open","To check","Not tracked"].indexOf(a[1].status)-["Open","To check","Not tracked"].indexOf(b[1].status));
       if(act.length){ const [iid,it]=act[0], [c,l]=NEWS[it.status];
         tr.append(h("td",null,h("button",{type:"button",class:"mxc mx-"+c+" mx-new",title:it.title,onclick:()=>openItem(iid)},h("b",null,l),h("span",null,act.length>1?`${act.length} logged, latest ${fmt(it.receivedOn)}`:`logged ${fmt(it.receivedOn)}`)))); continue; }
       if(!e){ const done=lg.find(([,i])=>i.status==="Completed"), aw=lg.find(([,i])=>i.status==="Awaiting school");
         if(done||aw){ const [iid,it]=done||aw; tr.append(h("td",null,h("button",{type:"button",class:"mxc mx-"+(done?"done":"aw"),title:it.title,onclick:()=>openItem(iid)},h("b",null,done?"In iAspire":"Awaited"),h("span",null,done?"logged":"")))); }
         else tr.append(h("td",{class:"mx-none"},"–")); continue; }
+      const chk=["To ingest","Some missing"].includes(cellStage(e[1]))&&lg.find(([,i])=>i.status==="Completed"&&String(i.statusAt||"").slice(0,10)>=scan);
+      if(chk){ const [iid,it]=chk; tr.append(h("td",null,h("button",{type:"button",class:"mxc mx-done mx-new",title:it.title,onclick:()=>openItem(iid)},h("b",null,"In iAspire"),h("span",null,`checked ${fmt(String(it.statusAt).slice(0,10))}`)))); continue; }
       const [iid,it]=e, stg=cellStage(it), [c,l]=STAGE[stg]||["",stg];
       const older=lg.filter(([,i])=>NEWS[i.status]).length;
       tr.append(h("td",null,h("button",{type:"button",class:"mxc mx-"+c,title:it.notes||l,onclick:()=>openItem(iid)},h("b",null,l),h("span",null,[cellSub(it,stg),older?`+${older} request${older>1?"s":""}`:null].filter(Boolean).join(", "))))); }
@@ -1538,22 +1600,21 @@ function latestLine(sid){ const L=latestData(sid); if(!L) return null;
     L.link&&!L.logged?h("a",{href:asMe(L.link),target:"_blank",rel:"noopener noreferrer"},L.name):h("a",{href:"#",onclick:e=>{e.preventDefault();openItem(L.id);}},L.name),
     L.what?h("span",{class:"small"},` (${L.what})`):null)); }
 function glance(c){
-  const open=c.Open||0, chk=c["To check"]||0, done=c.Completed||0, rev=c["Not tracked"]||0, aw=c["Awaiting school"]||0;
-  const rec=open+chk+done+rev, inI=chk+done;
+  const open=c.Open||0, done=c.Completed||0, rev=c["Not tracked"]||0, aw=c["Awaiting school"]||0;
+  const rec=open+done+rev;
   const pct=n=>rec?(100*n/rec)+"%":"0";
   const verdict=!rec?(aw?"Nothing received yet. Waiting for the school.":"No data logged for this school yet.")
     : open?`${open} of ${rec} received ${open===1?"item is":"items are"} still waiting to be ingested.`
     : rev?`All marks data received is in iAspire. ${rev} group${rev>1?"s":""} of PDFs and other files still need a look.`
-    : chk?`Everything received is in iAspire. ${chk} still need the EB check.`
-    : "Everything received is in iAspire and checked.";
+    : "Everything received is in iAspire.";
   return h("div",{class:"glance"},
     h("p",{class:"gv"},verdict),
-    h("div",{class:"gbar",role:"img","aria-label":`${done} done, ${chk} to check, ${open} to ingest, ${rev} to review`},
-      h("span",{class:"done",style:`width:${pct(done)}`}),h("span",{class:"chk",style:`width:${pct(chk)}`}),h("span",{class:"rev",style:`width:${pct(rev)}`}),h("span",{class:"ing",style:`width:${pct(open)}`})),
+    h("div",{class:"gbar",role:"img","aria-label":`${done} in iAspire, ${open} to ingest, ${rev} to review`},
+      h("span",{class:"done",style:`width:${pct(done)}`}),h("span",{class:"rev",style:`width:${pct(rev)}`}),h("span",{class:"ing",style:`width:${pct(open)}`})),
     h("div",{class:"gnums"},
       h("div",null,h("b",null,rec),h("span",null,"Received from school")),
       h("div",{class:open?"hot":""},h("b",null,open),h("span",null,"Still to ingest"),rev?h("small",null,`plus ${rev} file group${rev>1?"s":""} to review`):null),
-      h("div",null,h("b",null,inI),h("span",null,"In iAspire"),h("small",null,`${done} checked, ${chk} waiting for EB check`)),
+      h("div",null,h("b",null,done),h("span",null,"In iAspire")),
       h("div",null,h("b",null,aw),h("span",null,"Awaited from school"))));
 }
 function renderSchool(root){
@@ -1562,9 +1623,9 @@ function renderSchool(root){
   if(!s){ root.append(h("div",{class:"empty"},isLoaded()?"School not found.":"Loading…")); return; }
   const c=counts(i=>i.schoolId===id);
   const menuPop=h("div",{class:"menu-pop",hidden:true},
-    h("button",{type:"button",onclick:()=>openDrawer("school",id)},"Edit school details and links"),
-    h("button",{type:"button",onclick:()=>openDrawer("awaiting",id)},"Add data we’re waiting for"),
-    folderIdOf(s.folderLink)?h("button",{type:"button",onclick:async()=>{ toast("Scanning this school’s Drive folder…"); try{ const r=await runDriveScan(t=>{},id); toast(r.failed.length?`Couldn’t open the folder: ${r.failed[0]}`:`Scanned ${r.nFiles.toLocaleString()} files, ${r.nCells} boxes updated`); }catch(e){ console.error(e); toast(e&&e.code==="auth/popup-closed-by-user"?"Cancelled: Drive access wasn’t allowed.":errMsg(e)); } }},"Rescan this school’s Drive"):null,
+    can.eb()?h("button",{type:"button",onclick:()=>openDrawer("school",id)},"Edit school details and links"):null,
+    can.eb()?h("button",{type:"button",onclick:()=>openDrawer("awaiting",id)},"Add data we’re waiting for"):null,
+    can.eb()&&folderIdOf(s.folderLink)?h("button",{type:"button",onclick:async()=>{ toast("Scanning this school’s Drive folder…"); try{ const r=await runDriveScan(t=>{},id); toast(r.failed.length?`Couldn’t open the folder: ${r.failed[0]}`:`Scanned ${r.nFiles.toLocaleString()} files, ${r.nCells} boxes updated`); }catch(e){ console.error(e); toast(e&&e.code==="auth/popup-closed-by-user"?"Cancelled: Drive access wasn’t allowed.":errMsg(e)); } }},"Rescan this school’s Drive"):null,
     h("button",{type:"button",onclick:()=>{ const all=[...S.items.entries()].filter(([,i])=>i.schoolId===id); downloadXLSX(`${s.short||s.name} ${todayISO()}.xlsx`,[["Items",all.map(([iid,i])=>itemRowX(iid,i))]]); }},"Export this school to Excel"));
   const menu=h("div",{class:"menu"},h("button",{class:"btn",type:"button","aria-label":"More actions","aria-haspopup":"true",onclick:e=>{e.stopPropagation();menuPop.hidden=!menuPop.hidden;}},icon("more",16)),menuPop);
   document.addEventListener("click",()=>{menuPop.hidden=true;},{once:true});
@@ -1575,6 +1636,7 @@ function renderSchool(root){
         can.eb()?h("button",{class:"btn primary",type:"button",onclick:()=>{S.logPrefill=id;go("#log");}},icon("plus",16),"Log data"):null,menu)),
     h("div",{class:"links"},
       folder?h("a",{class:"bigl",href:asMe(folder),target:"_blank",rel:"noopener noreferrer"},icon("folder",20),h("span",null,h("b",null,"School data folder"),h("small",null,s.folderTitle||"Everything the school has shared, in Google Drive"))):h("div",{class:"bigl off"},icon("folder",20),h("span",null,h("b",null,"No data folder linked"),h("small",null,can.eb()?"Add it under ⋯ → Edit school details":"Ask the EB team to add it"))),
+      ...(Array.isArray(s.extraFolders)?s.extraFolders:[]).map((u,i)=>safeUrl(u)?h("a",{class:"bigl",href:asMe(safeUrl(u)),target:"_blank",rel:"noopener noreferrer"},icon("folder",20),h("span",null,h("b",null,`Second data folder${s.extraFolders.length>1?" "+(i+1):""}`),h("small",null,"The school also shares data here"))):null),
       safeUrl(s.checklistLink)?h("a",{class:"bigl",href:asMe(s.checklistLink),target:"_blank",rel:"noopener noreferrer"},icon("sheet",20),h("span",null,h("b",null,"Data availability sheet"),h("small",null,"What the school has and hasn’t shared"))):null),
     glance(c)));
   const everything=[...S.items.entries()].filter(([,i])=>i.schoolId===id);
@@ -1584,7 +1646,7 @@ function renderSchool(root){
   const C=S.sch, q=C.text.trim().toLowerCase();
   const years=[...new Set(all.map(([,i])=>i.ay).filter(Boolean))].sort().reverse();
   const match=i=>(!C.ay||(C.ay==="-"?!i.ay:i.ay===C.ay))&&(!q||`${i.title} ${i.ay} ${i.notes||""}`.toLowerCase().includes(q));
-  const ORDER=["Open","To check","Not tracked","Awaiting school","Completed"];
+  const ORDER=["Open","Not tracked","Awaiting school","Completed"];
   const LBL={"Open":"To ingest","To check":"To check","Not tracked":"Review","Awaiting school":"Awaited","Completed":"Done"};
   const CLS={"Open":"ing","To check":"chk","Not tracked":"rev","Awaiting school":"aw","Completed":"done"};
   const box=h("div",{class:"panel datamap",style:"margin-bottom:16px"});
@@ -1716,33 +1778,49 @@ function renderDrawer(){
   const b=drawer.querySelector(".db"); if(b) b.scrollTop=sc;
 }
 const dHead=(title,sub,subHref)=>h("div",{class:"dh"},h("div",{class:"grow"},sub?(subHref?h("a",{class:"sch",href:subHref},sub):h("div",{class:"sch"},sub)):null,h("h2",{id:"drawerTitle"},title)),h("button",{class:"iconbtn dclose",type:"button","aria-label":"Close",onclick:closeDrawer},icon("x")));
-async function changeStatus(id,it,status,type,text,extra={}){
-  const now=nowISO();
-  if(status==="Completed"){ const ok=await write(async()=>{ const b=writeBatch(fs); b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now,priority:null,...extra}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type,text:text||"",by:S.me,byName:S.meName,createdAt:now}); await b.commit(); },"Marked done");
-    if(ok) await clearPriorityIfFinished(it.schoolId,[id]); return ok; }
-  return write(async()=>{ const b=writeBatch(fs); b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now,...extra}); b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type,text:text||"",by:S.me,byName:S.meName,createdAt:now}); await b.commit(); },
-    ({ingested:"Marked ingested. Sent to the EB team to check.",completed:"Marked done",sentback:"Sent back to ingestion",reopened:"Reopened",received:"Marked received",status:"Updated"})[type]);
+async function changeStatus(id,it,status,type,text,extra={},also=[]){
+  const now=nowISO(), day=todayISO();
+  const ops=b=>{ b.update(doc(fs,"items",id),{status,statusAt:now,updatedAt:now,...(status==="Completed"?{priority:null}:{}),...extra});
+    b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:day,type,text:text||"",by:S.me,byName:S.meName,createdAt:now});
+    for(const oid of also){ const o=S.items.get(oid); if(!o) continue;
+      b.update(doc(fs,"items",oid),{status,statusAt:now,updatedAt:now,...(status==="Completed"?{priority:null}:{})});
+      b.set(doc(collection(fs,"updates")),{itemId:oid,schoolId:o.schoolId,date:day,type,text:`${text?text+" ":""}(together with “${it.title}”)`,by:S.me,byName:S.meName,createdAt:now}); } };
+  const n=also.length, plus=n?` (and ${n} linked item${n>1?"s":""})`:"";
+  const msg=({ingested:"Marked ingested",completed:"Marked done",sentback:"Sent back to ingestion",reopened:"Reopened",received:"Marked received",status:"Updated"})[type]||"Updated";
+  const ok=await write(async()=>{ const b=writeBatch(fs); ops(b); await b.commit(); },msg.replace(/\.?$/,plus+"."));
+  if(ok&&status==="Completed") await clearPriorityIfFinished(it.schoolId,[id,...also]);
+  return ok;
 }
+// Drive boxes and team-logged items for the same school, type of data and year move together
+function twins(id,it){ if(!it||!it.ay) return [];
+  const t=typeOf(it), cell=it.kind==="cell";
+  return [...S.items.entries()].filter(([oid,o])=>oid!==id&&o.schoolId===it.schoolId&&o.ay===it.ay&&(o.kind==="cell")!==cell&&typeOf(o)===t&&o.status===it.status); }
+function twinBox(id,it,verb){ const tw=twins(id,it); if(!tw.length) return {el:null,get:()=>[]};
+  const cb=h("input",{type:"checkbox",checked:true});
+  const what=it.kind==="cell"?(tw.length===1?`the logged item “${tw[0][1].title}”`:`the ${tw.length} logged items for ${it.dataType}, ${it.ay}`):`the Drive box “${tw[0][1].dataType}, ${it.ay}”`;
+  return {el:h("label",{class:"twin"},cb,h("span",null,`Also ${verb} ${what}`)),get:()=>cb.checked?tw.map(([oid])=>oid):[]}; }
 function drawItem(id){
   const it=S.items.get(id);
   if(!it){ drawer.append(dHead("Item not found"),h("div",{class:"db"},h("p",null,"It may have been deleted."))); return; }
   drawer.append(dHead(it.title,`${sName(it.schoolId)}${it.ay?`, ${it.ay}`:""}`,"#school-"+it.schoolId));
   const body=h("div",{class:"db"}); drawer.append(body);
   const st=ST[it.status]||ST.Open;
-  const steps=["Received","Ingested","Checked"];
+  const steps=["Received","Ingested"];
   body.append(h("div",{class:"sec"},h("div",{class:"row",style:"margin-bottom:6px"},pill(it.status)),
     h("div",{class:"stepper"},steps.map((l,i)=>h("div",{class:[i<st.steps?"on":null,i===st.steps&&it.status!=="Completed"?"now":null].filter(Boolean).join(" ")||null},h("span",{class:"b"},i<st.steps?icon("check"):null),l)))));
   // next step
   const nx=h("div",{class:"next"}); const ta=ph=>h("textarea",{placeholder:ph});
   if(it.status==="Open"){
     if(can.ingest()){ const n=ta("What did you ingest? Anything skipped or unclear? (optional)");
-      nx.append(h("h3",null,"Ingested into iAspire?"),h("p",null,"This sends it to the EB team to check."),n,h("button",{class:"btn primary",type:"button",onclick:()=>changeStatus(id,it,"To check","ingested",n.value.trim())},icon("check",16),"Mark as ingested")); }
+      const tw=twinBox(id,it,"mark as ingested");
+      nx.append(h("h3",null,"Ingested into iAspire?"),h("p",null,"Mark it once the data is in iAspire. It moves to Ingested."),n,tw.el||"",h("button",{class:"btn primary",type:"button",onclick:()=>changeStatus(id,it,"Completed","ingested",n.value.trim(),{},tw.get())},icon("check",16),"Mark as ingested")); }
     else nx.append(h("h3",null,"Waiting for ingestion"),h("p",{style:"margin:0"},`${it.assignee||"Unni"} will mark this as ingested once it’s in iAspire.`));
   } else if(it.status==="To check"){
     if(can.eb()){ const n=ta("Check notes. Required if you send it back."); const e=h("p",{class:"err",role:"alert"});
-      nx.append(h("h3",null,"Check it in iAspire"),h("p",null,"Does the data in iAspire match what the school sent?"),n,e,h("div",{class:"row"},
-        h("button",{class:"btn go",type:"button",onclick:()=>changeStatus(id,it,"Completed","completed",n.value.trim())},icon("check",16),"Looks right, mark done"),
-        h("button",{class:"btn warn",type:"button",onclick:()=>{ if(!n.value.trim()){ e.textContent="Say what needs fixing before sending it back."; n.focus(); return; } changeStatus(id,it,"Open","sentback",n.value.trim()); }},"Send back to Unni"))); }
+      const tw=twinBox(id,it,"update");
+      nx.append(h("h3",null,"Check it in iAspire"),h("p",null,"Does the data in iAspire match what the school sent?"),n,e,tw.el||"",h("div",{class:"row"},
+        h("button",{class:"btn go",type:"button",onclick:()=>changeStatus(id,it,"Completed","completed",n.value.trim(),{},tw.get())},icon("check",16),"Looks right, mark done"),
+        h("button",{class:"btn warn",type:"button",onclick:()=>{ if(!n.value.trim()){ e.textContent="Say what needs fixing before sending it back."; n.focus(); return; } changeStatus(id,it,"Open","sentback",n.value.trim(),{},tw.get()); }},"Send back to Unni"))); }
     else nx.append(h("h3",null,"Waiting for the EB team"),h("p",{style:"margin:0"},"It’s ingested. The EB team will check it in iAspire."));
   } else if(it.status==="Awaiting school"){
     if(can.eb()){ const d=h("input",{type:"date",value:todayISO()}); const l=h("input",{type:"url",placeholder:"Data folder link (optional)"});
@@ -1754,8 +1832,8 @@ function drawItem(id){
       h("button",{class:"btn",type:"button",onclick:()=>changeStatus(id,it,"Open","status","Sent to ingestion",{assignee:it.assignee||DEFAULT_ASSIGNEE})},"Yes, send to Unni")));
     else nx.append(h("h3",null,"Waiting for a decision"),h("p",{style:"margin:0"},"The EB team will decide whether this needs ingesting."));
   } else {
-    nx.append(h("h3",null,"Done"),h("p",null,"Ingested and checked."));
-    if(can.eb()){ const n=ta("Why reopen it?"); nx.append(n,h("button",{class:"btn sm",type:"button",onclick:()=>{ if(!n.value.trim()){ n.focus(); toast("Add a reason first"); return; } changeStatus(id,it,"Open","reopened",n.value.trim()); }},"Reopen")); }
+    nx.append(h("h3",null,"Ingested"),h("p",null,"This data is in iAspire."));
+    if(can.write()){ const n=ta("Why reopen it?"); nx.append(n,h("button",{class:"btn sm",type:"button",onclick:()=>{ if(!n.value.trim()){ n.focus(); toast("Add a reason first"); return; } changeStatus(id,it,"Open","reopened",n.value.trim()); }},"Reopen")); }
   }
   body.append(h("div",{class:"sec"},nx));
   const gapsL=Array.isArray(it.gaps)?it.gaps:[];
@@ -1763,8 +1841,14 @@ function drawItem(id){
   if(it.kind==="cell"){
     const sec=h("div",{class:"sec"});
     if(gapsL.length){ const stg=cellStage(it);
-      sec.append(h("div",{class:"gapbox"},h("h3",null,stg==="To ingest"?"In Drive, not in iAspire":"Missing in iAspire"),h("ul",null,gapsL.map(l=>{ const i=l.indexOf(": "); return h("li",null,i>0?[h("b",null,l.slice(0,i)),"  ",l.slice(i+2)]:l); })),
+      const scanDay=String(it.scannedAt||it.createdAt||"").slice(0,10), since=it.status!=="Open"&&String(it.statusAt||"").slice(0,10)>=scanDay&&["Completed","To check"].includes(it.status);
+      sec.append(h("div",{class:"gapbox"+(since?" old":"")},h("h3",null,since?`Missing at the last Drive scan${scanDay?` (${fmt(scanDay)})`:""}`:stg==="To ingest"?"In Drive, not in iAspire":"Missing in iAspire"),
+        since?h("p",{class:"small",style:"margin:0 0 6px"},`Since then your team marked it ingested. The next iAspire report and Drive scan will confirm it.`):null,h("ul",null,gapsL.map(l=>{ const i=l.indexOf(": "); return h("li",null,i>0?[h("b",null,l.slice(0,i)),"  ",l.slice(i+2)]:l); })),
         it.unclearCount?h("p",{class:"small",style:"margin:8px 0 0"},it.unclearCount===1?"Also 1 file whose name doesn’t say the grade or exam: open the folders to check it.":`Also ${it.unclearCount} files whose names don’t say the grade or exam: open the folders to check them.`):null)); }
+    if(it.stage==="New in Drive"&&Array.isArray(it.newFiles)&&it.newFiles.length){
+      sec.append(h("div",{class:"gapbox"},h("h3",null,`New in Drive: ${it.newCount} file${it.newCount===1?"":"s"} uploaded after the last iAspire report`),
+        h("ul",null,it.newFiles.map(f=>{ const u=safeUrl(f.link); return h("li",null,u?h("a",{href:asMe(u),target:"_blank",rel:"noopener noreferrer"},f.name):f.name,h("span",{class:"small"},`  ${fmt(f.on)}${f.path?`, ${f.path.split("/").slice(-2).join(" / ")}`:""}`)); })),
+        it.newCount>it.newFiles.length?h("p",{class:"small",style:"margin:6px 0 0"},`and ${it.newCount-it.newFiles.length} more in the folders below.`):null)); }
     if(it.iaspire) sec.append(h("h3",null,"Already in iAspire"),h("p",{style:"margin:0 0 14px"},it.iaspire));
     const fl=Array.isArray(it.folders)?it.folders:[];
     if(fl.length){ const nf=it.folderTotal||fl.length; sec.append(h("h3",null,`In Drive: ${it.fileCount||0} file${it.fileCount===1?"":"s"} in ${nf} folder${nf===1?"":"s"}${nf>fl.length?` (first ${fl.length} shown)`:""}`));
@@ -1823,12 +1907,14 @@ function drawSchool(id){
   const name=h("input",{type:"text",value:s?.name||""}),short=h("input",{type:"text",value:s?.short||"",placeholder:"e.g. SIS Boys"}),code=h("input",{type:"text",value:s?.code||""});
   const reg=h("select",null,REGIONS.map(r=>h("option",{value:r},r))); reg.value=s?.region||"India";
   const folder=h("input",{type:"url",value:s?.folderLink||"",placeholder:"https://…"}),check=h("input",{type:"url",value:s?.checklistLink||"",placeholder:"https://…"});
+  const extra=h("textarea",{style:"min-height:60px",placeholder:"One link per line, if the school uses more than one Drive folder"}); extra.value=(s?.extraFolders||[]).join("\n");
   const iac=h("input",{type:"text",value:s?.iaspireReport||"",placeholder:"e.g. AKIS (from AKIS-data-report-20261201.xlsx)"});
   const err=h("p",{class:"err",role:"alert"});
   const save=h("button",{class:"btn primary",type:"button",onclick:async()=>{
     err.textContent=""; const n=name.value.trim(); if(!n){ err.textContent="Enter the school’s full name."; name.focus(); return; }
-    for(const u of [folder.value.trim(),check.value.trim()]) if(u&&!safeUrl(u)){ err.textContent="Links must start with https://"; return; }
-    const data={name:n,short:short.value.trim()||n,code:code.value.trim(),region:reg.value,folderLink:safeUrl(folder.value)||null,checklistLink:safeUrl(check.value)||null,iaspireReport:iac.value.trim()||null,updatedAt:nowISO()};
+    const ex=extra.value.split(/\s+/).map(x=>x.trim()).filter(Boolean);
+    for(const u of [folder.value.trim(),check.value.trim(),...ex]) if(u&&!safeUrl(u)){ err.textContent="Links must start with https://"; return; }
+    const data={name:n,short:short.value.trim()||n,code:code.value.trim(),region:reg.value,folderLink:safeUrl(folder.value)||null,checklistLink:safeUrl(check.value)||null,iaspireReport:iac.value.trim()||null,extraFolders:ex.map(safeUrl).filter(Boolean),updatedAt:nowISO()};
     if(!isNew&&(data.folderLink||null)!==(s.folderLink||null)) data.folderTitle=null;
     let sid=id; if(isNew){ sid=slug(n); if(S.schools.has(sid)){ err.textContent="This school already exists."; return; } }
     save.disabled=true;
@@ -1836,7 +1922,7 @@ function drawSchool(id){
     save.disabled=false; if(ok){ closeDrawer(); if(isNew) go("#school-"+sid); }
   }},isNew?"Add school":"Save changes");
   body.append(h("label",{class:"f"},h("span",null,"Full name"),name),h("div",{class:"g2"},h("label",{class:"f"},h("span",null,"Short name"),short),h("label",{class:"f"},h("span",null,"Region"),reg)),
-    h("label",{class:"f"},h("span",null,"School code"),code),h("label",{class:"f"},h("span",null,"Data folder link"),folder),h("label",{class:"f"},h("span",null,"Checklist link"),check),h("label",{class:"f"},h("span",null,"iAspire report code"),iac),err,save);
+    h("label",{class:"f"},h("span",null,"School code"),code),h("label",{class:"f"},h("span",null,"Data folder link"),folder),h("label",{class:"f"},h("span",null,"Other Drive folders for this school"),extra),h("label",{class:"f"},h("span",null,"Checklist link"),check),h("label",{class:"f"},h("span",null,"iAspire report code"),iac),err,save);
 }
 function drawAwaiting(sid){
   drawer.append(dHead("Data we’re waiting for",sName(sid)));
@@ -1856,7 +1942,8 @@ function drawAwaiting(sid){
 
 /* ---------- Team ---------- */
 function renderTeam(root){
-  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"Team"),h("p",{class:"lede"},"Only people on this list can sign in. EB team logs and checks data, Ingestion marks data as ingested, Viewers can only look."))));
+  if(!can.admin()){ root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"Drive refresh"),h("p",{class:"lede"},"Load new iAspire reports and rescan the schools’ Drive folders. Only admins can manage the team list.")))); root.append(refreshPanel()); return; }
+  root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"Team"),h("p",{class:"lede"},"Only people on this list can sign in. EB team logs data and runs the Drive refresh, Ingestion marks data as ingested, Viewers can only look."))));
   const em=h("input",{type:"email",id:"tEmail",placeholder:"name@edubrisk.com","aria-label":"Email"}),nm=h("input",{type:"text",id:"tName",placeholder:"Name","aria-label":"Name"});
   const rl=h("select",{"aria-label":"Role"},["eb","ingestion","viewer","admin"].map(k=>h("option",{value:k},ROLES[k])));
   const add=h("button",{class:"btn primary",type:"button",onclick:async()=>{ const e=em.value.trim().toLowerCase(); if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(e)){ toast("Enter a full email address"); em.focus(); return; }
@@ -1873,7 +1960,7 @@ function renderTeam(root){
     const f=file.files[0]; if(!f){ toast("Choose a file first"); return; }
     let data; try{ data=JSON.parse(await f.text()); }catch{ toast("That file isn’t a valid data file"); return; }
     const clean=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.map(String).filter(Boolean).join(" · "):clean(x)):(v&&typeof v==="object")?Object.fromEntries(Object.entries(v).filter(([k])=>k&&!(k.startsWith("__")&&k.endsWith("__"))).map(([k,x])=>[k,x===undefined?null:clean(x)])):(typeof v==="number"&&!isFinite(v))?null:v;
-    const ops=[]; for(const c of ["schools","items","updates"]) for(const [id,d] of Object.entries(data[c]||{})) if(d&&typeof d==="object"&&!Array.isArray(d)&&id&&!/\//.test(id)) ops.push(["set",c,id,clean(d)]);
+    const ops=[]; for(const c of ["schools","items","updates","members","iaspire","meta"]) for(const [id,d] of Object.entries(data[c]||{})) if(d&&typeof d==="object"&&!Array.isArray(d)&&id&&!/\//.test(id)) ops.push(["set",c,id,clean(d)]);
     const dels=[]; for(const c of ["items","updates"]) for(const id of ((data.delete||{})[c]||[])) if(typeof id==="string"&&id&&!/\//.test(id)) dels.push(["del",c,id]);
     // patch = change only the listed fields of records that still exist (keeps everyone's status changes and comments)
     const MAP={schools:S.schools,items:S.items,updates:S.updates};
@@ -1891,7 +1978,7 @@ function renderTeam(root){
       for(const o of ops){ if(o[0]!=="set"||o[1]!=="items"||o[3].status!=="Open") continue;
         const olds=Object.entries(red).filter(([old,to])=>to===o[2]&&moved.has(old)).map(([old])=>S.items.get(old)).filter(Boolean);
         if(!olds.length) continue;
-        const ns=olds.some(x=>x.status==="To check")?"To check":olds.some(x=>x.status==="Completed")?"Completed":null;
+        const ns=olds.some(x=>x.status==="To check"||x.status==="Completed")?"Completed":null;
         if(ns){ o[3].status=ns; o[3].note2="Progress kept from before the rebuild"; carried++; } }
       if(carried) console.log("carried",carried); }
     if(!ops.length&&!dels.length){ toast(skipped?"Nothing to change: the records in this file aren’t in the tracker. Import the full data file first.":"Nothing to import in that file"); return; }
@@ -1913,7 +2000,8 @@ function renderTeam(root){
   root.append(h("div",{class:"panel",style:"margin-top:20px"},h("div",{class:"panel-h"},h("h2",null,"Back up everything")),h("div",{class:"panel-b"},
     h("p",{class:"muted",style:"margin-top:0"},"Download all schools, items, history and the team list as one Excel file. Do this once a week and keep the file somewhere safe."),
     h("button",{class:"btn primary",type:"button",onclick:exportBackup},h("span",{"aria-hidden":"true"},"⬇"),"Download full backup (Excel)"))));
-  root.append(h("div",{class:"panel",style:"margin-top:20px"},h("div",{class:"panel-h"},h("h2",null,"Import a data file")),h("div",{class:"panel-b"},h("p",{class:"muted",style:"margin-top:0"},"For files prepared for this tracker, such as the iAspire report update."),h("div",{class:"row"},file,imp))));
+  root.append(h("div",{class:"panel",style:"margin-top:20px"},h("div",{class:"panel-h"},h("h2",null,"Import a data file")),h("div",{class:"panel-b"},h("p",{class:"muted",style:"margin-top:0"},"For files prepared for this tracker, such as the iAspire report update, or a full copy from another account."),h("div",{class:"row"},file,imp))));
+  root.append(h("div",{class:"panel",style:"margin-top:20px"},h("div",{class:"panel-h"},h("h2",null,"Full copy of all data")),h("div",{class:"panel-b"},h("p",{class:"muted",style:"margin-top:0"},"Downloads every school, item, comment, team member and iAspire report summary as one file. Use it to move the tracker to another Firebase account (import it there), or as a safety copy. Keep it private: don’t put it on GitHub."),h("button",{class:"btn",type:"button",onclick:exportFullCopy},h("span",{"aria-hidden":"true"},"⬇")," Download full copy"))));
 }
 
 /* ---------- global school search ---------- */
@@ -1956,10 +2044,10 @@ onAuthStateChanged(auth,async u=>{
   S.me=email; S.meName=m.name||u.displayName||email; S.role=ROLES[m.role]?m.role:"viewer";
   gate.hidden=true; document.getElementById("meBox").hidden=false; document.getElementById("mSignOut").hidden=false;
   document.getElementById("meName").textContent=S.meName; document.getElementById("meRole").textContent=ROLES[S.role]; document.getElementById("meAvatar").textContent=(S.meName[0]||"?").toUpperCase();
-  document.getElementById("teamNav").hidden=!can.admin(); document.getElementById("newBtn").hidden=!can.eb(); document.getElementById("mLog").hidden=!can.eb();
+  { const tn=document.getElementById("teamNav"); tn.hidden=!can.eb(); tn.lastChild.textContent=can.admin()?"Team":"Drive refresh"; } document.getElementById("newBtn").hidden=!can.eb(); document.getElementById("mLog").hidden=!can.eb();
   if(!can.eb()) document.getElementById("bottom").style.gridTemplateColumns="repeat(4,1fr)";
   const timer=setTimeout(()=>{ if(!isLoaded()) note("The tracker can’t reach its data. Check your internet connection."); },10000);
-  const sub=(name,map,cnt=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{ map.clear(); snap.docs.forEach(d=>map.set(d.id,d.data())); if(cnt){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } } render(); },
+  const sub=(name,map,cnt=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{ map.clear(); snap.docs.forEach(d=>{ let v=d.data(); if(name==="items"&&v&&v.status==="To check") v={...v,status:"Completed"}; map.set(d.id,v); }); if(cnt){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } } render(); },
     e=>{ clearTimeout(timer); note(e.code==="permission-denied"?"Your account can’t read the tracker. Ask an admin to check your access.":"The tracker stopped updating. Reload the page."); }));
   sub("schools",S.schools); sub("items",S.items); sub("updates",S.updates); sub("members",S.members,false);
   setView();
