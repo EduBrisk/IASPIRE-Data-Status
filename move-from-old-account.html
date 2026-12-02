@@ -663,11 +663,14 @@ const exportBtn=(label,fn)=>h("button",{class:"btn sm",type:"button",onclick:fn}
 async function exportFullCopy(){
   // every record, exactly as stored, so it can be imported into another Firebase project
   toast("Preparing the full copy…"); const out={note:`Full copy of the iAspire data tracker, ${nowISO()}`,exportedBy:S.me};
-  try{ for(const c of ["schools","items","updates","members","iaspire","meta"]){ const sn=await getDocs(collection(fs,c)); out[c]={}; sn.docs.forEach(d=>out[c][d.id]=d.data()); }
-  }catch(e){ console.error(e); toast(`Couldn’t read everything: ${errMsg(e)}`); return; }
+  const skipped=[];
+  for(const c of ["schools","items","updates","members","iaspire","meta"]){
+    try{ const sn=await getDocs(collection(fs,c)); out[c]={}; sn.docs.forEach(d=>out[c][d.id]=d.data()); }
+    catch(e){ console.error(c,e); if(["schools","items","updates"].includes(c)){ toast(`Couldn’t read ${c}: ${errMsg(e)}`); return; } skipped.push(c); } }
+  out.members=out.members||{};
   const blob=new Blob([JSON.stringify(out)],{type:"application/json"}); const a=document.createElement("a");
   a.href=URL.createObjectURL(blob); a.download=`iAspire tracker FULL COPY ${todayISO()}.json`; document.body.append(a); a.click(); a.remove();
-  toast(`Saved: ${Object.keys(out.items).length} items, ${Object.keys(out.updates).length} updates, ${Object.keys(out.members).length} people`);
+  toast(`Saved: ${Object.keys(out.items).length} items, ${Object.keys(out.updates).length} updates, ${Object.keys(out.members).length} people${skipped.length?` (skipped ${skipped.join(", ")}: not allowed in this account)`:""}`);
 }
 async function exportBackup(){
   const items=[...S.items.entries()].sort((a,b)=>sName(a[1].schoolId).localeCompare(sName(b[1].schoolId))||String(b[1].ay).localeCompare(String(a[1].ay))).map(([id,i])=>itemRowX(id,i));
