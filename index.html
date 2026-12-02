@@ -520,6 +520,8 @@ details.sect>summary .small{margin-left:auto}
 .yv-li.t-ing{border-left-color:var(--c-ingest,#b4233c)}.yv-li.t-look{border-left-color:#8f78d6}.yv-li.t-oth{border-left-color:#9aa3b5}.yv-done{margin:0;line-height:1.7}
 @media (max-width:640px){.yv-li{flex-wrap:wrap}.yv-li b{white-space:normal}.yv-year{padding:12px 14px}}
 .seg{display:inline-flex;border:1px solid var(--line,#ddd);border-radius:10px;overflow:hidden;margin-left:auto}.seg button{border:0;background:transparent;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.seg button[aria-pressed="true"]{background:#2b2d5c;color:#fff}
+.mx tr.mx-sub th{font-weight:500;font-size:13px;padding-left:18px;color:var(--muted,#55566a)}.mx-arrow{opacity:.5}.mxc.mx-sm{padding:6px 9px}.mxc.mx-sm b{font-size:12.5px}.mxc.mx-sm span{font-size:11.5px}
+.dm-find input{min-width:0;flex:1}.dm-find select{min-width:0;max-width:45%}
 .twin{display:flex;gap:8px;align-items:flex-start;margin:4px 0 12px;font-size:14px;color:var(--ink-2,inherit);cursor:pointer}.twin input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--c-check,#7a5cff)}
 .gapbox{background:var(--c-ingest-bg);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .gapbox h3{margin:0 0 6px;color:var(--c-ingest)}
@@ -1235,12 +1237,23 @@ function describe(path,name){
   if(!g.size) for(const t of segs.slice(0,4)){ const gg=gradesOf(t); if(gg.size&&gg.size<=3){ g=gg; break; } }
   return {x:x||"Other files",num,g};
 }
-function summarizeFiles(L){
+const KINDS={"PT":["pt","ut"],"Term":["term"],"Mid term":["mt"],"Half yearly":["hy"],"Annual / final":["annual"],"Model / pre-board":["pb"],"FA":["fa"],"SA":["sa"],"CSSC":["cssc"]};
+// files grouped by exam, each with the grades in Drive and (when iAspire coverage is given) the grades iAspire has for that exam
+function summarizeFiles(L,cov,iaAll,ex2){
   const by=new Map(); const all=new Set();
   for(const f of L){ const d=describe(f.path,f.name); const key=d.x; const r=by.get(key)||{x:key,nums:new Set(),g:new Set(),n:0,pdf:0}; r.n++; if(f.kind==="pdf"||f.kind==="image") r.pdf++; if(d.num) r.nums.add(d.num); d.g.forEach(v=>{ r.g.add(v); all.add(v); }); by.set(key,r); }
   const rows=[...by.values()].sort((a,b)=>DXORDER.indexOf(a.x)-DXORDER.indexOf(b.x));
   const nums=r=>{ const a=[...r.nums].sort((p,q)=>p-q); if(!a.length) return ""; const out=[]; let i=0; while(i<a.length){ let j=i; while(j+1<a.length&&a[j+1]===a[j]+1) j++; out.push(i===j?`${a[i]}`:`${a[i]}–${a[j]}`); i=j+1; } return " "+out.join(", "); };
-  return {rows:rows.map(r=>({x:r.x+nums(r),g:r.g.size?grtxt(r.g):"",n:r.n,pdf:r.pdf})),grades:all.size?grtxt(all):"",exams:rows.filter(r=>r.x!=="Other files").map(r=>r.x+nums(r)).join(", ")};
+  const CV=(cov||[]).map(k=>k.split("|")).map(([g,k])=>[g==="null"?null:+g,k]);
+  const GEN=new Set(["Other files","Marks (exam not named)"]);
+  // grades iAspire has for this exam: by exam name when the report gives it, else any exam that year
+  const iaFor=base=>{ if(ex2&&Object.keys(ex2).length){ if(ex2[base]) return {s:new Set(ex2[base]),exact:true}; return {s:new Set(iaAll||[]),exact:GEN.has(base)}; }
+    const ks=KINDS[base]; const out=new Set(); if(ks) CV.forEach(([g,k])=>{ if(g!==null&&ks.includes(k)) out.add(g); }); if(!out.size) (iaAll||[]).forEach(g=>out.add(g)); return {s:out,exact:!!ks&&out.size>0}; };
+  return {rows:rows.map(r=>{ const o={x:r.x+nums(r),base:r.x,g:r.g.size?grtxt(r.g):"",gs:[...r.g].filter(x=>x>=1).sort((a,b)=>a-b),n:r.n,pdf:r.pdf};
+      if(cov){ const {s:ia,exact}=iaFor(r.x); o.iaTxt=ia.size?grtxt(ia):""; const miss=o.gs.filter(g=>!ia.has(g)); o.miss=miss.length?grtxt(new Set(miss)):"";
+        o.st=!o.gs.length?"?":miss.length===o.gs.length?"none":miss.length?"part":exact?"in":"name"; }
+      return o; }),
+    grades:all.size?grtxt(all):"",exams:rows.filter(r=>r.x!=="Other files").map(r=>r.x+nums(r)).join(", ")};
 }
 
 /* ---------- iAspire report -> compact profile ---------- */
@@ -1251,9 +1264,9 @@ function profileFromReport(rows,src,reportDate){
   for(const r of rows){
     const a=AYS.includes(r[0])?r[0]:null; if(!a) continue;
     const t=dtypeRow(r[2],r[5],r[1]); const k=t+"|"+a;
-    const c=agg[k]||(agg[k]={inc:0,not:0,exams:[],grades:[],wh:0});
+    const c=agg[k]||(agg[k]={inc:0,not:0,exams:[],grades:[],wh:0,ex2:{}});
     const withheld=/withheld/.test(String(r[5]));
-    if(r[7]==="Included"){ c.inc+=+r[8]||0; if(!c.exams.includes(r[2])) c.exams.push(r[2]); if(!c.grades.includes(String(r[1]))) c.grades.push(String(r[1]));
+    if(r[7]==="Included"){ c.inc+=+r[8]||0; { const lab=describe("",r[2]).x, gi=parseInt(r[1]); const arr=c.ex2[lab]||(c.ex2[lab]=[]); if(Number.isFinite(gi)&&!arr.includes(gi)) arr.push(gi); } if(!c.exams.includes(r[2])) c.exams.push(r[2]); if(!c.grades.includes(String(r[1]))) c.grades.push(String(r[1]));
       const g=Number.isFinite(parseInt(r[1]))?parseInt(r[1]):null; const [kk,nn]=canon(r[2]); const key=`${g}|${kk}|${nn}`;
       (cov[k]||(cov[k]=[])).includes(key)||cov[k].push(key); }
     else c.not++;
@@ -1349,7 +1362,7 @@ function analyseSchool(files,prof,ignore){
       const per=new Map(); for(const f of L){ const d=describe(f.path,f.name); if(d.g.size>3) continue; d.g.forEach(g=>{ if(g>=1&&!iG.has(g)){ const r=per.get(g)||[]; r.push(f); per.set(g,r); } }); }
       if(per.size){ const gs=new Set(per.keys()); const fs=[...new Set([...per.values()].flat())];
         stage="Some missing"; sm={...sm,missing:(sm.missing||0)+fs.length,lines:[`${grtxt(gs)}: in Drive (${fs.length} file${fs.length===1?"":"s"}), not in iAspire for ${a||"this year"}`,...sm.lines],grades:grtxt(new Set([...gs,...(sm.grades?[]:[])])),mfiles:[...sm.mfiles,...fs]}; } }
-    cells.push(cellItem(t,a||"",stage,L,v,sm,notf,newF));
+    cells.push(cellItem(t,a||"",stage,L,v,sm,notf,newF,prof.cov[k]||[]));
   }
   return {cells,admin:admin.length,dataFiles:all.length,setAside};
 }
@@ -1390,7 +1403,7 @@ function summarize(files,cov,dt){
   const ga=new Set(); for(const gs of miss.values()) gs.forEach(x=>{ if(x!=="?") ga.add(x); });
   return {missing:nm,covered:nc,unclear:nu,lines,grades:ga.size?grtxt(ga):"",mfiles,ufiles};
 }
-function cellItem(t,a,stage,L,v,sm,notf,newF){ newF=newF||[];
+function cellItem(t,a,stage,L,v,sm,notf,newF,cov){ newF=newF||[]; const DS=summarizeFiles(L,v?(cov||[]):null,v?(v.grades||[]).map(x=>parseInt(x)).filter(Number.isFinite):[],v&&v.ex2);
   const byp=new Map(); for(const f of L){ const k=f.path+"\u0000"+f.flink; (byp.get(k)||byp.set(k,[]).get(k)).push(f); }
   const mset=new Set(sm.mfiles), uset=new Set(sm.ufiles);
   const folders=[...byp.values()].map(FL=>({path:FL[0].path||"(top of the school folder)",link:FL[0].flink,files:FL.length,missing:FL.filter(f=>mset.has(f)).length,unclear:FL.filter(f=>uset.has(f)).length,notIn:FL.filter(f=>f.status==="not"||f.status==="not-new").length,pdf:FL.filter(f=>f.status.startsWith("pdf")).length}))
@@ -1415,7 +1428,7 @@ function cellItem(t,a,stage,L,v,sm,notf,newF){ newF=newF||[];
     fileCount:L.length,notInCount:notf.length,inCount:L.filter(f=>f.status==="in").length,iaspire:ia,
     examples:[...new Set(sm.mfiles.map(f=>f.name))].sort().slice(0,6).join("; "),unclearExamples:[...new Set(sm.ufiles.map(f=>f.name))].sort().slice(0,6).join("; "),
     gaps:sm.lines,gapGrades:sm.grades,missingCount:sm.missing,unclearCount:sm.unclear,coveredCount:sm.covered,
-    drive:summarizeFiles(L).rows.slice(0,14),driveGrades:summarizeFiles(L).grades,driveExams:summarizeFiles(L).exams,iaGrades:v&&v.grades.length?"Gr "+grRange(v.grades):"",
+    drive:DS.rows.slice(0,14),driveGrades:DS.grades,driveExams:DS.exams,iaGrades:v&&v.grades.length?"Gr "+grRange(v.grades):"",
     newCount:newF.length,newLatest:newF.reduce((m,f)=>String(f.created)>m?String(f.created):m,""),newFiles:newF.slice(0,8).map(f=>({name:f.name,on:String(f.created).slice(0,10),link:f.link,path:f.path})),
     latest:lf?{name:lf.name,on:String(lf.created).slice(0,10),link:lf.link,folder:lf.flink,path:lf.path}:null,notes:note};
 }
@@ -1664,9 +1677,11 @@ function dataMatrix(cells,s,logged){
   const NEWS={"Open":["ing","New data: to ingest"],"Not tracked":["rev2","New data: review"]};
   const used=new Set(cells.map(([,i])=>cellStage(i)));
   const p=h("div",{class:"panel mxp",style:"margin-bottom:16px"});
-  p.append(h("div",{class:"panel-h"},h("h2",null,"Data in Drive and in iAspire"),viewSwitch(),h("span",{class:"small"},"Built from every file in the school’s Drive folder, plus data your team logs. Click a box to open it.")));
+  p.append(h("div",{class:"panel-h"},h("h2",null,"Data in Drive and in iAspire"),h("span",{class:"small"},"Built from every file in the school’s Drive folder, plus data your team logs. Click a box to open it.")));
+  const hasSub=cells.some(([,i])=>i.dataType==="Internal assessment"&&Array.isArray(i.drive)&&i.drive.some(r=>r.st));
   p.append(h("div",{class:"mx-legend"},Object.entries(STAGE).filter(([k])=>used.has(k)).map(([k,[c,l,d]])=>h("span",{class:"mxl"},h("span",{class:"sw mx-"+c}),h("b",null,l),d?h("span",null,d):null)),
-    logged.some(([,i])=>NEWS[i.status])?h("span",{class:"mxl"},h("span",{class:"sw mx-ing"}),h("b",null,"Logged by the team"),h("span",null,"New data waiting to be ingested")):null));
+    logged.some(([,i])=>NEWS[i.status])?h("span",{class:"mxl"},h("span",{class:"sw mx-ing"}),h("b",null,"Logged by the team"),h("span",null,"New data waiting to be ingested")):null,
+    hasSub?h("span",{class:"mxl"},h("span",{class:"sw mx-rev2"}),h("b",null,"↳ rows: Check exam name"),h("span",null,"those grades are in iAspire, but under a different exam name")):null));
   const tb=h("tbody");
   for(const t of types){
     const tr=h("tr",null,h("th",{scope:"row","data-t":t},dLabel(t),DLABEL[t]?h("small",{class:"mx-hint"},DLABEL[t][1]):null));
@@ -1685,6 +1700,21 @@ function dataMatrix(cells,s,logged){
       const older=lg.filter(([,i])=>NEWS[i.status]).length;
       tr.append(h("td",null,h("button",{type:"button",class:"mxc mx-"+c,title:it.notes||l,onclick:()=>openItem(iid)},h("b",null,l),h("span",null,[cellSub(it,stg),older?`+${older} request${older>1?"s":""}`:null].filter(Boolean).join(", ")),cellDrive(it)?h("small",{class:"mx-drv"},cellDrive(it)):null))); }
     tb.append(tr);
+    // break school exams down by exam: grades in Drive, and whether iAspire has them
+    if(t==="Internal assessment"){
+      const ORD=["PT","FA","Mid term","Half yearly","Term","SA","Model / pre-board","Annual / final","CSSC","Board result","Marks (exam not named)","Other files"];
+      const bases=[...new Set(years.flatMap(y=>{ const e=at(t,y); return e&&Array.isArray(e[1].drive)?e[1].drive.map(r=>r.base||String(r.x).replace(/\s[\d,–\s]+$/,"")):[]; }))].sort((a,b)=>(ORD.indexOf(a)+99)%99-(ORD.indexOf(b)+99)%99);
+      const BL={"Other files":"Exam not in file name","Marks (exam not named)":"Marks, exam not named"};
+      const ST2={in:["done","In iAspire"],part:["part",""],none:["ing","Not in iAspire"],name:["rev2","Check exam name"],"?":["rev","Grade not in name"]};
+      for(const b of bases){
+        const sr=h("tr",{class:"mx-sub"},h("th",{scope:"row","data-t":t+"|"+b},h("span",{class:"mx-arrow"},"↳ "),BL[b]||b));
+        for(const y of years){ const e=at(t,y); const r=e&&Array.isArray(e[1].drive)?e[1].drive.find(x=>(x.base||String(x.x).replace(/\s[\d,–\s]+$/,""))===b):null;
+          if(!r){ sr.append(h("td",{class:"mx-none"},"–")); continue; }
+          const st=r.st||"", [c,l]=ST2[st]||["rev",""]; const name=String(r.x||b);
+          const head=st==="part"?`Missing ${r.miss}`:l||`${r.n} file${r.n===1?"":"s"}`;
+          const sub=st==="in"?`${name}: ${r.g}`:st==="part"?`Drive ${r.g} · iAspire ${r.iaTxt||"none"}`:st==="none"?`${name}: ${r.g||"grades?"} in Drive`:st==="name"?`${r.g} in iAspire under another exam`:`${name}${r.g?": "+r.g:""}`;
+          sr.append(h("td",null,h("button",{type:"button",class:"mxc mx-sm mx-"+c,title:`${name}: ${r.n} file${r.n===1?"":"s"}`,onclick:()=>openItem(e[0])},h("b",null,head),h("span",null,sub),h("small",{class:"mx-drv"},`${r.n} file${r.n===1?"":"s"}${r.pdf?r.pdf===r.n?", PDF":`, ${r.pdf} PDF`:""}`)))); }
+        tb.append(sr); } }
   }
   p.append(h("div",{class:"mx-wrap"},h("table",{class:"mx"},h("thead",null,h("tr",null,h("th",{scope:"col"},"Data"),years.map(y=>h("th",{scope:"col"},y||"Year not clear")))),tb)));
   const src=cells.map(([,i])=>i.source).find(Boolean); if(src) p.append(h("p",{class:"small mx-src"},`Drive files: ${src}. New data your team logs shows here straight away.`));
@@ -1743,7 +1773,7 @@ function renderSchool(root){
   const everything=[...S.items.entries()].filter(([,i])=>i.schoolId===id);
   const cellsAll=everything.filter(([,i])=>i.kind==="cell");
   const all=everything.filter(([,i])=>i.kind!=="cell");
-  if(cellsAll.length||all.some(([,i])=>i.ay)) root.append((S.schView||"year")==="table"?dataMatrix(cellsAll,s,all):yearView(cellsAll,s,all));
+  if(cellsAll.length||all.some(([,i])=>i.ay)) root.append(dataMatrix(cellsAll,s,all));
   const C=S.sch, q=C.text.trim().toLowerCase();
   const years=[...new Set(all.map(([,i])=>i.ay).filter(Boolean))].sort().reverse();
   const match=i=>(!C.ay||(C.ay==="-"?!i.ay:i.ay===C.ay))&&(!q||`${i.title} ${i.ay} ${i.notes||""}`.toLowerCase().includes(q));
