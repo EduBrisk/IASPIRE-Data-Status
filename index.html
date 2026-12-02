@@ -925,8 +925,8 @@ function lastUpdateOf(itemId){ let b=null; for(const [,u] of S.updates) if(u.ite
 function sentBackNote(id,it){ if(it.status!=="Open") return null; const u=lastUpdateOf(id); return u&&u.type==="sentback"?u:null; }
 function activityPanel(){
   const p=h("div",{class:"panel"}); p.append(h("div",{class:"panel-h"},h("h2",null,"Recent activity")));
-  const ups=[...S.updates.values()].filter(u=>u.createdAt&&u.by).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,5);
-  if(!ups.length){ p.append(h("div",{class:"empty"},"Changes your team makes will appear here.")); return p; }
+  const now=nowISO(); const ups=[...S.updates.values()].filter(u=>u.createdAt&&(u.by||u.byName)&&String(u.createdAt)<=now&&u.byName!=="iAspire report import").sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,5);
+  if(!ups.length){ p.append(h("div",{class:"empty"},"No activity yet. Comments, ingested marks and priority changes appear here.")); return p; }
   const ul=h("ul",{class:"act"});
   ups.forEach(u=>{ const it=u.itemId?S.items.get(u.itemId):null; const who=u.byName||u.by||"Someone";
     const t=new Date(u.createdAt); const when=isNaN(t)?fmt(u.date):t.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
