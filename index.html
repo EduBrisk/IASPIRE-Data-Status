@@ -663,11 +663,14 @@ const exportBtn=(label,fn)=>h("button",{class:"btn sm",type:"button",onclick:fn}
 async function exportFullCopy(){
   // every record, exactly as stored, so it can be imported into another Firebase project
   toast("Preparing the full copy…"); const out={note:`Full copy of the iAspire data tracker, ${nowISO()}`,exportedBy:S.me};
-  try{ for(const c of ["schools","items","updates","members","iaspire","meta"]){ const sn=await getDocs(collection(fs,c)); out[c]={}; sn.docs.forEach(d=>out[c][d.id]=d.data()); }
-  }catch(e){ console.error(e); toast(`Couldn’t read everything: ${errMsg(e)}`); return; }
+  const skipped=[];
+  for(const c of ["schools","items","updates","members","iaspire","meta"]){
+    try{ const sn=await getDocs(collection(fs,c)); out[c]={}; sn.docs.forEach(d=>out[c][d.id]=d.data()); }
+    catch(e){ console.error(c,e); if(["schools","items","updates"].includes(c)){ toast(`Couldn’t read ${c}: ${errMsg(e)}`); return; } skipped.push(c); } }
+  out.members=out.members||{};
   const blob=new Blob([JSON.stringify(out)],{type:"application/json"}); const a=document.createElement("a");
   a.href=URL.createObjectURL(blob); a.download=`iAspire tracker FULL COPY ${todayISO()}.json`; document.body.append(a); a.click(); a.remove();
-  toast(`Saved: ${Object.keys(out.items).length} items, ${Object.keys(out.updates).length} updates, ${Object.keys(out.members).length} people`);
+  toast(`Saved: ${Object.keys(out.items).length} items, ${Object.keys(out.updates).length} updates, ${Object.keys(out.members).length} people${skipped.length?` (skipped ${skipped.join(", ")}: not allowed in this account)`:""}`);
 }
 async function exportBackup(){
   const items=[...S.items.entries()].sort((a,b)=>sName(a[1].schoolId).localeCompare(sName(b[1].schoolId))||String(b[1].ay).localeCompare(String(a[1].ay))).map(([id,i])=>itemRowX(id,i));
@@ -1132,7 +1135,7 @@ const AYS=["2021-22","2022-23","2023-24","2024-25","2025-26","2026-27","2027-28"
 const INFO=new Set(["SOD / POD","Gifted & Talented","PISA / TIMSS / PIRLS"]);
 const TESTS=new Set(["CAT4","ASSET","ACER / IBT","Olympiad","Baseline / Diagnostic"]);
 const DATAEXT=['spreadsheetml.sheet','google-apps.spreadsheet','ms-excel','application/pdf','text/csv','application/x-zip-compressed','application/zip','text/plain','image/'];
-const ADMIN=/checklist|teacher|login|credential|usage report|examination dates|exam dates|acpp|timetable|mailer|engagement|workload|class teacher|circular|syllabus|question paper|blue ?print|minutes|agenda/i;
+const ADMIN=/checklist|teacher|login|credential|usage report|examination dates|exam dates|acpp|timetable|mailer|engagement|workload|class teacher|circular|syllabus|question paper|blue ?print|minutes|agenda|iaspire.{0,8}(quer|observ|discrep|data analysis|correl)|(quer|observ|discrep|correl|requirement)\w* (from|for) iaspire|lesson|\blps?\b|polic(y|ies)|data sheet|data availability|resource enrichment|objectives|referral form|anti.?bullying|enrol?ment/i;
 const ROM={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10,xi:11,xii:12};
 const norm=s=>String(s||"").normalize("NFKC").toLowerCase().trim().replace(/\s+/g," ");
 const pad=n=>String(n).padStart(2,"0");
@@ -1142,15 +1145,15 @@ function dtype(text,grade){
   if(/gifted|g ?& ?t\b|g&t|\bgt list/.test(t)) return "Gifted & Talented";
   if(/\bsod\b|\bpod\b|determination|inclusion|special needs|\bsen\b|\biep\b/.test(t)) return "SOD / POD";
   if(/baseline|diagnostic/.test(t)) return "Baseline / Diagnostic";
-  if(/cat ?4/.test(t)) return "CAT4";
+  if(/cat ?-?4/.test(t)) return "CAT4";
   if(/asset/.test(t)) return "ASSET";
   if(/acer|\bibt\b/.test(t)&&!/arabic/.test(t)) return "ACER / IBT";
   if(/olympiad/.test(t)) return "Olympiad";
   if(/arabic|islamic|uae ss|social studies|moe|ministry|\babt\b/.test(t)) return "Arabic, Islamic & MoE";
   if(/board|cbse|aissce|aisse|\bcssc\b/.test(t)&&!/pre.?board/.test(t)){
     const g=String(grade??"");
-    if(g==="12"||/grade ?12|class ?12|\bxii\b|12th|aissce|gr ?12/.test(t)) return "Grade 12 Board";
-    if(g==="10"||/grade ?10|class ?10|\bx\b|10th|aisse\b|gr ?10/.test(t)) return "Grade 10 Board";
+    if(g==="12"||/grade ?12|class ?12|(?<![a-z])xii(?![a-z])|12th|aissce|gr ?12/.test(t)) return "Grade 12 Board";
+    if(g==="10"||/grade ?10|class ?10|(?<![a-z])x(?![a-z])|10th|aisse\b|gr ?10/.test(t)) return "Grade 10 Board";
     return "Grade 10 Board";
   }
   return "Internal assessment";
@@ -1167,7 +1170,7 @@ function ay1(t){
   if(m){ const y=+m[2], mo=MON.indexOf(m[1].toLowerCase().slice(0,3))+1; return mo>=6?`${y}-${pad((y+1)%100)}`:`${y-1}-${pad(y%100)}`; }
   return null;
 }
-function ay2(t){ const m=t.match(/(?<![\d-])(202[1-7])(?![\d-])/); if(m){ const y=+m[1]; return `${y-1}-${pad(y%100)}`; } return null; }
+function ay2(t){ const m=t.match(/(?<!\d)(202[1-7])(?!\d)/); if(m){ const y=+m[1]; return `${y-1}-${pad(y%100)}`; } return null; }
 function ayOf(path,name){ const parts=(name?[name]:[]).concat(String(path||"").split("/").reverse()); for(const p of parts){ const a=ay1(p); if(a) return a; } for(const p of parts){ const a=ay2(p); if(a) return a; } return null; }
 const RN="(\\d{1,2}|xii|xi|ix|x|viii|vii|vi|iv|v|iii|ii|i)";
 function gradesOf(text){
@@ -1471,7 +1474,7 @@ async function runDriveScan(say,onlySid){
     const res=ENG.analyseSchool(files,prof);
     const src=`Drive scan ${fmt(today)} vs iAspire report ${prof&&prof.date?fmt(prof.date.slice(0,10)):"(none loaded)"}`;
     for(const c of res.cells){ const id=ENG.cellId(sid,c.dataType,c.ay); const e=itemsNow.get(id); nCells++;
-      const d={...c,schoolId:sid,source:src,scannedAt:now,updatedAt:now};
+      const d={...c,schoolId:sid,source:src,scannedAt:now,updatedAt:now,retired:false};
       if(!e){ ops.push([id,{...d,priority:null,presentationDate:null,checklistLink:null,history:[],createdAt:now,statusAt:now,createdBy:S.me}]); continue; }
       const since=prof&&prof.date?prof.date:"";
       const teamAfterReport=moved.has(id)&&moved.get(id)>since;
@@ -1480,6 +1483,9 @@ async function runDriveScan(say,onlySid){
       if(teamAfterReport&&!newerUpload){ d.status=e.status; d.assignee=e.assignee||d.assignee; }
       else if(e.status!==d.status) d.statusAt=now;
       ops.push([id,d]); }
+    // boxes from an earlier scan that no longer match any file (renamed, moved, or not marks data) are hidden
+    const keep=new Set(res.cells.map(c=>ENG.cellId(sid,c.dataType,c.ay)));
+    for(const [iid,it] of itemsNow) if(it.schoolId===sid&&it.kind==="cell"&&!keep.has(iid)) ops.push([iid,{retired:true,retiredAt:now,updatedAt:now}]);
     ops.push(["__school",sid,{scannedAt:now,driveFiles:files.length}]);
   }
   say(`Saving ${nCells} boxes…`);
@@ -1599,12 +1605,17 @@ function latestLine(sid){ const L=latestData(sid); if(!L) return null;
   return h("p",{class:"latest"},icon("clock",15),h("span",null,"Latest data received: ",h("b",null,fmt(L.on)),", ",
     L.link&&!L.logged?h("a",{href:asMe(L.link),target:"_blank",rel:"noopener noreferrer"},L.name):h("a",{href:"#",onclick:e=>{e.preventDefault();openItem(L.id);}},L.name),
     L.what?h("span",{class:"small"},` (${L.what})`):null)); }
-function glance(c){
+function glance(c,sid){
   const open=c.Open||0, done=c.Completed||0, rev=c["Not tracked"]||0, aw=c["Awaiting school"]||0;
   const rec=open+done+rev;
+  const mine=[...S.items.values()].filter(i=>i.schoolId===sid&&i.status!=="Awaiting school");
+  const nDrive=mine.filter(i=>i.kind==="cell").length, nLog=mine.length-nDrive;
+  const openL=mine.filter(i=>i.status==="Open"&&i.kind!=="cell").length, openD=open-openL;
+  const how=[nDrive?`${nDrive} from Drive (one per type of data and year)`:null,nLog?`${nLog} logged by the team`:null].filter(Boolean).join(", ");
+  const openHow=[openD?`${openD} from Drive`:null,openL?`${openL} logged by the team`:null].filter(Boolean).join(", ");
   const pct=n=>rec?(100*n/rec)+"%":"0";
   const verdict=!rec?(aw?"Nothing received yet. Waiting for the school.":"No data logged for this school yet.")
-    : open?`${open} of ${rec} received ${open===1?"item is":"items are"} still waiting to be ingested.`
+    : open?`${open} of ${rec} data sets ${open===1?"is":"are"} still waiting to be ingested.`
     : rev?`All marks data received is in iAspire. ${rev} group${rev>1?"s":""} of PDFs and other files still need a look.`
     : "Everything received is in iAspire.";
   return h("div",{class:"glance"},
@@ -1612,8 +1623,8 @@ function glance(c){
     h("div",{class:"gbar",role:"img","aria-label":`${done} in iAspire, ${open} to ingest, ${rev} to review`},
       h("span",{class:"done",style:`width:${pct(done)}`}),h("span",{class:"rev",style:`width:${pct(rev)}`}),h("span",{class:"ing",style:`width:${pct(open)}`})),
     h("div",{class:"gnums"},
-      h("div",null,h("b",null,rec),h("span",null,"Received from school")),
-      h("div",{class:open?"hot":""},h("b",null,open),h("span",null,"Still to ingest"),rev?h("small",null,`plus ${rev} file group${rev>1?"s":""} to review`):null),
+      h("div",null,h("b",null,rec),h("span",null,"Data sets received"),how?h("small",null,how):null),
+      h("div",{class:open?"hot":""},h("b",null,open),h("span",null,"Still to ingest"),h("small",null,[openHow||null,rev?`plus ${rev} PDF/file group${rev>1?"s":""} to review`:null].filter(Boolean).join("; "))),
       h("div",null,h("b",null,done),h("span",null,"In iAspire")),
       h("div",null,h("b",null,aw),h("span",null,"Awaited from school"))));
 }
@@ -1638,7 +1649,7 @@ function renderSchool(root){
       folder?h("a",{class:"bigl",href:asMe(folder),target:"_blank",rel:"noopener noreferrer"},icon("folder",20),h("span",null,h("b",null,"School data folder"),h("small",null,s.folderTitle||"Everything the school has shared, in Google Drive"))):h("div",{class:"bigl off"},icon("folder",20),h("span",null,h("b",null,"No data folder linked"),h("small",null,can.eb()?"Add it under ⋯ → Edit school details":"Ask the EB team to add it"))),
       ...(Array.isArray(s.extraFolders)?s.extraFolders:[]).map((u,i)=>safeUrl(u)?h("a",{class:"bigl",href:asMe(safeUrl(u)),target:"_blank",rel:"noopener noreferrer"},icon("folder",20),h("span",null,h("b",null,`Second data folder${s.extraFolders.length>1?" "+(i+1):""}`),h("small",null,"The school also shares data here"))):null),
       safeUrl(s.checklistLink)?h("a",{class:"bigl",href:asMe(s.checklistLink),target:"_blank",rel:"noopener noreferrer"},icon("sheet",20),h("span",null,h("b",null,"Data availability sheet"),h("small",null,"What the school has and hasn’t shared"))):null),
-    glance(c)));
+    glance(c,id)));
   const everything=[...S.items.entries()].filter(([,i])=>i.schoolId===id);
   const cellsAll=everything.filter(([,i])=>i.kind==="cell");
   const all=everything.filter(([,i])=>i.kind!=="cell");
@@ -2047,7 +2058,7 @@ onAuthStateChanged(auth,async u=>{
   { const tn=document.getElementById("teamNav"); tn.hidden=!can.eb(); tn.lastChild.textContent=can.admin()?"Team":"Drive refresh"; } document.getElementById("newBtn").hidden=!can.eb(); document.getElementById("mLog").hidden=!can.eb();
   if(!can.eb()) document.getElementById("bottom").style.gridTemplateColumns="repeat(4,1fr)";
   const timer=setTimeout(()=>{ if(!isLoaded()) note("The tracker can’t reach its data. Check your internet connection."); },10000);
-  const sub=(name,map,cnt=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{ map.clear(); snap.docs.forEach(d=>{ let v=d.data(); if(name==="items"&&v&&v.status==="To check") v={...v,status:"Completed"}; map.set(d.id,v); }); if(cnt){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } } render(); },
+  const sub=(name,map,cnt=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{ map.clear(); snap.docs.forEach(d=>{ let v=d.data(); if(name==="items"&&v&&v.retired) return; if(name==="items"&&v&&v.status==="To check") v={...v,status:"Completed"}; map.set(d.id,v); }); if(cnt){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } } render(); },
     e=>{ clearTimeout(timer); note(e.code==="permission-denied"?"Your account can’t read the tracker. Ask an admin to check your access.":"The tracker stopped updating. Reload the page."); }));
   sub("schools",S.schools); sub("items",S.items); sub("updates",S.updates); sub("members",S.members,false);
   setView();
