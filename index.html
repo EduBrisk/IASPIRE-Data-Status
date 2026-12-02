@@ -513,6 +513,13 @@ details.sect>summary .small{margin-left:auto}
 .scanban{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border-radius:14px;background:rgba(180,35,60,.08);border:1px solid rgba(180,35,60,.25);font-size:14px}.scanban>span{flex:1;min-width:200px}.scanban.ok{background:rgba(30,120,80,.08);border-color:rgba(30,120,80,.25)}
 .mx th[data-t] .mx-hint{display:block;font-weight:400;font-size:11px;color:var(--muted,#6b6b80);margin-top:2px}.mxc .mx-drv{display:block;font-size:11px;opacity:.8;margin-top:3px;line-height:1.3}.dtab{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px}.dtab th,.dtab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line,#e6e4ee)}.dtab th{font-size:12px;color:var(--muted,#6b6b80);font-weight:600}.dtab .num{text-align:right;white-space:nowrap}
 .aside-box{margin-top:16px;padding:12px 14px;border:1px dashed var(--line,#d8d5e3);border-radius:12px}.aside-box h3{margin-top:0}.aside-form{display:grid;gap:8px}.aside-form select,.aside-form input{width:100%}
+.yv-how{margin:-4px 20px 8px}.yv-year{border-top:1px solid var(--line,#e6e4ee);padding:14px 20px}.yv-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}.yv-h h3{margin:0;font-size:18px}.yv-sum{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}.yv-sum em{font-style:normal;font-weight:600}
+.c-ing{color:var(--c-ingest,#b4233c)}.c-look{color:#6b4fbb}.c-done{color:var(--c-done,#1e7a50)}
+.yv-g{margin:10px 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#6b6b80)}.yv-g.c-ing{color:var(--c-ingest,#b4233c)}.yv-g.c-look{color:#6b4fbb}.yv-g.c-done{color:var(--c-done,#1e7a50)}
+.yv-ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.yv-li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;cursor:pointer;border-left:3px solid transparent;background:var(--surface-2,#f6f5fa)}.yv-li:hover,.yv-li:focus{outline:none;filter:brightness(.97)}.yv-li b{white-space:nowrap}.yv-li span{flex:1;min-width:0}.yv-li svg{flex:none;opacity:.5}
+.yv-li.t-ing{border-left-color:var(--c-ingest,#b4233c)}.yv-li.t-look{border-left-color:#8f78d6}.yv-li.t-oth{border-left-color:#9aa3b5}.yv-done{margin:0;line-height:1.7}
+@media (max-width:640px){.yv-li{flex-wrap:wrap}.yv-li b{white-space:normal}.yv-year{padding:12px 14px}}
+.seg{display:inline-flex;border:1px solid var(--line,#ddd);border-radius:10px;overflow:hidden;margin-left:auto}.seg button{border:0;background:transparent;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.seg button[aria-pressed="true"]{background:#2b2d5c;color:#fff}
 .twin{display:flex;gap:8px;align-items:flex-start;margin:4px 0 12px;font-size:14px;color:var(--ink-2,inherit);cursor:pointer}.twin input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--c-check,#7a5cff)}
 .gapbox{background:var(--c-ingest-bg);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .gapbox h3{margin:0 0 6px;color:var(--c-ingest)}
@@ -1604,6 +1611,48 @@ function cellDrive(it){ if(!it.driveGrades&&!it.driveExams) return null;
   return `Drive: ${[it.driveGrades,short].filter(Boolean).join(" · ")}`; }
 const DLABEL={"Internal assessment":["School exams","PT, term, half-yearly, annual, model"],"Grade 10 Board":["Class 10 Board","CBSE / ICSE results"],"Grade 12 Board":["Class 12 Board","CBSE / ISC results"]};
 const dLabel=t=>(DLABEL[t]||[t])[0];
+// Plain list per academic year: what Unni has to ingest, what needs a look, what is already in iAspire
+function yearView(cells,s,logged){
+  const pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+  const L=(it,stg)=>{ const dl=dLabel(it.dataType), f=it.fileCount||0;
+    if(stg==="New in Drive") return [dl,`${pl(it.newCount||0,"new file")} uploaded ${it.newLatest?fmt(String(it.newLatest).slice(0,10)):"recently"}, not in iAspire yet`];
+    if(stg==="To ingest") return [dl,`${it.driveGrades?it.driveGrades+", ":""}${pl(f,"file")} in Drive, nothing in iAspire`];
+    if(stg==="Some missing") return [dl,`${it.gapGrades&&it.gapGrades!=="grade not in file name"?it.gapGrades+" missing":pl(it.missingCount||it.notInCount||0,"file")+" not in iAspire"}${it.iaGrades?` (iAspire has ${it.iaGrades})`:""}`];
+    if(stg==="Check files") return [dl,`${pl(it.unclearCount||it.notInCount||0,"file")} whose names don’t say the grade or exam: open and decide`];
+    if(stg==="PDF only") return [dl,`only ${pl(f,"PDF")} (report cards?) – ingest, or ask the school for Excel`];
+    if(stg==="Not shown") return [dl,`in iAspire, set not to show`];
+    if(stg==="Received") return [dl,pl(f,"file")];
+    return [dl,it.iaGrades||pl(f,"file")]; };
+  const years=[...new Set(cells.map(([,i])=>i.ay||"").concat(logged.filter(([,i])=>i.status==="Open"||i.status==="Not tracked").map(([,i])=>i.ay||"")))].sort((a,b)=>a===""?1:b===""?-1:b.localeCompare(a));
+  const p=h("div",{class:"panel yv",style:"margin-bottom:16px"});
+  p.append(h("div",{class:"panel-h"},h("h2",null,"What the school sent, year by year"),viewSwitch()));
+  p.append(h("p",{class:"small yv-how"},"Built from every file in the school’s Drive folder, checked against iAspire, plus data the team logs. Click any line to see the files."));
+  const row=(iid,label,text,cls)=>h("li",{class:"yv-li "+cls,tabindex:"0",role:"button",onclick:()=>openItem(iid),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openItem(iid);}}},h("b",null,label),h("span",null,text),icon("arrow",14));
+  for(const y of years){
+    const cs=cells.filter(([,i])=>(i.ay||"")===y), lg=logged.filter(([,i])=>(i.ay||"")===y);
+    const todo=[], look=[], done=[], other=[];
+    for(const [iid,it] of cs){ const stg=cellStage(it), [a,b]=L(it,stg);
+      if(it.status==="Open") todo.push(row(iid,a,b,"t-ing"));
+      else if(it.status==="Not tracked") look.push(row(iid,a,b,"t-look"));
+      else if(stg==="Received") other.push(row(iid,a,b,"t-oth"));
+      else if(it.status==="Completed") done.push([iid,a,stg==="Not shown"?"hidden":(it.iaGrades||"")]); }
+    for(const [iid,it] of lg){ if(it.status==="Open") todo.push(row(iid,it.title,`logged by the team${it.receivedOn?`, ${fmt(it.receivedOn)}`:""}`,"t-ing t-log")); else if(it.status==="Not tracked") look.push(row(iid,it.title,"logged by the team","t-look")); }
+    if(!todo.length&&!look.length&&!done.length&&!other.length) continue;
+    const card=h("div",{class:"yv-year"});
+    card.append(h("div",{class:"yv-h"},h("h3",null,y||"Year not clear"),h("span",{class:"yv-sum"},
+      todo.length?h("em",{class:"c-ing"},`${todo.length} to ingest`):null,look.length?h("em",{class:"c-look"},`${look.length} to check`):null,done.length?h("em",{class:"c-done"},`${done.length} in iAspire`):null)));
+    if(todo.length) card.append(h("p",{class:"yv-g c-ing"},"To ingest (Unni)"),h("ul",{class:"yv-ul"},todo));
+    if(look.length) card.append(h("p",{class:"yv-g c-look"},"Needs a look (EB team)"),h("ul",{class:"yv-ul"},look));
+    if(done.length) card.append(h("p",{class:"yv-g c-done"},"Already in iAspire"),h("p",{class:"yv-done"},...done.flatMap(([iid,a,g],k)=>[k?", ":"",h("a",{href:"#",onclick:e=>{e.preventDefault();openItem(iid);}},a),g?` (${g})`:""].filter(x=>x!==""))));
+    if(other.length) card.append(h("p",{class:"yv-g"},"Other files received (not marks)"),h("ul",{class:"yv-ul"},other));
+    p.append(card);
+  }
+  return p;
+}
+function viewSwitch(){ const v=S.schView||"year";
+  return h("div",{class:"seg",role:"group","aria-label":"View"},
+    h("button",{type:"button","aria-pressed":String(v==="year"),onclick:()=>{S.schView="year";render(true);}},"By year"),
+    h("button",{type:"button","aria-pressed":String(v==="table"),onclick:()=>{S.schView="table";render(true);}},"Table")); }
 function dataMatrix(cells,s,logged){
   logged=(logged||[]).filter(([,i])=>i.ay);
   const key=(t,y)=>t+"|"+y;
@@ -1615,7 +1664,7 @@ function dataMatrix(cells,s,logged){
   const NEWS={"Open":["ing","New data: to ingest"],"Not tracked":["rev2","New data: review"]};
   const used=new Set(cells.map(([,i])=>cellStage(i)));
   const p=h("div",{class:"panel mxp",style:"margin-bottom:16px"});
-  p.append(h("div",{class:"panel-h"},h("h2",null,"Data in Drive and in iAspire"),h("span",{class:"small"},"Built from every file in the school’s Drive folder, plus data your team logs. Click a box to open it.")));
+  p.append(h("div",{class:"panel-h"},h("h2",null,"Data in Drive and in iAspire"),viewSwitch(),h("span",{class:"small"},"Built from every file in the school’s Drive folder, plus data your team logs. Click a box to open it.")));
   p.append(h("div",{class:"mx-legend"},Object.entries(STAGE).filter(([k])=>used.has(k)).map(([k,[c,l,d]])=>h("span",{class:"mxl"},h("span",{class:"sw mx-"+c}),h("b",null,l),d?h("span",null,d):null)),
     logged.some(([,i])=>NEWS[i.status])?h("span",{class:"mxl"},h("span",{class:"sw mx-ing"}),h("b",null,"Logged by the team"),h("span",null,"New data waiting to be ingested")):null));
   const tb=h("tbody");
@@ -1694,7 +1743,7 @@ function renderSchool(root){
   const everything=[...S.items.entries()].filter(([,i])=>i.schoolId===id);
   const cellsAll=everything.filter(([,i])=>i.kind==="cell");
   const all=everything.filter(([,i])=>i.kind!=="cell");
-  if(cellsAll.length||all.some(([,i])=>i.ay)) root.append(dataMatrix(cellsAll,s,all));
+  if(cellsAll.length||all.some(([,i])=>i.ay)) root.append((S.schView||"year")==="table"?dataMatrix(cellsAll,s,all):yearView(cellsAll,s,all));
   const C=S.sch, q=C.text.trim().toLowerCase();
   const years=[...new Set(all.map(([,i])=>i.ay).filter(Boolean))].sort().reverse();
   const match=i=>(!C.ay||(C.ay==="-"?!i.ay:i.ay===C.ay))&&(!q||`${i.title} ${i.ay} ${i.notes||""}`.toLowerCase().includes(q));
