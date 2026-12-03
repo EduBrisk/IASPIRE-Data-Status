@@ -522,6 +522,8 @@ details.sect>summary .small{margin-left:auto}
 .seg{display:inline-flex;border:1px solid var(--line,#ddd);border-radius:10px;overflow:hidden;margin-left:auto}.seg button{border:0;background:transparent;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.seg button[aria-pressed="true"]{background:#2b2d5c;color:#fff}
 .mx tr.mx-sub th{font-weight:500;font-size:13px;padding-left:18px;color:var(--muted,#55566a)}.mx-arrow{opacity:.5}.mxc.mx-sm{padding:6px 9px}.mxc.mx-sm b{font-size:12.5px}.mxc.mx-sm span{font-size:11.5px}
 .dm-find input{min-width:0;flex:1}.dm-find select{min-width:0;max-width:45%}
+.pbadge.fresh{background:var(--c-ingest,#b4233c);color:#fff;font-size:12px;font-weight:700;letter-spacing:.02em}
+.medal.fresh{background:var(--c-ingest,#b4233c);color:#fff;font-size:10px;font-weight:700}
 .twin{display:flex;gap:8px;align-items:flex-start;margin:4px 0 12px;font-size:14px;color:var(--ink-2,inherit);cursor:pointer}.twin input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--c-check,#7a5cff)}
 .gapbox{background:var(--c-ingest-bg);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .gapbox h3{margin:0 0 6px;color:var(--c-ingest)}
@@ -695,6 +697,11 @@ async function exportBackup(){
 /* ---------- priority belongs to the school; one school per number ---------- */
 const MAXP=30;
 const prioOf=it=>{ const sc=S.schools.get(it.schoolId); return sc&&sc.priority?sc.priority:null; };
+// "fresh" = new data waiting for Unni: files the Drive scan found after the last iAspire report, or data the team logged
+const FRESH_DAYS=30, freshCut=()=>new Date(Date.now()-FRESH_DAYS*864e5).toISOString().slice(0,10);
+const isFresh=it=>it&&it.status==="Open"&&(it.kind==="cell"?it.stage==="New in Drive":String(it.receivedOn||it.createdAt||"").slice(0,10)>=freshCut());
+const freshDate=it=>String(it.kind==="cell"?(it.newLatest||it.receivedOn||""):(it.receivedOn||it.createdAt||"")).slice(0,10);
+function freshOf(sid){ let d="",n=0,files=0; for(const it of S.items.values()) if(it.schoolId===sid&&isFresh(it)){ n++; files+=it.kind==="cell"?(it.newCount||0):0; const x=freshDate(it); if(x>d) d=x; } return {d,n,files}; }
 const takenBy=(p,except)=>{ for(const [id,sc] of S.schools) if(id!==except&&sc.priority===p) return id; return null; };
 function prioSelect(sid,onPick,disabled){ const cur=sid?(S.schools.get(sid)||{}).priority:null;
   const sel=h("select",{"aria-label":"Priority",disabled:disabled||!sid,onchange:e=>onPick(e.target.value?+e.target.value:null)},h("option",{value:""},"No priority"),
@@ -838,7 +845,7 @@ function setView(){
   let v=(location.hash||(S.role==="ingestion"?"#priority":"#home")).slice(1); S.param=null;
   if(v.startsWith("school-")){ S.param=v.slice(7); v="school"; }
   if(!["home","priority","todo","schools","school","log","team"].includes(v)) v="home";
-  if(v==="team"&&!can.eb()) v="home";
+  if(v==="team"&&!can.admin()) v="home";
   if(v==="log"&&!can.eb()) v="home";
   if(v==="school"&&S.view!=="school"){ S.sch.filter=""; S.sch.text=""; }
   S.view=v; if(S.drawer) closeDrawer();
@@ -880,7 +887,7 @@ function renderHome(root){
     stage("Completed","In iAspire")));
   if(c["Not tracked"]) hero.append(h("button",{class:"hero-note",type:"button",onclick:()=>{S.todo.tab="Not tracked";go("#todo");}},`${c["Not tracked"]} groups of PDFs and other files still to review`,icon("arrow",14)));
   root.append(hero);
-  if(can.eb()) root.append(scanBanner());
+  if(can.admin()) root.append(scanBanner());
   root.append(newDataPanel());
   root.append(h("div",{class:"cols"},focusPanel(),h("div",{class:"first-m",style:"display:grid;gap:20px"},receivedPanel(),activityPanel())));
 }
@@ -899,11 +906,12 @@ function scanBanner(){
 }
 function newDataPanel(){
   // everything waiting for Unni, newest data first: data the team logged and files the Drive scan found
-  const list=[...S.items.entries()].filter(([,i])=>i.status==="Open").sort((a,b)=>String(b[1].receivedOn||"").localeCompare(String(a[1].receivedOn||""))||sName(a[1].schoolId).localeCompare(sName(b[1].schoolId)));
+  const list=[...S.items.entries()].filter(([,i])=>isFresh(i)).sort((a,b)=>freshDate(b[1]).localeCompare(freshDate(a[1]))||sName(a[1].schoolId).localeCompare(sName(b[1].schoolId)));
+  const allOpen=[...S.items.values()].filter(i=>i.status==="Open").length;
   const p=h("div",{class:"panel newdata",style:"margin-bottom:20px"});
   p.append(h("div",{class:"panel-h"},h("h2",null,S.role==="ingestion"?"New data for you to ingest":"New data waiting for Unni"),
-    h("span",{class:"small"},`${list.length} waiting, newest first`),h("a",{class:"btn ghost sm",href:"#todo",onclick:()=>{S.todo.tab="Open";}},"See all",icon("arrow",16))));
-  if(!list.length){ p.append(h("div",{class:"empty"},h("b",null,"All clear"),"Nothing is waiting to be ingested.")); return p; }
+    h("span",{class:"small"},`${list.length} new (last ${FRESH_DAYS} days or after the last iAspire report) · ${allOpen} to ingest in all`),h("a",{class:"btn ghost sm",href:"#todo",onclick:()=>{S.todo.tab="Open";}},"See all",icon("arrow",16))));
+  if(!list.length){ p.append(h("div",{class:"empty"},h("b",null,"No new data"),allOpen?`Nothing new. ${allOpen} older items are still to ingest: see the Priority list.`:"Nothing is waiting to be ingested.")); return p; }
   const ul=h("div");
   list.slice(0,10).forEach(([id,it])=>{ const cell=it.kind==="cell", fresh=cell&&it.stage==="New in Drive";
     const what=cell?`${dLabel(it.dataType)}${it.ay?`, ${it.ay}`:""}`:`${it.ay?it.ay+": ":""}${it.title}`;
@@ -911,22 +919,23 @@ function newDataPanel(){
     const sub=fresh?`${it.newCount||0} new file${it.newCount===1?"":"s"}`:cell?(it.gapGrades?`Missing ${it.gapGrades}`:`${it.notInCount||it.fileCount||0} files`):(it.assignee?`for ${it.assignee}`:"");
     ul.append(h("div",{class:"li",tabindex:"0",role:"button",onclick:()=>openItem(id),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openItem(id);}}},
       h("div",null,h("div",{class:"t"},sName(it.schoolId)),h("div",{class:"m"},tag,h("span",null,what),sub?h("span",{class:"small"},sub):null)),
-      h("div",{class:"r small"},it.receivedOn?fmt(it.receivedOn):"")));
+      h("div",{class:"r small"},freshDate(it)?fmt(freshDate(it)):"")));
   });
+  if(list.length>10) ul.append(h("p",{class:"small",style:"margin:8px 16px"},`and ${list.length-10} more: see the Priority list, where schools with new data are marked New.`));
   p.append(ul); return p;
 }
 function focusPanel(){
   const per=perSchool();
   const rows=[...S.schools.entries()].map(([id,sc])=>[id,sc,per.get(id)||{Open:0,"To check":0}])
-    .filter(([,sc,c])=>sc.priority||c.Open||c["To check"])
-    .sort((a,b)=>(a[1].priority||999)-(b[1].priority||999)||(b[2].Open-a[2].Open)||(b[2]["To check"]-a[2]["To check"]))
+    .filter(([,sc,c])=>sc.priority||c.Open).map(r=>[...r,freshOf(r[0])])
+    .sort((a,b)=>(a[1].priority||999)-(b[1].priority||999)||((b[3].n?1:0)-(a[3].n?1:0))||b[3].d.localeCompare(a[3].d)||(b[2].Open-a[2].Open))
     .slice(0,10);
   const p=h("div",{class:"panel"});
   p.append(h("div",{class:"panel-h"},h("h2",null,"Where to focus"),h("a",{class:"btn ghost sm",href:"#priority"},"Priority list",icon("arrow",16))));
   if(!rows.length){ p.append(h("div",{class:"empty"},h("b",null,"All clear"),"Nothing is waiting right now.")); return p; }
-  rows.forEach(([id,sc,c])=>p.append(h("div",{class:"frow",tabindex:"0",role:"link",onclick:()=>go("#school-"+id),onkeydown:e=>{if(e.key==="Enter")go("#school-"+id);}},
-    h("span",{class:`medal${sc.priority?"":" none"}`},sc.priority?String(sc.priority):"–"),
-    h("div",{class:"fname"},h("b",null,sc.short||sc.name),h("span",null,[c.Open?`${c.Open} to ingest`:null,c["To check"]?`${c["To check"]} to check`:null].filter(Boolean).join(" · ")||"Nothing pending")),
+  rows.forEach(([id,sc,c,fr])=>p.append(h("div",{class:"frow",tabindex:"0",role:"link",onclick:()=>go("#school-"+id),onkeydown:e=>{if(e.key==="Enter")go("#school-"+id);}},
+    h("span",{class:`medal${sc.priority?"":fr.n?" fresh":" none"}`},sc.priority?String(sc.priority):fr.n?"New":"–"),
+    h("div",{class:"fname"},h("b",null,sc.short||sc.name),h("span",null,[fr.n?`new data ${fmt(fr.d)}`:null,c.Open?`${c.Open} to ingest`:null].filter(Boolean).join(" · ")||"Nothing pending")),
     folderBtn(sc.folderLink))));
   return p;
 }
@@ -990,23 +999,24 @@ function renderPriority(root){
   const rows=[...S.schools.entries()].map(([id,sc])=>[id,sc,per.get(id)||{Open:0,"To check":0,total:0}])
     .filter(([id,sc,c])=>(SHOW[L.show]||SHOW[""])(c,sc)&&(!L.region||(sc.region||"Other")===L.region))
     .filter(([id,sc])=>{ if(!q) return true; const e=latestComment(id,"eb"),u=latestComment(id,"unni"); return `${sc.name} ${sc.short} ${e?e.text:""} ${u?u.text:""}`.toLowerCase().includes(q); })
-    .sort((a,b)=>(a[1].priority||999)-(b[1].priority||999)||(b[2].Open-a[2].Open)||(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name));
+    .map(r=>[...r,freshOf(r[0])])
+    .sort((a,b)=>(a[1].priority||999)-(b[1].priority||999)||((b[3].n?1:0)-(a[3].n?1:0))||b[3].d.localeCompare(a[3].d)||(b[2].Open-a[2].Open)||(a[1].short||a[1].name).localeCompare(b[1].short||b[1].name));
   root.append(h("p",{class:"fcount"},`${rows.length} school${rows.length===1?"":"s"}`));
   const wrap=h("div",{class:"pl"});
   if(!rows.length) wrap.append(h("div",{class:"panel"},h("div",{class:"empty"},h("b",null,isLoaded()?"Nothing pending":"Loading…"),isLoaded()?"No school matches these filters.":"")));
-  for(const [sid,sc,c] of rows){
+  for(const [sid,sc,c,fr] of rows){
     const e=latestComment(sid,"eb"), u=latestComment(sid,"unni");
-    const items=[...S.items.entries()].filter(([,i])=>i.schoolId===sid&&(i.status==="Open"||i.status==="To check")).sort((a,b)=>(a[1].status==="Open"?0:1)-(b[1].status==="Open"?0:1)||String(a[1].receivedOn||"9").localeCompare(String(b[1].receivedOn||"9")));
+    const items=[...S.items.entries()].filter(([,i])=>i.schoolId===sid&&i.status==="Open").sort((a,b)=>((isFresh(b[1])?1:0)-(isFresh(a[1])?1:0))||freshDate(b[1]).localeCompare(freshDate(a[1])));
     const pres=items.map(([,i])=>i.presentationDate).filter(Boolean).sort()[0];
     const last=c.last;
     const isOpen=L.open[sid]??(isUnni&&c.Open>0&&wrap.children.length<3);
     const card=h("div",{class:`pcard${sc.priority?" has-p":""}`});
     const cmt=(u0,cls,label)=>h("div",{class:`cbox${cls?" "+cls:""}${u0?"":" none"}`},h("div",{class:"who"},`${label}${u0?` · ${[u0.date?fmt(u0.date):null,u0.byName||null].filter(Boolean).join(", ")}`:""}`),h("p",null,u0?u0.text:"No comment yet"));
     const head=h("div",{class:"pc-head",role:"button",tabindex:"0","aria-expanded":String(!!isOpen),onclick:ev=>{ if(ev.target.closest("select,button,a,textarea,input")) return; L.open[sid]=!isOpen; render(true); },onkeydown:ev=>{ if(ev.key==="Enter"&&ev.target===ev.currentTarget){ L.open[sid]=!isOpen; render(true);} }},
-      h("div",{class:`pbadge${sc.priority?"":" none"}`},sc.priority?[h("small",null,"P"),String(sc.priority)]:"–"),
+      h("div",{class:`pbadge${sc.priority?"":fr.n?" fresh":" none"}`,title:sc.priority?`Priority ${sc.priority}`:fr.n?"New data, no priority set: listed after the numbered schools, newest first":"No priority"},sc.priority?[h("small",null,"P"),String(sc.priority)]:fr.n?"New":"–"),
       h("div",null,h("div",{class:"pc-name"},sc.short||sc.name),
-        h("div",{class:"pc-meta"},c.Open?h("span",{class:"pill p-ingest"},`${c.Open} to ingest`):null,c["To check"]?h("span",{class:"pill p-check"},`${c["To check"]} to check`):null,
-          !c.Open&&!c["To check"]?h("span",{class:"pill p-done"},"Nothing pending"):null,
+        h("div",{class:"pc-meta"},fr.n?h("span",{class:"chip nd-new"},`New data ${fmt(fr.d)}${fr.files?`: ${fr.files} file${fr.files===1?"":"s"} in Drive`:""}`):null,c.Open?h("span",{class:"pill p-ingest"},`${c.Open} to ingest`):null,
+          !c.Open?h("span",{class:"pill p-done"},"Nothing pending"):null,
           last?h("span",null,`Last data ${fmt(last)}`):null,pres?h("span",null,`Presentation ${fmt(pres)}`):null),
         h("div",{class:"pc-cols"},cmt(e,"","EB comment"),cmt(u,"unni","Unni’s comment"))),
       h("div",{class:"pc-right"},can.eb()?prioSelect(sid,v=>setSchoolPriority(sid,v),false):null,
@@ -1018,10 +1028,10 @@ function renderPriority(root){
       if(!items.length) body.append(h("p",{class:"small",style:"margin:0 0 10px"},"Nothing to ingest or check for this school."));
       items.forEach(([iid,it])=>{
         const acts=h("div",{class:"row"});
-        if(it.status==="Open"){ if(can.ingest()) acts.append(h("button",{class:"btn sm primary",type:"button",onclick:()=>changeStatus(iid,it,"Completed","ingested","")},icon("check",14),"Mark ingested")); else acts.append(pill("Open")); }
-        else { if(can.eb()) acts.append(h("button",{class:"btn sm",type:"button",onclick:()=>openItem(iid)},"Check it")); else acts.append(pill("To check")); }
-        body.append(h("div",{class:"task"},h("div",null,h("div",{class:"t",onclick:()=>openItem(iid)},it.title),
-          h("div",{class:"small"},[it.ay,it.receivedOn?`received ${fmt(it.receivedOn)}`:null,null].filter(Boolean).join(" · ")),
+        if(can.ingest()) acts.append(h("button",{class:"btn sm primary",type:"button",onclick:()=>changeStatus(iid,it,"Completed","ingested","")},icon("check",14),"Mark ingested")); else acts.append(pill("Open"));
+        const cellTitle=it.kind==="cell"?`${dLabel(it.dataType)}${it.ay?`, ${it.ay}`:""}: ${cellSub(it,cellStage(it))}`:it.title;
+        body.append(h("div",{class:"task"},h("div",null,h("div",{class:"t",onclick:()=>openItem(iid)},isFresh(it)?h("span",{class:"chip nd-new",style:"margin-right:6px"},it.kind==="cell"?"New in Drive":"Logged"):null,cellTitle),
+          h("div",{class:"small"},[it.kind==="cell"?null:it.ay,isFresh(it)&&freshDate(it)?`received ${fmt(freshDate(it))}`:it.receivedOn?`last file ${fmt(it.receivedOn)}`:null].filter(Boolean).join(" · ")),
           (()=>{ const sb=sentBackNote(iid,it); return sb?h("div",{style:"margin-top:4px"},h("span",{class:"sentback"},"Sent back: fix and re-ingest"),h("div",{class:"small",style:"color:var(--ink);margin-top:3px"},sb.text||"")):null; })(),
           it.notes&&it.status==="Open"?h("div",{class:"small pre clamp3",style:"margin-top:4px;color:var(--ink)",title:it.notes},it.notes):null),h("div",{class:"row",style:"justify-content:flex-end"},folderBtn(folderOf(it)),acts)));
       });
@@ -1037,7 +1047,7 @@ function renderPriority(root){
 }
 
 /* ---------- To do ---------- */
-const itemSort=(a,b)=>((prioOf(a[1])||99)-(prioOf(b[1])||99))||String(a[1].receivedOn||"9").localeCompare(String(b[1].receivedOn||"9"))||sName(a[1].schoolId).localeCompare(sName(b[1].schoolId));
+const itemSort=(a,b)=>((prioOf(a[1])||99)-(prioOf(b[1])||99))||((isFresh(b[1])?1:0)-(isFresh(a[1])?1:0))||freshDate(b[1]).localeCompare(freshDate(a[1]))||sName(a[1].schoolId).localeCompare(sName(b[1].schoolId));
 function itemRow(id,it,opt={}){
   return h("div",{class:"li",tabindex:"0",role:"button",onclick:()=>openItem(id),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openItem(id);}}},
     h("div",null,
@@ -1756,7 +1766,7 @@ function renderSchool(root){
   const menuPop=h("div",{class:"menu-pop",hidden:true},
     can.eb()?h("button",{type:"button",onclick:()=>openDrawer("school",id)},"Edit school details and links"):null,
     can.eb()?h("button",{type:"button",onclick:()=>openDrawer("awaiting",id)},"Add data we’re waiting for"):null,
-    can.eb()&&folderIdOf(s.folderLink)?h("button",{type:"button",onclick:async()=>{ toast("Scanning this school’s Drive folder…"); try{ const r=await runDriveScan(t=>{},id); toast(r.failed.length?`Couldn’t open the folder: ${r.failed[0]}`:`Scanned ${r.nFiles.toLocaleString()} files, ${r.nCells} boxes updated`); }catch(e){ console.error(e); toast(e&&e.code==="auth/popup-closed-by-user"?"Cancelled: Drive access wasn’t allowed.":errMsg(e)); } }},"Rescan this school’s Drive"):null,
+    can.admin()&&folderIdOf(s.folderLink)?h("button",{type:"button",onclick:async()=>{ toast("Scanning this school’s Drive folder…"); try{ const r=await runDriveScan(t=>{},id); toast(r.failed.length?`Couldn’t open the folder: ${r.failed[0]}`:`Scanned ${r.nFiles.toLocaleString()} files, ${r.nCells} boxes updated`); }catch(e){ console.error(e); toast(e&&e.code==="auth/popup-closed-by-user"?"Cancelled: Drive access wasn’t allowed.":errMsg(e)); } }},"Rescan this school’s Drive"):null,
     h("button",{type:"button",onclick:()=>{ const all=[...S.items.entries()].filter(([,i])=>i.schoolId===id); downloadXLSX(`${s.short||s.name} ${todayISO()}.xlsx`,[["Items",all.map(([iid,i])=>itemRowX(iid,i))]]); }},"Export this school to Excel"));
   const menu=h("div",{class:"menu"},h("button",{class:"btn",type:"button","aria-label":"More actions","aria-haspopup":"true",onclick:e=>{e.stopPropagation();menuPop.hidden=!menuPop.hidden;}},icon("more",16)),menuPop);
   document.addEventListener("click",()=>{menuPop.hidden=true;},{once:true});
@@ -1937,7 +1947,7 @@ function setAsideBox(it){
   box.append(h("h3",null,"Files Unni should not use"));
   if(list.length){ const ul=h("ul",{class:"fold-list"});
     list.forEach((x,i)=>ul.append(h("li",null,h("span",null,h("b",null,x.kind==="name"?`Files named “${x.v}”`:`Folder: ${String(x.v).split("/").slice(-2).join(" / ")}`)," ",h("span",{class:"small"},`${x.reason?`: ${x.reason}`:""} (${x.byName||x.by||""}${x.at?`, ${fmt(String(x.at).slice(0,10))}`:""})`)),
-      can.eb()?h("button",{class:"btn ghost sm",type:"button",onclick:async()=>{ const nl=list.filter((_,j)=>j!==i); if(await write(()=>updateDoc(doc(fs,"schools",it.schoolId),{ignore:nl,updatedAt:nowISO()}),"Removed. Rescan the school to bring those files back.")) render(true); }},"Undo"):null)));
+      can.eb()?h("button",{class:"btn ghost sm",type:"button",onclick:async()=>{ const nl=list.filter((_,j)=>j!==i); if(await write(()=>updateDoc(doc(fs,"schools",it.schoolId),{ignore:nl,updatedAt:nowISO()}),"Removed. The next Drive scan brings those files back.")) render(true); }},"Undo"):null)));
     box.append(ul); }
   else box.append(h("p",{class:"small",style:"margin:0 0 8px"},"None. If the team tells Unni to ignore some files (duplicates, wrong year, rough copies), set them aside here so they stop showing as missing."));
   if(!can.eb()) return box;
@@ -1954,10 +1964,10 @@ function setAsideBox(it){
     if(!why.value.trim()){ toast("Say why, so Unni knows"); why.focus(); return; }
     const nl=[...list,{kind:kind.value,v,reason:why.value.trim(),by:S.me,byName:S.meName,at:nowISO()}];
     const ok=await write(async()=>{ const b=writeBatch(fs); b.update(doc(fs,"schools",it.schoolId),{ignore:nl,updatedAt:nowISO()});
-      b.set(doc(collection(fs,"updates")),{itemId:null,schoolId:it.schoolId,date:todayISO(),type:"eb",text:`Don’t use ${kind.value==="name"?`files named “${v}”`:`the folder ${v}`}: ${why.value.trim()}`,by:S.me,byName:S.meName,createdAt:nowISO()}); await b.commit(); },"Set aside. Rescan this school to update the boxes.");
+      b.set(doc(collection(fs,"updates")),{itemId:null,schoolId:it.schoolId,date:todayISO(),type:"eb",text:`Don’t use ${kind.value==="name"?`files named “${v}”`:`the folder ${v}`}: ${why.value.trim()}`,by:S.me,byName:S.meName,createdAt:nowISO()}); await b.commit(); },can.admin()?"Set aside. Rescan this school to update the boxes.":"Set aside. It takes effect at the next Drive scan.");
     if(ok) render(true); }},"Set aside");
   const rescan=h("button",{class:"btn sm ghost",type:"button",onclick:async()=>{ toast("Scanning this school’s Drive folder…"); try{ const r=await runDriveScan(t=>{},it.schoolId); toast(r.failed.length?`Couldn’t open the folder: ${r.failed[0]}`:`Rescanned: ${r.nFiles.toLocaleString()} files${r.setAside?`, ${r.setAside} set aside`:""}`); }catch(e){ console.error(e); toast(e&&e.code==="auth/popup-closed-by-user"?"Cancelled: Drive access wasn’t allowed.":errMsg(e)); } }},"Rescan this school");
-  box.append(h("div",{class:"aside-form"},kind,fsel,ftxt,why,h("div",{class:"row"},save,rescan)));
+  box.append(h("div",{class:"aside-form"},kind,fsel,ftxt,why,h("div",{class:"row"},save,can.admin()?rescan:h("span",{class:"small"},"Takes effect at the next Drive scan."))));
   return box;
 }
 function drawItem(id){
@@ -2161,7 +2171,7 @@ function renderTeam(root){
     else toast(`Stopped after ${done} of ${all.length}. ${errMsg(failed.e)} Fix it and import again – already-imported records are simply replaced.`);
     imp.disabled=false; if(ok) file.value="";
   }},"Import");
-  if(can.eb()) root.append(refreshPanel());
+  if(can.admin()) root.append(refreshPanel());
   root.append(h("div",{class:"panel",style:"margin-top:20px"},h("div",{class:"panel-h"},h("h2",null,"Back up everything")),h("div",{class:"panel-b"},
     h("p",{class:"muted",style:"margin-top:0"},"Download all schools, items, history and the team list as one Excel file. Do this once a week and keep the file somewhere safe."),
     h("button",{class:"btn primary",type:"button",onclick:exportBackup},h("span",{"aria-hidden":"true"},"⬇"),"Download full backup (Excel)"))));
@@ -2209,7 +2219,7 @@ onAuthStateChanged(auth,async u=>{
   S.me=email; S.meName=m.name||u.displayName||email; S.role=ROLES[m.role]?m.role:"viewer";
   gate.hidden=true; document.getElementById("meBox").hidden=false; document.getElementById("mSignOut").hidden=false;
   document.getElementById("meName").textContent=S.meName; document.getElementById("meRole").textContent=ROLES[S.role]; document.getElementById("meAvatar").textContent=(S.meName[0]||"?").toUpperCase();
-  { const tn=document.getElementById("teamNav"); tn.hidden=!can.eb(); tn.lastChild.textContent=can.admin()?"Team":"Drive refresh"; } document.getElementById("newBtn").hidden=!can.eb(); document.getElementById("mLog").hidden=!can.eb();
+  { const tn=document.getElementById("teamNav"); tn.hidden=!can.admin(); tn.lastChild.textContent="Team"; } document.getElementById("newBtn").hidden=!can.eb(); document.getElementById("mLog").hidden=!can.eb();
   if(!can.eb()) document.getElementById("bottom").style.gridTemplateColumns="repeat(4,1fr)";
   const timer=setTimeout(()=>{ if(!isLoaded()) note("The tracker can’t reach its data. Check your internet connection."); },10000);
   const sub=(name,map,cnt=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{ map.clear(); snap.docs.forEach(d=>{ let v=d.data(); if(name==="items"&&v&&v.retired) return; if(name==="items"&&v&&v.status==="To check") v={...v,status:"Completed"}; map.set(d.id,v); }); if(cnt){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } } render(); },
