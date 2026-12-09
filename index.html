@@ -1925,13 +1925,14 @@ const folderUrl=id=>id?`https://drive.google.com/drive/folders/${id}`:"";
 function s6Group(sid,y,g,x,F,cell,otherSecs){
   const secs=[...new Set(F.map(f=>f.sc||""))].sort();
   const per=secs.map(sc=>{ const FL=F.filter(f=>(f.sc||"")===sc);
-    return {sc,FL,in:FL.some(f=>f.st==="in"),ds:new Set(FL.flatMap(f=>Array.isArray(f.ds)?f.ds:[])),read:FL.some(f=>Array.isArray(f.ds)),
+    return {sc,FL,in:FL.some(f=>f.st==="in"),iaKnown:FL.some(f=>f.st==="in"&&f.ia&&((f.ia.s||[]).length||(f.ia.h||[]).length)),ds:new Set(FL.flatMap(f=>Array.isArray(f.ds)?f.ds:[])),read:FL.some(f=>Array.isArray(f.ds)),
       ias:new Set(FL.flatMap(f=>f.ia?[...(f.ia.s||[]),...(f.ia.h||[])]:[]).map(canonSub)),noMarks:FL.every(f=>f.st!=="in"&&(f.w==="no_marks"||f.w==="unreadable")),
       fresh:FL.filter(f=>f.st==="not-new"||(cell.newFiles||[]).some(n=>n.name===f.n))}; });
   const [kind,num]=ENG.canon(x); const covHit=!per.some(p=>p.in)&&kind&&(cell.iaCov||[]).some(c=>{ const [cg,ck,cn]=c.split("|"); return +cg===g&&ck===kind&&(String(cn)===String(num)||num===null||cn==="null"); });
   const dsAll=new Set(per.flatMap(p=>[...p.ds])), iaAll=new Set(per.flatMap(p=>[...p.ias]));
   // subjects in the file that iAspire doesn't have for that section (only where the file's headings were read)
-  const subMiss=[]; per.forEach(p=>{ if(!p.in) return; const m=p.read?[...p.ds].filter(sb=>!p.ias.has(sb)):[...iaAll].filter(sb=>!p.ias.has(sb)&&per.length>1);
+  // compared only where iAspire's subject list for that file is loaded (it comes from the per-school reports in the iAspire zip)
+  const subMiss=[]; per.forEach(p=>{ if(!p.in||!p.iaKnown) return; const m=p.read?[...p.ds].filter(sb=>!p.ias.has(sb)):[...iaAll].filter(sb=>!p.ias.has(sb)&&per.length>1);
     if(m.length) subMiss.push([p.sc,m.sort(),p.read]); });
   const notIn=per.filter(p=>!p.in);
   const ing=covHit?"Ingested":!per.some(p=>p.in)?"Not ingested":(!notIn.length&&!subMiss.length)?"Ingested":"Partial";
@@ -1941,6 +1942,7 @@ function s6Group(sid,y,g,x,F,cell,otherSecs){
   if(notIn.length&&!covHit) irem.push(notIn.length===per.length?`None of these files is in iAspire.${nm}`:`Not in iAspire: ${joinSecs(g,notIn.map(p=>p.sc))}.${nm}`);
   if(covHit) irem.push(`iAspire has Grade ${g} ${x}, from a file with another name.`);
   if(subMiss.length) irem.push(subMiss.every(z=>z[2])?"Some subjects in the files are not in iAspire (see the column before).":"Some sections have fewer subjects in iAspire than the others (PDFs, so the files themselves weren’t read).");
+  if(per.some(p=>p.in&&!p.iaKnown)) irem.push("Subjects not checked: iAspire’s subject list for these files isn’t loaded (load the iAspire zip with the export, then scan).");
   if(iaEx.length&&per.some(p=>p.in)) irem.push(`iAspire lists this exam as “${iaEx.slice(0,3).join("”, “")}”.`);
   missFor(sid,y,g).forEach(m=>irem.push(`iAspire says missing: ${m.i}${m.s?` (${m.s})`:""}.`));
   const nX=F.filter(f=>f.k==="sheet").length, nP=F.filter(f=>f.k==="pdf"||f.k==="image").length;
@@ -2000,6 +2002,8 @@ function s6View(sid){
   p.append(h("div",{class:"panel-h"},h("h2",null,"S6 checklist"),mxSwitch(),exportBtn("Download S6 (Excel)",()=>s6Download([sid]))));
   p.append(h("p",{class:"small",style:"margin:-4px 20px 10px"},"One row per grade and exam. Sections come from the file names; subjects from the column headings inside the Excel files (PDFs can’t be read, so their subjects are shown as iAspire has them). Ingested status is checked per section and per subject against the latest iAspire report."));
   if(!rows.length){ p.append(h("div",{class:"empty"},"No Drive data for this school yet.")); return p; }
+  { const all=Object.values(S.files[sid]||{}).flat(); if(all.some(f=>f.st==="in")&&!all.some(f=>f.ia&&((f.ia.s||[]).length||(f.ia.h||[]).length)))
+      p.append(h("p",{class:"note-warn",style:"margin:0 20px 10px;padding:8px 12px;border-radius:8px;background:var(--bg-warn,#fff4e0);font-size:13px"},"iAspire’s subject list isn’t loaded for this school, so subjects aren’t checked yet. On the Team page, load the iAspire zip together with the export, then scan Drive.")); }
   const CL={"Ingested":"done","Ingested (hidden)":"done","Partial":"part","Not ingested":"ing","Check files":"rev2","PDF only":"rev","Not marks data":"rev","In iAspire":"done","–":""};
   const tb=h("tbody"); let lastAy=null, lastItem=null;
   rows.forEach(r=>{ const u=safeUrl(r.link); const open=r.cell?()=>openItem([...S.items.entries()].find(([,i])=>i===r.cell)[0]):r.item2?()=>openItem([...S.items.entries()].find(([,i])=>i===r.item2)[0]):null;
