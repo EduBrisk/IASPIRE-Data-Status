@@ -2169,6 +2169,21 @@ function renderSchool(root){
   const everything=[...S.items.entries()].filter(([,i])=>i.schoolId===id);
   const cellsAll=everything.filter(([,i])=>i.kind==="cell");
   const all=everything.filter(([,i])=>i.kind!=="cell");
+  { // every comment for this school in one place: on the school, and on any of its boxes or logged items
+    const TALK=new Set(["comment","unni","eb","sentback","instruction","remark","reopened","ingested","completed"]);
+    const sc=[...S.updates.entries()].filter(([,u])=>u.schoolId===id&&u.text&&TALK.has(u.type)&&u.byName!=="Drive scan"&&u.byName!=="iAspire report import"&&!(["ingested","completed"].includes(u.type)&&/^(Marked ingested|done|Ingested)$/i.test(String(u.text).trim())))
+      .map(([uid,u])=>({...u,uid})).sort((a,b)=>String(b.createdAt||b.date).localeCompare(String(a.createdAt||a.date)));
+    const boxName=u=>{ if(!u.itemId) return "School"; const it=S.items.get(u.itemId); if(it) return it.kind==="cell"?`${dLabel(it.dataType)}${it.ay?`, ${it.ay}`:""}`:(it.title||"Logged item");
+      const r=S.retired&&S.retired.get(u.itemId); if(r) return `${r.kind==="cell"?dLabel(r.dataType):(r.title||"Item")}${r.ay?`, ${r.ay}`:""} (older box, replaced by a scan)`; return "Item no longer in the tracker"; };
+    const det=h("details",{class:"sect",open:true},h("summary",null,h("b",null,"Comments"),h("span",{class:"small"},`${sc.length} · on the school and on its boxes`)));
+    const b2=h("div",{class:"panel-b"});
+    if(can.write()){ const ta=h("textarea",{id:"scc-"+id,placeholder:S.role==="ingestion"?"Your comment for the EB team":"Comment for Unni",style:"min-height:60px"});
+      b2.append(ta,h("div",{class:"row",style:"margin:8px 0 14px"},h("button",{class:"btn sm primary",type:"button",onclick:async()=>{ if(await addSchoolComment(id,ta.value)) ta.value=""; }},"Add comment"))); }
+    const fd=h("ul",{class:"feed"}); sc.slice(0,60).forEach(u=>{ const live=u.itemId&&S.items.get(u.itemId);
+      fd.append(h("li",null,h("span",{class:"d","aria-hidden":"true"}),h("div",null,h("div",null,h("span",{class:"k"},UPD[u.type]||u.type),h("span",{class:"w"},`  ${[u.date?fmt(u.date):null,u.byName].filter(Boolean).join(", ")}  ·  `),
+        live?h("a",{href:"#",onclick:e=>{e.preventDefault();openItem(u.itemId);}},boxName(u)):h("span",{class:"w"},boxName(u))),h("p",null,u.text)))); });
+    b2.append(sc.length?fd:h("p",{class:"small",style:"margin:0"},"No comments yet.")); if(sc.length>60) b2.append(h("p",{class:"small"},`Showing the latest 60 of ${sc.length}.`));
+    det.append(b2); root.append(h("div",{class:"panel",style:"margin-bottom:16px"},det)); }
   if(cellsAll.length||all.some(([,i])=>i.ay)) root.append(S.schView==="s6"?s6View(id):dataMatrix(cellsAll,s,all));
   const C=S.sch, q=C.text.trim().toLowerCase();
   const years=[...new Set(all.map(([,i])=>i.ay).filter(Boolean))].sort().reverse();
@@ -2206,13 +2221,6 @@ function renderSchool(root){
       h("button",{class:"btn sm go",type:"button",onclick:()=>bulkStatus(nt,"Completed","Nothing more to ingest")},icon("check",14),"Mark all done"),
       h("button",{class:"btn sm",type:"button",onclick:()=>bulkStatus(nt,"Open","Sent to ingestion",{assignee:DEFAULT_ASSIGNEE})},"Send all to Unni")));
   if(!everything.length) root.append(h("div",{class:"panel"},h("div",{class:"empty"},h("b",null,"Nothing here yet"),can.eb()?"Use Log data when this school sends something.":"")));
-  { const sc=[...S.updates.entries()].filter(([,u])=>u.schoolId===id&&!u.itemId).map(([,u])=>u).sort((a,b)=>String(b.createdAt||b.date).localeCompare(String(a.createdAt||a.date)));
-    const det=h("details",{class:"sect",open:sc.length?true:null},h("summary",null,h("b",null,"School comments"),h("span",{class:"small"},`${sc.length} · shown in the Priority list`)));
-    const b2=h("div",{class:"panel-b"});
-    if(can.write()){ const ta=h("textarea",{id:"scc-"+id,placeholder:S.role==="ingestion"?"Your comment for the EB team":"Comment for Unni",style:"min-height:60px"});
-      b2.append(ta,h("div",{class:"row",style:"margin:8px 0 14px"},h("button",{class:"btn sm primary",type:"button",onclick:async()=>{ if(await addSchoolComment(id,ta.value)) ta.value=""; }},"Add comment"))); }
-    const fd=h("ul",{class:"feed"}); sc.slice(0,20).forEach(u=>fd.append(h("li",null,h("span",{class:"d","aria-hidden":"true"}),h("div",null,h("div",null,h("span",{class:"k"},UPD[u.type]||u.type),h("span",{class:"w"},`  ${[u.date?fmt(u.date):null,u.byName].filter(Boolean).join(", ")}`)),h("p",null,u.text)))));
-    b2.append(sc.length?fd:h("p",{class:"small",style:"margin:0"},"No school comments yet.")); det.append(b2); root.append(h("div",{class:"panel",style:"margin-bottom:16px"},det)); }
   if(s.notes) root.append(h("details",{class:"more"},h("summary",null,"Notes from the old India / Overseas sheet"),h("p",{class:"pre small"},s.notes)));
 }
 async function bulkStatus(list,status,text,extra={}){
@@ -2611,7 +2619,7 @@ onAuthStateChanged(auth,async u=>{
   { const tn=document.getElementById("teamNav"); tn.hidden=!can.admin(); tn.lastChild.textContent="Team"; } document.getElementById("newBtn").hidden=!can.eb(); document.getElementById("mLog").hidden=!can.eb();
   if(!can.eb()) document.getElementById("bottom").style.gridTemplateColumns="repeat(4,1fr)";
   const timer=setTimeout(()=>{ if(!isLoaded()) note("The tracker can’t reach its data. Check your internet connection."); },10000);
-  const sub=(name,map,cnt=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{ map.clear(); S.rev=(S.rev||0)+1; snap.docs.forEach(d=>{ let v=d.data(); if(name==="items"&&v&&v.retired) return; if(name==="items"&&v&&v.status==="To check") v={...v,status:"Completed"}; map.set(d.id,v); }); if(cnt){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } } render(); },
+  const sub=(name,map,cnt=true)=>unsubs.push(onSnapshot(collection(fs,name),snap=>{ map.clear(); S.rev=(S.rev||0)+1; if(name==="items") S.retired=new Map(); snap.docs.forEach(d=>{ let v=d.data(); if(name==="items"&&v&&v.retired){ S.retired.set(d.id,v); return; } if(name==="items"&&v&&v.status==="To check") v={...v,status:"Completed"}; map.set(d.id,v); }); if(cnt){ S.loaded[name]=true; if(isLoaded()){ clearTimeout(timer); note(""); } } render(); },
     e=>{ clearTimeout(timer); note(e.code==="permission-denied"?"Your account can’t read the tracker. Ask an admin to check your access.":"The tracker stopped updating. Reload the page."); }));
   sub("schools",S.schools); sub("items",S.items); sub("updates",S.updates); sub("members",S.members,false);
   setView();
