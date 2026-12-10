@@ -541,6 +541,86 @@ table.s6 tr.s6-cont td{border-top:0}table.s6 td.s6-miss{color:var(--c-ing,#b3261
 .steps-ol{margin:10px 0 0;padding-left:20px;display:grid;gap:14px}
 .scan-prog{margin:14px 0 0;font-weight:650;color:var(--brand)}
 .scan-prog:empty{display:none}
+
+/* ---------- S6 checklist ---------- */
+:root{--c-part:#9A5B00;--c-part-bg:#FDF1DC;--c-part-line:#F0D29A;--s6-ok:#1F7A55;--s6-ok-bg:#E5F4EC;--s6-no:#B3364E;--s6-no-bg:#FBE9EC;--s6-chk:#6B57A3;--s6-chk-bg:#EFEBF8;--s6-ia:#3F6FB0;--s6-ia-bg:#E8F0FB}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-part:#F2C46B;--c-part-bg:#3A2E14;--c-part-line:#6B5320;--s6-ok:#7FD6A9;--s6-ok-bg:#143326;--s6-no:#FF9CAE;--s6-no-bg:#3D1822;--s6-chk:#C9B8F0;--s6-chk-bg:#2A2440;--s6-ia:#9CC2F5;--s6-ia-bg:#18283F}}
+:root[data-theme="dark"]{--c-part:#F2C46B;--c-part-bg:#3A2E14;--c-part-line:#6B5320;--s6-ok:#7FD6A9;--s6-ok-bg:#143326;--s6-no:#FF9CAE;--s6-no-bg:#3D1822;--s6-chk:#C9B8F0;--s6-chk-bg:#2A2440;--s6-ia:#9CC2F5;--s6-ia-bg:#18283F}
+.s6p .panel-h{align-items:center}
+.s6-warn{display:flex;gap:10px;align-items:flex-start;margin:0 20px 14px;padding:10px 14px;border-radius:12px;background:var(--c-part-bg);color:var(--c-part);font-size:13px;border:1px solid var(--c-part-line)}
+.s6-sum{margin:4px 20px 14px;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--sunk),color-mix(in srgb,var(--sunk) 40%,var(--surface)));border:1px solid var(--line)}
+.s6-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.s6-stat{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:120px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);transition:transform .12s,box-shadow .12s}
+.s6-stat:hover{transform:translateY(-1px);box-shadow:0 8px 20px -14px rgba(26,29,58,.45)}
+.s6-stat.on{box-shadow:0 0 0 2px var(--brand)}
+.s6-stat b{font-size:24px;line-height:1.1;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700}
+.s6-stat span{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.s6-t-ok b{color:var(--s6-ok)}.s6-t-part b{color:var(--c-part)}.s6-t-no b{color:var(--s6-no)}.s6-t-chk b{color:var(--s6-chk)}.s6-t-ia b{color:var(--s6-ia)}
+.s6-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px;background:var(--line)}
+.s6-bar span{display:block;min-width:4px}.s6-b-ok{background:var(--s6-ok)}.s6-b-part{background:#E0A43A}.s6-b-no{background:var(--s6-no)}.s6-b-chk{background:#B9A6DD}.s6-b-ia{background:#7FA7DD}
+.s6-filters{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 20px 8px}
+.s6-chips{display:flex;gap:6px;flex-wrap:wrap}
+.s6-chip{border:1px solid var(--line2);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:650;cursor:pointer}
+.s6-chip:hover{color:var(--ink);background:var(--sunk)}
+.s6-chip.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.s6-ysel{display:flex;gap:8px;align-items:center}.s6-ysel select{border:1px solid var(--line2);border-radius:10px;padding:6px 10px;background:var(--surface)}
+.s6-list{padding:4px 20px 6px}
+.s6-year{margin:14px 0 18px}
+.s6-yh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px;position:sticky;top:64px;background:var(--surface);z-index:2}
+.s6-yh h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:700;letter-spacing:.01em}
+.s6-ymini{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.s6-dot{font-style:normal;display:inline-flex;align-items:center;gap:6px}.s6-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.s6-dot.ok{color:var(--s6-ok)}.s6-dot.part{color:var(--c-part)}.s6-dot.no{color:var(--s6-no)}
+.s6-grade{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.s6-grade:last-child{border-bottom:0}
+.s6-gl{font-weight:750;font-size:15px;padding-top:10px}.s6-gl a{text-decoration:none;border-bottom:1px solid var(--line2)}.s6-gl a:hover{border-color:var(--ink)}
+.s6-rows{display:flex;flex-direction:column;gap:8px;min-width:0}
+.s6-row{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(110px,.9fr) minmax(0,2.4fr) auto;gap:6px 16px;align-items:start;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line2);transition:box-shadow .15s,border-color .15s}
+.s6-row:hover{box-shadow:0 10px 26px -20px rgba(26,29,58,.55)}
+.s6-k-ok{border-left-color:var(--s6-ok)}.s6-k-part{border-left-color:#E0A43A}.s6-k-no{border-left-color:var(--s6-no)}.s6-k-chk{border-left-color:#B9A6DD}.s6-k-ia{border-left-color:#7FA7DD}
+.s6-ex{display:flex;flex-direction:column;gap:3px;min-width:0}.s6-ex b{font-size:14.5px}.s6-meta{font-size:12px;color:var(--muted)}
+.s6-new{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:linear-gradient(135deg,#E6C978,#B08A34);color:#1A1D3A}
+.s6-secs,.s6-subj{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-width:0}
+.s6-sec{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;font-size:12px;font-weight:750;font-style:normal}
+.s6-sec.in{background:var(--s6-ok-bg);color:var(--s6-ok)}
+.s6-sec.out{background:var(--s6-no-bg);color:var(--s6-no);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--s6-no) 35%,transparent)}
+.s6-sec.lack{background:transparent;color:var(--faint);box-shadow:inset 0 0 0 1px var(--line2);text-decoration:line-through;border-style:dashed}
+.s6-sub{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--sunk);color:var(--ink);font-style:normal;white-space:nowrap}
+.s6-sub.ok{background:var(--s6-ok-bg);color:var(--s6-ok)}
+.s6-sub.miss{background:var(--s6-no-bg);color:var(--s6-no);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--s6-no) 40%,transparent)}
+.s6-from{font-size:11px;color:var(--faint);align-self:center;font-style:italic}
+.s6-st{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.s6-pill2{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:750;white-space:nowrap}
+.s6-pill2::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s6-pill2.ok{background:var(--s6-ok-bg);color:var(--s6-ok)}.s6-pill2.part{background:var(--c-part-bg);color:var(--c-part)}.s6-pill2.no{background:var(--s6-no-bg);color:var(--s6-no)}.s6-pill2.chk{background:var(--s6-chk-bg);color:var(--s6-chk)}.s6-pill2.ia{background:var(--s6-ia-bg);color:var(--s6-ia)}
+.s6-open{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;color:var(--muted);text-decoration:none;padding:3px 8px;border-radius:8px}
+.s6-open:hover{background:var(--sunk);color:var(--ink)}
+.s6-notes{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:4px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.s6-notes span::before{content:"•";margin-right:7px;color:var(--faint)}
+.s6-legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:4px 20px 16px;font-size:12px;color:var(--muted)}
+.s6-legend span{display:inline-flex;align-items:center;gap:6px}
+.s6-missing{margin:6px 20px 18px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--sunk)}
+.s6-missing summary{cursor:pointer;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+@media (max-width:900px){.s6-grade{grid-template-columns:1fr;gap:6px}.s6-gl{padding-top:0}.s6-row{grid-template-columns:1fr auto}.s6-ex{grid-column:1}.s6-st{grid-column:2;grid-row:1}.s6-secs,.s6-subj{grid-column:1/-1}.s6-yh{top:56px}}
+@media (max-width:520px){.s6-sum,.s6-filters,.s6-list,.s6-legend,.s6-missing{margin-left:12px;margin-right:12px}.s6-list{padding-left:12px;padding-right:12px}.s6-stat{min-width:calc(50% - 5px)}}
+
+/* ---------- overall polish ---------- */
+body{background:radial-gradient(1100px 460px at 88% -8%,color-mix(in srgb,var(--gold-2) 13%,transparent),transparent 62%),radial-gradient(900px 420px at 6% -18%,color-mix(in srgb,var(--navy-3) 9%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+.panel-h{flex-wrap:wrap;row-gap:10px}
+.panel-h .grow{flex:1;min-width:220px}
+.panel-h .grow h2{font-size:23px}
+.btn{transition:background .15s,box-shadow .15s,transform .08s}.btn:active{transform:translateY(1px)}
+.btn.primary{box-shadow:0 10px 22px -14px rgba(34,38,92,.7)}
+.mxc{border-radius:12px;transition:transform .12s,box-shadow .12s}.mxc:hover{transform:translateY(-1px);filter:none}
+/* a soft shadow on the side that can still scroll, so wide tables don't look cut off */
+.mx-wrap{background:linear-gradient(to right,var(--surface) 30%,transparent) left/40px 100% no-repeat local,linear-gradient(to left,var(--surface) 30%,transparent) right/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(26,29,58,.16),transparent) left/14px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(26,29,58,.16),transparent) right/14px 100% no-repeat scroll}
+.mx-wrap::-webkit-scrollbar{height:8px}.mx-wrap::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+details.sect>summary{border-radius:16px;transition:background .15s}details.sect>summary:hover{background:color-mix(in srgb,var(--sunk) 60%,transparent)}
+details.sect textarea{min-height:52px !important;border-radius:12px}
+.feed .d{box-shadow:0 0 0 3px var(--surface)}
+input[type=search],input[type=text],input[type=email],input[type=date],select,textarea{transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold-2) 25%,transparent);outline:none}
+@media (max-width:700px){.panel-h .grow{min-width:100%}}
 </style>
 
 </head>
@@ -809,6 +889,7 @@ const ICON={
   ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   sheet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
+  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
   arrow:'<path d="M9 6l6 6-6 6"/>', back:'<path d="M15 6l-6 6 6 6"/>', check:'<path d="M5 12l5 5 9-10"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   plus:'<path d="M12 5v14M5 12h14"/>', more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>', copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
 };
@@ -1274,7 +1355,7 @@ function grRange(gs){ // for iAspire grade lists
 
 
 /* ---------- plain description of a file: which exam, which grades (for display only) ---------- */
-const DX=[[/model|pre ?board/,"Model / pre-board"],[/half ?yearly|\bhy\b/,"Half yearly"],[/mid ?term|\bmt ?\d/,"Mid term"],[/annual|final|(?<!half ?)\byearly\b|\bf\.? ?exam|year ?end|end of (the )?(year|course)/,"Annual / final"],[/cycle ?test|\bct ?-?\d/,"Cycle test"],[/terminal|\bterm(?=\b|\d)|\bt ?[1-3]\b/,"Term"],[/periodic|\bpt(?=\b|\d)|unit test|\but(?=\b|\d)/,"PT"],[/\bfa ?\d|formative|\bfw ?\d/,"FA"],[/\bsa ?\d|summative/,"SA"],[/cssc|sahodaya/,"CSSC"],[/board|aissc?e|cbse result/,"Board result"],[/cat ?-?4/,"CAT4"],[/asset/,"ASSET"],[/acer|\bibt\b/,"ACER / IBT"],[/olympiad/,"Olympiad"],[/baseline|diagnostic/,"Baseline"],[/consolidated|mark ?sheet|marks|result/,"Marks (exam not named)"]];
+const DX=[[/^\s*ae\s*$|^\s*annual exam/,"Annual / final"],[/model|pre ?board/,"Model / pre-board"],[/half ?yearly|\bhy\b/,"Half yearly"],[/mid ?term|\bmt ?\d/,"Mid term"],[/annual|final|(?<!half ?)\byearly\b|\bf\.? ?exam|year ?end|end of (the )?(year|course)/,"Annual / final"],[/cycle ?test|\bct ?-?\d/,"Cycle test"],[/terminal|\bterm(?=\b|\d)|\bt ?[1-3]\b/,"Term"],[/periodic|\bpt(?=\b|\d)|unit test|\but(?=\b|\d)/,"PT"],[/\bfa ?\d|formative|\bfw ?\d/,"FA"],[/\bsa ?\d|summative/,"SA"],[/cssc|sahodaya/,"CSSC"],[/board|aissc?e|cbse result/,"Board result"],[/cat ?-?4/,"CAT4"],[/asset/,"ASSET"],[/acer|\bibt\b/,"ACER / IBT"],[/olympiad/,"Olympiad"],[/baseline|diagnostic/,"Baseline"],[/consolidated|mark ?sheet|marks|result/,"Marks (exam not named)"]];
 const DXORDER=DX.map(x=>x[1]);
 function describe(path,name){
   const n=String(name||"").toLowerCase().replace(/[_]/g," ").replace(/\.(xlsx?|xlsm|csv|pdf|docx?|jpe?g|png|ods)$/,""); const segs=String(path||"").split("/").filter(Boolean).reverse().map(x=>x.toLowerCase().replace(/[_]/g," "));
@@ -1306,12 +1387,12 @@ const SUBJ=[[/^(eng(lish)?( core| language( and literature)?| lang| lit(erature)
   [/^((2|3|ii|iii)\s*l\s*[-_ ]?\s*)?(tam(il)?)( \(r[23]\))?$/,"Tamil"],[/^((2|3|ii|iii)\s*l\s*[-_ ]?\s*)?(kan(nada)?)( \(r[23]\))?$/,"Kannada"],[/^((2|3|ii|iii)\s*l\s*[-_ ]?\s*)?(fr(ench)?)$/,"French"],[/^((2|3|ii|iii)\s*l\s*[-_ ]?\s*)?(ar(abic)?)( \(cbse\)| second language| sl| a| b)?$|^general arabic$/,"Arabic"],[/^(skt|sans(krit)?)$/,"Sanskrit"],[/^urdu$/,"Urdu"],[/^telugu$/,"Telugu"],[/^bengali$/,"Bengali"],[/^german$/,"German"],
   [/^(maths?|mathematics|mat|mth|maths? (standard|basic)|mathematics (standard|basic))$/,"Math"],[/^(applied mathematics|applied maths?|app\.? maths?)$/,"Applied Math"],[/^(sc|sci|science|gen\.? science|general science)$/,"Science"],[/^(ssc|sst|s\.? ?st\.?|s\.? ?sc\.?|social|social science|social studies|soc\.? sci\.?)$/,"Social Science"],[/^(evs|e\.v\.s|environmental (science|studies))$/,"EVS"],
   [/^(phy|physics)$/,"Physics"],[/^(chem|chemistry)$/,"Chemistry"],[/^(bio|biology)$/,"Biology"],[/^(acc|ac|accounts|accountancy)$/,"Accountancy"],[/^(bst|bs|b\.? ?st|business studies)$/,"Business Studies"],[/^(pai|painting)$/,"Painting"],[/^(ent|entre|entrepreneurship)$/,"Entrepreneurship"],[/^(soc|sociology)$/,"Sociology"],[/^(ls|life skills?)$/,"Life Skills"],[/^(hs|home science)$/,"Home Science"],
-  [/^(second language|2nd language|language ii|language-ii|ii language|sl)$/,"Second language"],[/^(literacy|language literacy development)$/,"Literacy"],[/^(numeracy)$/,"Numeracy"],[/^(eco|econ|economics)$/,"Economics"],
+  [/^(second language|2nd language|2nd lang|lang(uage)?[- ]?(ii|2)|ii language|sl)$/,"Second language"],[/^(third language|3rd language|3rd lang|lang(uage)?[- ]?(iii|3)|iii language)$/,"Third language"],[/^(literacy|language literacy development)$/,"Literacy"],[/^(numeracy)$/,"Numeracy"],[/^(eco|econ|economics)$/,"Economics"],
   [/^(ip|informatics practices)$/,"Informatics Practices"],[/^(cs|comp\.? sc\.?|computer science)$/,"Computer Science"],[/^(comp|computer|computers|computer applications?|ict|it|information technology)$/,"Computer"],[/^(ai|art ?int|artificial intelligence)$/,"AI"],
   [/^(pe|phy\.? ?ed\.?|phy act( tr)?|physical education|physical activity( trainer)?|health (and |& )?physical education|hpe)$/,"Physical Education"],[/^(psy|psychology)$/,"Psychology"],[/^(hist|history( (&|and) civics)?)$/,"History"],[/^(geo|geography)$/,"Geography"],[/^(pol\.? ?sc\.?|political science)$/,"Political Science"],
   [/^(islamic|islamic studies|ie|islamic education)$/,"Islamic Studies"],[/^(moral|moral science|value education)$/,"Moral Science"],[/^(gk|g\.k|general knowledge)$/,"GK"],[/^(eg|engineering graphics)$/,"Engineering Graphics"],[/^(entrepreneurship)$/,"Entrepreneurship"],[/^(biotech|biotechnology)$/,"Biotechnology"],[/^(art|art & craft|art and craft|drawing)$/,"Art"],[/^(music)$/,"Music"],[/^(uae ss|social studies uae|moral social and cultural studies|mscs)$/,"UAE Social Studies"]];
 const CBSE={"184":"English","101":"English","301":"English","002":"Hindi","085":"Hindi","302":"Hindi","012":"Malayalam","022":"Malayalam","006":"Tamil","015":"Kannada","122":"Sanskrit","018":"French","016":"Arabic","041":"Math","241":"Math","086":"Science","087":"Social Science","042":"Physics","043":"Chemistry","044":"Biology","083":"Computer Science","065":"Informatics Practices","030":"Economics","054":"Business Studies","055":"Accountancy","048":"Physical Education","037":"Psychology","039":"Sociology","029":"Geography","027":"History","028":"Political Science","064":"Home Science","049":"Painting","402":"Computer","417":"AI","843":"AI","165":"Computer","166":"Entrepreneurship","066":"Entrepreneurship","045":"Biotechnology","046":"Engineering Graphics"};
-function subjOf(text){ { const c=String(text||"").trim().match(/^(?:cbse subject\s*)?(\d{3})$/i); if(c) return CBSE[c[1]]||null; } const t=String(text||"").toLowerCase().replace(/[\r\n]+/g," ").replace(/\s*\((?:\d+|max.*|out of.*|marks?)\)\s*$/,"").replace(/\s*[-:]\s*(\d+|max.*|marks?)$/,"").replace(/\s+/g," ").trim();
+function subjOf(text){ { const c=String(text||"").trim().match(/^(?:cbse subject\s*)?(\d{3})$/i); if(c) return CBSE[c[1]]||null; } const t=String(text||"").toLowerCase().replace(/[\r\n]+/g," ").replace(/,/g," ").replace(/\s*\((?:\d+|max.*|out of.*|marks?)\)\s*$/,"").replace(/\s*[-:]\s*(\d+|max.*|marks?)$/,"").replace(/\s+/g," ").trim();
   if(!t||t.length>45) return null; for(const [rx,nm] of SUBJ) if(rx.test(t)) return nm; return null; }
 const KINDS={"PT":["pt","ut"],"Cycle test":["pt","ut"],"Term":["term"],"Mid term":["mt"],"Half yearly":["hy"],"Annual / final":["annual"],"Model / pre-board":["pb"],"FA":["fa"],"SA":["sa"],"CSSC":["cssc"]};
 // files grouped by exam, each with the grades in Drive and (when iAspire coverage is given) the grades iAspire has for that exam
@@ -1575,18 +1656,19 @@ function cellId(sid,t,a){ // FNV-1a 64-bit (two 32-bit halves) -> stable id
 }
 function mimeShort(m){ return String(m||"").replace("application/vnd.","").replace("openxmlformats-officedocument.",""); }
 // per-file rows packed small for the database: tables of folders, subjects and exam names, then one text line per file
-const FCOLS=["n","id","fo","g","gs","sc","x","xb","k","st","u","w","c","m","iae","ias","iah","ds","dm"];
+// pg..pc: what a PDF says inside (pages, report cards, exam(s), academic year, "grade:sections")
+const FCOLS=["n","id","fo","g","gs","sc","x","xb","k","st","u","w","c","m","iae","ias","iah","ds","dm","pg","ns","pe","py","pc","rv"];
 function packFiles(rows,folderPath){ const T={fo:[],sub:[],ex:[]}; const ix=(a,v)=>{ if(v==null||v==="") return ""; let i=a.indexOf(v); if(i<0){ a.push(v); i=a.length-1; } return i; };
   const L=rows.map(r=>{ const ia=r.ia||{};
     const v={n:r.n,id:r.id,fo:ix(T.fo,r.fo),g:r.g??"",gs:(r.gs||[]).join(","),sc:r.sc,x:r.x,xb:r.xb,k:r.k,st:r.st,u:r.u||"",w:r.w||"",c:r.c,m:String(r.m||"").slice(0,19),
-      iae:(ia.e||[]).map(x=>ix(T.ex,x)).join(","),ias:(ia.s||[]).map(x=>ix(T.sub,x)).join(","),iah:(ia.h||[]).map(x=>ix(T.sub,x)).join(","),ds:Array.isArray(r.ds)?r.ds.map(x=>ix(T.sub,x)).join(","):r.ds==="?"?"?":"",dm:r.dm||""};
+      iae:(ia.e||[]).map(x=>ix(T.ex,x)).join(","),ias:(ia.s||[]).map(x=>ix(T.sub,x)).join(","),iah:(ia.h||[]).map(x=>ix(T.sub,x)).join(","),ds:Array.isArray(r.ds)?(r.ds.length?r.ds.map(x=>ix(T.sub,x)).join(","):"-"):r.ds==="?"?"?":"",dm:r.dm||"",pg:r.pg||"",ns:r.ns||"",pe:r.pe||"",py:r.py||"",pc:r.pc||"",rv:r.rv||""};
     return FCOLS.map(k=>String(v[k]??"").replace(/[\t\n]/g," ")).join("\t"); });
   return {fo:T.fo.map(id=>({id,p:(folderPath&&folderPath[id])||""})),sub:T.sub,ex:T.ex,rows:L}; }
 function unpackFiles(d){ if(!d||!Array.isArray(d.rows)) return []; const sub=d.sub||[], ex=d.ex||[], fo=d.fo||[];
   const li=(s,a)=>s===""?[]:String(s).split(",").map(i=>a[+i]).filter(Boolean);
   return d.rows.map(line=>{ const a=String(line).split("\t"); const o={}; FCOLS.forEach((k,i)=>o[k]=a[i]??"");
     const f=fo[+o.fo]||{}; return {n:o.n,id:o.id,fo:f.id||"",p:f.p||"",g:o.g===""?null:+o.g,gs:o.gs?o.gs.split(",").map(Number):[],sc:o.sc,x:o.x,xb:o.xb,k:o.k,st:o.st,u:o.u||null,w:o.w||null,c:o.c,m:o.m,
-      ia:o.iae||o.ias||o.iah?{e:li(o.iae,ex),s:li(o.ias,sub),h:li(o.iah,sub)}:null,ds:o.ds==="?"?"?":o.ds?li(o.ds,sub):null,dm:o.dm||""}; }); }
+      ia:o.iae||o.ias||o.iah?{e:li(o.iae,ex),s:li(o.ias,sub),h:li(o.iah,sub)}:null,ds:o.ds==="?"?"?":o.ds==="-"?[]:o.ds?li(o.ds,sub):null,dm:o.dm||"",pg:+o.pg||0,ns:+o.ns||0,pe:o.pe||"",py:o.py||"",pc:o.pc||"",rv:o.rv||""}; }); }
 return {packFiles,unpackFiles,fileRow,describe,fileInfo,secOf,subjOf,summarizeFiles,TYPES,AYS,dtype,dtypeRow,dtypeFile,ayOf,gradesOf,examsOf,canon,profileFromReport,analyseSchool,cellId,mimeShort,norm};
 })();
 
@@ -1719,17 +1801,35 @@ function subjFromHeader(c){ const raw=String(c==null?"":c).replace(/\s+/g," ").t
   return ENG.subjOf(t)||ENG.subjOf(raw); }
 // subjects in one workbook: column headings (the row with the most subject names), sheet names ("6D-ENGLISH"),
 // a "Subject: English" line at the top, a "Subject" column, or CBSE subject codes over a board result
+// sections and grade written inside a workbook: a "Section" / "Div" / "Class & Section" column, sheets named "1A", "Grade 1 B",
+// or a "Section: A" line at the top
+const ROMAN={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10,xi:11,xii:12};
+const gradeNum=t=>{ t=String(t).trim().toLowerCase(); return /^\d{1,2}$/.test(t)?+t:(ROMAN[t]||null); };
+function secCell(v){ const t=String(v==null?"":v).trim(); if(!t) return null;
+  let m=t.match(/^([A-Za-z])$/); if(m) return {s:m[1].toUpperCase()};
+  m=t.match(/^(?:grade|gr\.?|class|std\.?)?\s*(\d{1,2}|[ivxIVX]{1,4})\s*(?:st|nd|rd|th)?\s*[-\/ ]?\s*\(?([A-Za-z])\)?$/); if(m&&gradeNum(m[1])) return {g:gradeNum(m[1]),s:m[2].toUpperCase()};
+  return null; }
+const SECHEAD=/^\s*(section|sec\.?|div\.?|division|class\s*(?:&|and|\/|-)?\s*(?:section|sec\.?|div\.?|division)|std\s*(?:&|and|\/)?\s*div\.?|class\s*\/\s*sec|grade\s*(?:&|and|\/)?\s*section)\s*$/i;
 function subjectsInBook(X,buf){
-  const wb=X.read(buf,{type:"array",sheetRows:300}); const found=new Set(); const names=wb.SheetNames.slice(0,20);
+  const wb=X.read(buf,{type:"array",sheetRows:3000}); const found=new Set(); const names=wb.SheetNames.slice(0,20);
+  const secs=new Set(), grades=new Map(); const addSec=r=>{ if(!r) return; secs.add(r.s); if(r.g) grades.set(r.g,(grades.get(r.g)||0)+1); };
   const byName=new Set(names.map(subjFromHeader).filter(Boolean)); if(byName.size>=2||(byName.size===1&&names.length<=3)) byName.forEach(x=>found.add(x));
-  for(const n of names){ const A=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""}); let best=new Set();
+  const sheetSecs=names.map(n=>{ const m=String(n).trim().match(/^(?:grade|gr\.?|class|std\.?)?\s*(\d{1,2}|[ivxIVX]{1,4})\s*[-_ ]?\s*([A-Za-z])$/); return m&&gradeNum(m[1])?{g:gradeNum(m[1]),s:m[2].toUpperCase()}:null; }).filter(Boolean);
+  if(sheetSecs.length) sheetSecs.forEach(addSec);
+  for(const n of names){ const A=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""}); let best=new Set(); let secCol=-1, secRow=-1;
     for(let i=0;i<Math.min(A.length,40);i++){ const row=(A[i]||[]).map(x=>String(x==null?"":x)); const hit=new Set(row.map(subjFromHeader).filter(Boolean)); if(hit.size>best.size) best=hit;
       if(i<15) row.forEach((c,j)=>{ const m=c.match(/subject\s*:\s*([a-z][a-z .&/-]*?)(?:\s{2,}|\s+class\b|\s+teacher\b|$)/i); if(m&&m[1].trim()){ const v=subjFromHeader(m[1]); if(v) found.add(v); }
-        else if(/subject\s*:\s*$/i.test(c)){ const nx=row.slice(j+1).find(x=>x.trim()); const v=nx&&subjFromHeader(nx); if(v) found.add(v); } });
+        else if(/subject\s*:\s*$/i.test(c)){ const nx=row.slice(j+1).find(x=>x.trim()); const v=nx&&subjFromHeader(nx); if(v) found.add(v); }
+        const ms=c.match(/\b(?:section|div(?:ision)?)\s*[:\-]\s*([A-Za-z])\b/i); if(ms) addSec({s:ms[1].toUpperCase()});
+        const mc=c.match(/\b(?:class|grade|std)\s*(?:&\s*(?:section|div))?\s*[:\-]\s*(\d{1,2}|[ivxIVX]{1,4})\s*[-\/ ]\s*([A-Za-z])\b/i); if(mc&&gradeNum(mc[1])) addSec({g:gradeNum(mc[1]),s:mc[2].toUpperCase()});
+        else if(/^\s*(section|div(ision)?)\s*:?\s*$/i.test(c)){ const nx=row.slice(j+1).find(x=>x.trim()); if(nx) addSec(secCell(nx)); } });
+      if(secCol<0){ const k=row.findIndex(c=>SECHEAD.test(c)); if(k>=0){ secCol=k; secRow=i; } }
       // marks listed one subject per row, under a "Subject" heading
-      const sc=row.findIndex(c=>/^\s*subject(\s*name)?\s*$/i.test(c)); if(sc>=0) for(let j=i+1;j<A.length;j++){ const v=subjFromHeader((A[j]||[])[sc]); if(v) found.add(v); } }
+      const sc=row.findIndex(c=>/^\s*subject(\s*name)?\s*$/i.test(c)); if(sc>=0) for(let j=i+1;j<Math.min(A.length,400);j++){ const v=subjFromHeader((A[j]||[])[sc]); if(v) found.add(v); } }
+    if(secCol>=0) for(let j=secRow+1;j<A.length;j++) addSec(secCell((A[j]||[])[secCol]));
     if(best.size>=2) best.forEach(x=>found.add(x)); }
-  return [...found].sort(); }
+  const g=[...grades.entries()].sort((a,b)=>b[1]-a[1]);
+  return {ds:[...found].sort(),secs:[...secs].filter(x=>/^[A-Z]$/.test(x)).sort().join(""),g:g.length&&(g.length===1||g[0][1]>=g[1][1]*4)?g[0][0]:null}; }
 async function driveFileBuf(token,f){
   const g=/google-apps\.spreadsheet/.test(f.mt);
   const u=g?`https://www.googleapis.com/drive/v3/files/${f.id}/export?mimeType=${encodeURIComponent("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}`:`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true`;
@@ -1739,17 +1839,65 @@ async function driveFileBuf(token,f){
       if(!r.ok) return null; return await r.arrayBuffer(); }
     catch(e){ clearTimeout(tm); if(tries===2) return null; } }
   return null; }
-// fills f.ds (subjects in the file) for every spreadsheet; files read in an earlier scan and not changed since are not downloaded again
-async function readSubjects(token,rows,cache,say){
-  const X=await loadXLSX(); const todo=[];
-  for(const f of rows){ if(f.k!=="sheet"||!f.id||!SHEETISH.test(f.mt||"")) continue; const c=cache.get(f.id);
-    if(c&&c.dm===String(f.m||"").slice(0,19)&&c.ds){ f.ds=c.ds; f.dm=c.dm; continue; }
-    if(f.sz&&f.sz>15e6){ f.ds="?"; continue; } todo.push(f); }
-  let done=0; const next=async()=>{ while(todo.length){ const f=todo.shift(); const buf=await driveFileBuf(token,f);
-      // a file that downloads but can't be read (protected, damaged) isn't tried again until it changes; a failed download is
-      let ds="?", keep=false; if(buf){ keep=true; try{ ds=subjectsInBook(X,buf); }catch{ ds="?"; } }
-      f.ds=ds; f.dm=keep?String(f.m||"").slice(0,19):""; done++; if(done%10===0) say(done); } };
-  await Promise.all(Array.from({length:6},next));
+// --- reads a report-card PDF: subjects, class and sections, exam, academic year, number of students ---
+async function pdfFacts(lib,buf,subjFromHeader,ENG){
+  const pdf=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true,useSystemFonts:false}).promise;
+  const n=pdf.numPages; const out={pg:n,ds:[],ns:0,pe:"",py:"",pc:""};
+  const subj=new Set(), cls=new Map(), exams=new Map(), years=new Map(); let students=0;
+  const lim=Math.min(n,150);
+  for(let p=1;p<=lim;p++){ const page=await pdf.getPage(p); const tc=await page.getTextContent(); page.cleanup&&page.cleanup();
+    // rebuild lines: items on the same baseline, left to right; a wide gap becomes a column break
+    const rows=new Map(); for(const it of tc.items){ if(!it.str||!it.str.trim()) continue; const y=Math.round(it.transform[5]/2); const x=it.transform[4]; (rows.get(y)||rows.set(y,[]).get(y)).push({x,w:it.width||0,s:it.str}); }
+    const lines=[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,L])=>{ L.sort((a,b)=>a.x-b.x); let t="",end=null; for(const c of L){ if(end!==null) t+=(c.x-end>8?"   ":(c.x-end>1.5?" ":"")); t+=c.s; end=c.x+c.w; } return t.replace(/\s+$/,""); });
+    const txt=lines.join("\n");
+    students+=(txt.match(/student'?s?\s*name|name\s*of\s*(the\s*)?student|name\s*of\s*(the\s*)?pupil/gi)||[]).length;
+    for(const m of txt.matchAll(/\b(?:class|std|grade)\s*(?:\/\s*div(?:ision)?|&\s*(?:div(?:ision)?|sec(?:tion)?)\.?)?\s*[:\-]?\s*([ivx]{1,4}|\d{1,2})\s*(?:[-–\/ ]\s*|\s*\(\s*)?([a-z])(?![a-z0-9])/gi)){ const g=ENG.secOf? (/^\d+$/.test(m[1])?+m[1]:({i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10,xi:11,xii:12})[m[1].toLowerCase()]):null; if(g>=1&&g<=12){ const k=g+"|"+m[2].toUpperCase(); cls.set(k,(cls.get(k)||0)+1); } }
+    { for(const m of txt.matchAll(/academic\s*(?:session|year)\s*[:\-]?\s*(20\d\d)\s*[-–\/]\s*(?:20)?(\d\d)/gi)){ const k=`${m[1]}-${String(m[2]).slice(-2)}`; years.set(k,(years.get(k)||0)+1); }
+      let co=false;
+      for(const ln of lines){ if(/co[- ]?scholastic|grading scale|grading system|marks range|mark range/i.test(ln)) co=true;
+        const short=ln.replace(/\s+/g," ").trim();
+        if(p<=4&&short.length<=90&&!/name|date|school|session|year\s*:|grading|range/i.test(short)){ const fi=ENG.fileInfo("",short); if(!/^(Exam not in file name|Marks|Other)/.test(fi.x)&&fi.xb!=="Board result") exams.set(fi.x,(exams.get(fi.x)||0)+1); }
+        if(co) continue;
+        for(const cell of ln.split(/\s{3,}/)){ const c=cell.replace(/^\s*\d{1,2}[.)]?\s+/,"").trim(); if(!c||c.length>40) continue; const s=subjFromHeader(c.replace(/\s*[-–(]?\s*(1st|2nd|3rd|first|second|third|ii|iii)\s*lang(uage)?\.?\)?\s*$/i,"")); if(s) subj.add(s); } } } }
+  try{ await pdf.destroy(); }catch{}
+  const top=m=>[...m.entries()].sort((a,b)=>b[1]-a[1]);
+  out.ds=[...subj].sort(); out.ns=students;
+  const ex=top(exams); out.pe=ex.slice(0,3).map(e=>e[0]).join("; ");
+  const yr=top(years); out.py=yr.length?yr[0][0]:"";
+  const cl=top(cls); if(cl.length){ const g=+cl[0][0].split("|")[0]; out.pc=g+":"+[...new Set(cl.filter(([k])=>+k.split("|")[0]===g).map(([k])=>k.split("|")[1]))].sort().join(""); }
+  return out; }
+
+let pdfjsP=null;
+function loadPDFJS(){ if(pdfjsP) return pdfjsP;
+  pdfjsP=new Promise((res,rej)=>{ const base="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/"; const sc=document.createElement("script"); sc.src=base+"pdf.min.js";
+    sc.onload=async()=>{ try{ const lib=window.pdfjsLib; const w=await fetch(base+"pdf.worker.min.js").then(r=>{ if(!r.ok) throw new Error("worker"); return r.text(); });
+      lib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:"text/javascript"})); res(lib); }catch(e){ pdfjsP=null; rej(e); } };
+    sc.onerror=()=>{ pdfjsP=null; rej(new Error("Couldn’t load the PDF reader")); }; document.head.append(sc); });
+  return pdfjsP; }
+// reads every Excel and PDF once: subjects (and, for PDFs, class, sections, exam, year and number of report cards).
+// Files read in an earlier scan and not changed since are not downloaded again. PDFs get at most `pdfMinutes` per scan;
+// the rest are read in the next scan.
+const PDF_MIN=45, READER_V="2";
+async function readSubjects(token,rows,cache,say,budget){
+  const X=await loadXLSX(); const sheets=[], pdfs=[];
+  for(const f of rows){ if(!f.id) continue; const isPdf=f.k==="pdf"&&/pdf/i.test(f.mt||"pdf"); const isSheet=f.k==="sheet"&&SHEETISH.test(f.mt||"");
+    if(!isPdf&&!isSheet) continue; const c=cache.get(f.id);
+    if(c&&c.dm===String(f.m||"").slice(0,19)&&c.ds&&(isPdf||c.rv===READER_V)){ Object.assign(f,{ds:c.ds,dm:c.dm,pg:c.pg||0,ns:c.ns||0,pe:c.pe||"",py:c.py||"",pc:c.pc||"",rv:c.rv||READER_V}); continue; }
+    if(f.sz&&f.sz>(isPdf?40e6:15e6)){ f.ds="?"; f.dm=String(f.m||"").slice(0,19); continue; }
+    (isPdf?pdfs:sheets).push(f); }
+  let done=0, pdfLeft=0; const tick=()=>{ done++; if(done%10===0) say(done,budget.pdfLeft); };
+  const run=async(list,fn,stopAt)=>{ const next=async()=>{ while(list.length){ if(stopAt&&Date.now()>stopAt){ pdfLeft+=list.length; list.length=0; return; }
+      const f=list.shift(); const buf=await driveFileBuf(token,f); let keep=false;
+      if(buf){ keep=true; try{ await fn(f,buf); }catch{ f.ds="?"; } } else f.ds="?";
+      f.dm=keep?String(f.m||"").slice(0,19):""; tick(); } };
+    await Promise.all(Array.from({length:6},next)); };
+  await run(sheets,async(f,buf)=>{ const r=subjectsInBook(X,buf); f.ds=r.ds; f.rv=READER_V; const g=f.g||r.g; if(r.secs&&g) f.pc=`${g}:${r.secs}`; });
+  if(pdfs.length){ let lib=null; try{ lib=await loadPDFJS(); }catch{ lib=null; }
+    if(lib){ pdfs.sort((a,b)=>String(b.c||"").localeCompare(String(a.c||"")));
+      if(!budget.until) budget.until=Date.now()+PDF_MIN*60000;
+      await run(pdfs,async(f,buf)=>{ const r=await pdfFacts(lib,buf,subjFromHeader,ENG); Object.assign(f,r,{rv:READER_V}); },budget.until); }
+    else pdfLeft+=pdfs.length; }
+  budget.pdfLeft=(budget.pdfLeft||0)+pdfLeft;
   return done; }
 const folderIdOf=u=>(String(u||"").match(/\/folders\/([\w-]+)/)||[])[1]||null;
 async function runDriveScan(say,onlySid){
@@ -1758,7 +1906,7 @@ async function runDriveScan(say,onlySid){
   const profSnap=await getDocs(collection(fs,"iaspire")); const PROF={}; profSnap.docs.forEach(d=>PROF[d.id]=unpackProfile(d.data()));
   const roots=s=>[s.folderLink,...(Array.isArray(s.extraFolders)?s.extraFolders:[])].map(folderIdOf).filter((x,i,a)=>x&&a.indexOf(x)===i);
   const schools=schoolsNow.filter(([id,s])=>roots(s).length&&(!onlySid||id===onlySid));
-  const now=nowISO(), today=todayISO(); let nFiles=0, nCells=0, setAside=0, autoDone=0, failed=[]; const ops=[], metaOps=[], metaDel=[];
+  const now=nowISO(), today=todayISO(); let nFiles=0, nCells=0, setAside=0, autoDone=0, failed=[]; const ops=[], metaOps=[], metaDel=[]; const readBudget={};
   const moved=new Map(); for(const u of updatesNow) if(u.itemId&&["ingested","completed","sentback","reopened","status","received"].includes(u.type)){ const t=String(u.createdAt||""); if(!moved.has(u.itemId)||moved.get(u.itemId)<t) moved.set(u.itemId,t); }
   for(let i=0;i<schools.length;i++){ const [sid,s]=schools[i]; say(`Scanning Drive… ${i+1} of ${schools.length}: ${s.short||s.name} (${nFiles.toLocaleString()} files so far)`);
     let files=[]; const fpath={}; try{ const seen=new Set(); for(const r of roots(s)){ const {files:got,pathOf}=await crawlFolder(token,r); Object.entries(pathOf).forEach(([k,v])=>fpath[k]=v||"(top of the school folder)"); const add=got.filter(f=>!seen.has(f.path+"/"+f.name)); add.forEach(f=>files.push(f)); got.forEach(f=>seen.add(f.path+"/"+f.name)); } }catch(e){ failed.push(`${s.short||s.name}: ${e.message}`); continue; }
@@ -1768,9 +1916,9 @@ async function runDriveScan(say,onlySid){
     const res=ENG.analyseSchool(files,prof,s.ignore||[]); setAside+=res.setAside||0;
     // subjects in each Excel file: read from the column headings (only new or changed files are downloaded)
     const oldF=await getDocs(query(collection(fs,"meta"),where("sid","==",sid))).catch(()=>({docs:[]}));
-    const cache=new Map(); const oldIds=new Set(); oldF.docs.forEach(d=>{ oldIds.add(d.id); ENG.unpackFiles(d.data()).forEach(r=>{ if(r.id&&r.ds) cache.set(r.id,{ds:r.ds,dm:r.dm}); }); });
+    const cache=new Map(); const oldIds=new Set(); oldF.docs.forEach(d=>{ oldIds.add(d.id); ENG.unpackFiles(d.data()).forEach(r=>{ if(r.id&&r.ds) cache.set(r.id,r); }); });
     const allRows=res.cells.flatMap(c=>c.files||[]);
-    await readSubjects(token,allRows,cache,n=>say(`Scanning Drive… ${i+1} of ${schools.length}: ${s.short||s.name}, reading subjects in Excel files (${n} read)`));
+    await readSubjects(token,allRows,cache,n=>say(`Scanning Drive… ${i+1} of ${schools.length}: ${s.short||s.name}, reading Excel and PDF files (${n} read)`),readBudget);
     const newIds=new Set();
     const src=`Drive scan ${fmt(today)} vs iAspire report ${prof&&prof.date?fmt(prof.date.slice(0,10)):"(none loaded)"}`;
     for(const c0 of res.cells){ const id=ENG.cellId(sid,c0.dataType,c0.ay); const e=itemsNow.get(id); nCells++;
@@ -1819,7 +1967,7 @@ async function runDriveScan(say,onlySid){
     ops.slice(i,i+150).forEach(o=>o[0]==="__school"?b.set(doc(fs,"schools",o[1]),o[2],{merge:true}):o[0]==="__upd"?b.set(doc(collection(fs,"updates")),o[1]):b.set(doc(fs,"items",o[0]),o[1],{merge:true}));
     await b.commit(); }
   if(!onlySid){ const m={at:now,by:S.meName||S.me,files:nFiles,schools:schools.length-failed.length,failed}; await setDoc(doc(fs,"meta","scan"),m); S.scanMeta={t:Date.now(),d:m}; }
-  return {nFiles,nCells,setAside,autoDone,schools:schools.length-failed.length,failed};
+  return {nFiles,nCells,setAside,autoDone,schools:schools.length-failed.length,failed,pdfLeft:readBudget.pdfLeft||0};
 }
 const SCAN={msg:"",busy:false};
 function scanSay(t){ SCAN.msg=t; const el=document.getElementById("scanProg"); if(el) el.textContent=t; }
@@ -1839,7 +1987,7 @@ function refreshPanel(){
     catch(e){ console.error(e); say(`Stopped: ${errMsg(e)}`); } SCAN.busy=false; render(true); }},"Load iAspire reports");
   const b2=h("button",{class:"btn primary",type:"button",onclick:async()=>{
     if(!confirm("Scan every school’s Drive folder and update the boxes? Google will ask you to allow read-only Drive access. Excel files are opened (read-only) to list their subjects: the first scan reads all of them and can take 20–30 minutes; later scans only read new or changed files. Keep this tab open.")) return;
-    SCAN.busy=true; b2.disabled=true; try{ const r=await runDriveScan(say); say(`Done: ${r.nFiles.toLocaleString()} files in ${r.schools} schools, ${r.nCells} boxes updated.${r.autoDone?` ${r.autoDone} item${r.autoDone===1?"":"s"} the team logged marked ingested, because iAspire now has the data.`:""}${r.failed.length?` Couldn’t open: ${r.failed.join("; ")}`:""}`); toast("Drive scan finished"); }
+    SCAN.busy=true; b2.disabled=true; try{ const r=await runDriveScan(say); say(`Done: ${r.nFiles.toLocaleString()} files in ${r.schools} schools, ${r.nCells} boxes updated.${r.pdfLeft?` ${r.pdfLeft.toLocaleString()} PDFs not read yet (each scan reads PDFs for up to ${PDF_MIN} minutes); run the scan again to read them.`:""}${r.autoDone?` ${r.autoDone} item${r.autoDone===1?"":"s"} the team logged marked ingested, because iAspire now has the data.`:""}${r.failed.length?` Couldn’t open: ${r.failed.join("; ")}`:""}`); toast("Drive scan finished"); }
     catch(e){ console.error(e); say(e&&e.code==="auth/popup-closed-by-user"?"Cancelled: Drive access wasn’t allowed.":`Stopped: ${errMsg(e)}`); } SCAN.busy=false; render(true); }},icon("folder",16),"Scan Drive and update");
   if(SCAN.busy){ b1.disabled=true; b2.disabled=true; }
   box.append(h("div",{class:"panel-h"},h("h2",null,"Refresh from Drive and iAspire")),h("div",{class:"panel-b"},status,
@@ -1915,6 +2063,11 @@ async function loadFiles(sid){ if(S.files[sid]) return S.files[sid];
   const sn=await getDocs(query(collection(fs,"meta"),where("sid","==",sid))).catch(()=>({docs:[]})); const by={};
   sn.docs.forEach(d=>{ const x=d.data(); (by[x.cell]||(by[x.cell]=[])).push([x.part||0,ENG.unpackFiles(x)]); });
   const out={}; for(const [c,L] of Object.entries(by)) out[c]=L.sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1]); S.files[sid]=out; return out; }
+// what a file says inside (Excel "Section" column, PDF report-card header) fills in grade, sections and exam its name doesn't give
+function contentEff(f){ if(!f.pc&&!(f.k==="pdf"&&f.pe)) return f; const [pg,psec]=String(f.pc||"").split(":"); const g2=f.g||(pg?+pg:null);
+  const sc2=f.sc||(g2&&+pg===g2&&psec?psec:""); let x2=f.x; if(f.k==="pdf"&&/^(Exam not in file name|Marks)/.test(f.x)&&f.pe) x2=f.pe.split("; ")[0];
+  return {...f,g:g2,sc:sc2,x:x2,xb:x2===f.x?f.xb:x2.replace(/\s\d+$/,""),fromIn:g2!==f.g||sc2!==f.sc||x2!==f.x}; }
+const pdfEff=contentEff;
 const EXORD=["PT","Cycle test","FA","Mid term","Half yearly","Term","SA","Model / pre-board","Annual / final","CSSC","Board result","Marks (exam not named)","Exam not in file name"];
 const exFam=x=>String(x).replace(/\s\d+$/,""); const exNum=x=>+(String(x).match(/\s(\d+)$/)||[0,0])[1];
 const exSort=(a,b)=>((EXORD.indexOf(exFam(a))+99)%99-(EXORD.indexOf(exFam(b))+99)%99)||(exNum(a)-exNum(b))||String(a).localeCompare(String(b));
@@ -1922,38 +2075,55 @@ const canonSub=x=>ENG.subjOf(x)||String(x);
 const joinSecs=(g,L)=>L.map(sc=>sc?`${g}${sc}`:`Gr ${g} (no section in name)`).join(", ");
 const folderUrl=id=>id?`https://drive.google.com/drive/folders/${id}`:"";
 // one row per grade and exam: which sections came, which subjects the files hold, and what iAspire has of them
+const lettersOf=f=>String(f.sc||"").split("").filter(Boolean);
 function s6Group(sid,y,g,x,F,cell,otherSecs){
-  const secs=[...new Set(F.map(f=>f.sc||""))].sort();
-  const per=secs.map(sc=>{ const FL=F.filter(f=>(f.sc||"")===sc);
+  const secs=[...new Set(F.flatMap(f=>{ const L=lettersOf(f); return L.length?L:[""]; }))].sort((a,b)=>a===""?1:b===""?-1:a.localeCompare(b));
+  const per=secs.map(sc=>{ const FL=F.filter(f=>{ const L=lettersOf(f); return sc?L.includes(sc):!L.length; });
     return {sc,FL,in:FL.some(f=>f.st==="in"),iaKnown:FL.some(f=>f.st==="in"&&f.ia&&((f.ia.s||[]).length||(f.ia.h||[]).length)),ds:new Set(FL.flatMap(f=>Array.isArray(f.ds)?f.ds:[])),read:FL.some(f=>Array.isArray(f.ds)),
       ias:new Set(FL.flatMap(f=>f.ia?[...(f.ia.s||[]),...(f.ia.h||[])]:[]).map(canonSub)),noMarks:FL.every(f=>f.st!=="in"&&(f.w==="no_marks"||f.w==="unreadable")),
       fresh:FL.filter(f=>f.st==="not-new"||(cell.newFiles||[]).some(n=>n.name===f.n))}; });
   const [kind,num]=ENG.canon(x); const covHit=!per.some(p=>p.in)&&kind&&(cell.iaCov||[]).some(c=>{ const [cg,ck,cn]=c.split("|"); return +cg===g&&ck===kind&&(String(cn)===String(num)||num===null||cn==="null"); });
   const dsAll=new Set(per.flatMap(p=>[...p.ds])), iaAll=new Set(per.flatMap(p=>[...p.ias]));
-  // subjects in the file that iAspire doesn't have for that section (only where the file's headings were read)
-  // compared only where iAspire's subject list for that file is loaded (it comes from the per-school reports in the iAspire zip)
+  // subjects in the file that iAspire doesn't have for that section; only where iAspire's subject list for the file is loaded
   const subMiss=[]; per.forEach(p=>{ if(!p.in||!p.iaKnown) return; const m=p.read?[...p.ds].filter(sb=>!p.ias.has(sb)):[...iaAll].filter(sb=>!p.ias.has(sb)&&per.length>1);
     if(m.length) subMiss.push([p.sc,m.sort(),p.read]); });
   const notIn=per.filter(p=>!p.in);
   const ing=covHit?"Ingested":!per.some(p=>p.in)?"Not ingested":(!notIn.length&&!subMiss.length)?"Ingested":"Partial";
   const iaEx=[...new Set(F.flatMap(f=>f.ia?f.ia.e:[]))].filter(e=>ENG.fileInfo("",e).x!==x);
-  const irem=[]; 
-  const nm=notIn.every(p=>p.noMarks)?" iAspire couldn’t take marks from these files.":"";
-  if(notIn.length&&!covHit) irem.push(notIn.length===per.length?`None of these files is in iAspire.${nm}`:`Not in iAspire: ${joinSecs(g,notIn.map(p=>p.sc))}.${nm}`);
+  const secName=sc=>sc?`${g}${sc}`:`Gr ${g} (section not given)`;
+  const irem=[];
+  const nm=notIn.length&&notIn.every(p=>p.noMarks)?" iAspire couldn’t take marks from these files.":"";
+  if(notIn.length&&!covHit) irem.push(notIn.length===per.length?`None of these files is in iAspire.${nm}`:`Not in iAspire: ${notIn.map(p=>secName(p.sc)).join(", ")}.${nm}`);
   if(covHit) irem.push(`iAspire has Grade ${g} ${x}, from a file with another name.`);
-  if(subMiss.length) irem.push(subMiss.every(z=>z[2])?"Some subjects in the files are not in iAspire (see the column before).":"Some sections have fewer subjects in iAspire than the others (PDFs, so the files themselves weren’t read).");
-  if(per.some(p=>p.in&&!p.iaKnown)) irem.push("Subjects not checked: iAspire’s subject list for these files isn’t loaded (load the iAspire zip with the export, then scan).");
+  if(subMiss.length&&!subMiss.every(z=>z[2])) irem.push("Some sections have fewer subjects in iAspire than the others.");
+  if(per.some(p=>p.in&&!p.iaKnown)) irem.push("Subjects not checked: iAspire’s subject list isn’t loaded (load the iAspire zip with the export, then scan).");
   if(iaEx.length&&per.some(p=>p.in)) irem.push(`iAspire lists this exam as “${iaEx.slice(0,3).join("”, “")}”.`);
   missFor(sid,y,g).forEach(m=>irem.push(`iAspire says missing: ${m.i}${m.s?` (${m.s})`:""}.`));
   const nX=F.filter(f=>f.k==="sheet").length, nP=F.filter(f=>f.k==="pdf"||f.k==="image").length;
-  const rem=[nX&&nP?`${nX} Excel, ${nP} PDF`:nP?`PDF only (${nP})`:`${nX} Excel`];
-  const fresh=per.flatMap(p=>p.fresh); if(fresh.length) rem.push(`New: ${fresh.length} uploaded ${fmt(fresh.map(f=>f.c).sort().pop())}`);
-  const lack=otherSecs.filter(sc=>sc&&!secs.includes(sc)); if(lack.length&&secs.some(Boolean)) rem.push(`No file for ${joinSecs(g,lack)} (other exams have it)`);
+  const files=[nX?`${nX} Excel`:"",nP?`${nP} PDF`:""].filter(Boolean).join(" · ");
+  const rem=[];
+  const fresh=[...new Set(per.flatMap(p=>p.fresh))]; const freshOn=fresh.length?fmt(fresh.map(f=>f.c).sort().pop()):"";
+  const lack=otherSecs.filter(sc=>sc&&!secs.includes(sc)); if(lack.length&&secs.some(Boolean)) rem.push(`No file for ${lack.map(secName).join(", ")} (other exams have it)`);
   const unread=F.filter(f=>f.k==="sheet"&&f.ds==="?").length;
+  const P=F.filter(f=>f.k==="pdf"); const Pread=P.filter(f=>Array.isArray(f.ds)), Pwait=P.filter(f=>f.ds==null), Pbad=P.filter(f=>f.ds==="?");
+  const cards=Pread.reduce((a,f)=>a+(f.ns||0),0);
+  const othYr=[...new Set(Pread.map(f=>f.py).filter(v=>v&&v!==y))]; if(othYr.length) rem.push(`PDF says ${othYr.join(", ")} inside, not ${y}`);
+  const othG=[...new Set(F.map(f=>+String(f.pc||"").split(":")[0]).filter(v=>v&&v!==g))]; if(othG.length) rem.push(`File says Class ${othG.join(", ")} inside`);
+  const fam=exFam(x); const othX=[...new Set(Pread.filter(f=>f.pe&&!f.fromIn&&!f.pe.split("; ").some(e=>exFam(e)===fam)).map(f=>f.pe.split("; ")[0]))];
+  if(othX.length&&!/^(Exam not in file name|Marks)/.test(x)) rem.push(`PDF says “${othX.slice(0,2).join("”, “")}” inside`);
+  if(Pwait.length) rem.push(`${Pwait.length} PDF${Pwait.length===1?"":"s"} not read yet (next scan)`);
+  if(Pbad.length||unread) rem.push(`${Pbad.length+unread} file${Pbad.length+unread===1?"":"s"} couldn’t be read`);
+  const secFrom=F.some(f=>f.fromIn&&f.sc)&&!F.some(f=>!f.fromIn&&f.sc)?"inside":"name";
+  // subject chips: in iAspire, missing from iAspire for some section, or not checked
+  const missAny=new Map(); subMiss.forEach(([sc,m])=>m.forEach(sb=>(missAny.get(sb)||missAny.set(sb,[]).get(sb)).push(sc)));
+  const subjBase=dsAll.size?[...dsAll]:[...iaAll]; const checked=per.some(p=>p.in&&p.iaKnown);
+  const subjChips=subjBase.sort().map(n=>({n,st:missAny.has(n)?"miss":checked&&!notIn.length?"ok":checked?"ok":"plain",secs:missAny.get(n)||[]}));
   const fos=[...new Set(F.map(f=>f.fo).filter(Boolean))];
-  return {ay:y,item:`Grade ${g}`,g,exams:x,secs:secs.filter(Boolean).join(", ")||(F.length?"Not in file names":""),
-    subj:dsAll.size?[...dsAll].sort().join(", "):iaAll.size?`${[...iaAll].sort().join(", ")} (as in iAspire)`:nP&&!nX?"PDF: not read":unread?"Couldn’t read the file":"",
-    link:folderUrl(fos[0]),status:"Received",rem:rem.join(". "),ing,smiss:subMiss.map(([sc,m])=>`${sc?g+sc:`Gr ${g}`}: ${m.join(", ")}`).join("; "),irem:irem.join(" "),cell}; }
+  return {ay:y,item:`Grade ${g}`,g,exams:x,secs:secs.filter(Boolean).join(", ")||(F.length?"Not given in the files":""),secList:per.map(p=>({sc:p.sc,in:p.in||covHit})),lack,secFrom,
+    subj:dsAll.size?[...dsAll].sort().join(", "):iaAll.size?`${[...iaAll].sort().join(", ")} (as in iAspire)`:Pwait.length?"PDF not read yet":unread||Pbad.length?"Couldn’t read the file":"",
+    subjChips,subjSrc:dsAll.size?"files":iaAll.size?"iaspire":"",files,nX,nP,cards,fresh:fresh.length,freshOn,
+    link:folderUrl(fos[0]),status:"Received",rem:[files,fresh.length?`New: ${fresh.length} uploaded ${freshOn}`:"",cards?`${cards} report cards in the PDFs`:"",...rem].filter(Boolean).join(". "),remList:rem,
+    ing,smiss:subMiss.map(([sc,m])=>`${secName(sc)}: ${m.join(", ")}`).join("; "),irem:irem.join(" "),iremList:irem,cell}; }
 function s6Rows(sid){
   const cells=[...S.items.values()].filter(i=>i.schoolId===sid&&i.kind==="cell");
   const logged=[...S.items.values()].filter(i=>i.schoolId===sid&&i.kind!=="cell"&&i.status==="Open");
@@ -1964,7 +2134,7 @@ function s6Rows(sid){
   const out=[];
   for(const y of years){
     const ia=cells.find(c=>c.dataType==="Internal assessment"&&c.ay===y);
-    if(ia){ const F=FILES[idOfCell(ia)];
+    if(ia){ const F=(FILES[idOfCell(ia)]||null)&&FILES[idOfCell(ia)].map(contentEff);
       if(F&&F.length){
         const gs=[...new Set(F.map(f=>f.g).filter(Boolean))].sort((a,b)=>a-b);
         const iaG=new Set((String(ia.iaGrades||"").match(/\d+(?:–\d+)?/g)||[]).flatMap(r=>{ const [a,b]=r.split("–").map(Number); return Array.from({length:(b||a)-a+1},(_,k)=>a+k); }));
@@ -1973,7 +2143,7 @@ function s6Rows(sid){
         const onlyIa=allG.filter(g=>!F.some(f=>f.g===g)), inMulti=onlyIa.filter(g=>multiG.has(g)), noFile=onlyIa.filter(g=>!multiG.has(g));
         const grs=L=>{ const o=[]; let i=0; while(i<L.length){ let j=i; while(j+1<L.length&&L[j+1]===L[j]+1) j++; o.push(i===j?`${L[i]}`:`${L[i]}–${L[j]}`); i=j+1; } return o.join(", "); };
         for(const g of allG){ const FG=F.filter(f=>f.g===g); if(!FG.length) continue;
-          const secsAll=[...new Set(FG.map(f=>f.sc).filter(Boolean))].sort();
+          const secsAll=[...new Set(FG.flatMap(lettersOf))].sort();
           [...new Set(FG.map(f=>f.x))].sort(exSort).forEach(x=>out.push(s6Group(sid,y,g,x,FG.filter(f=>f.x===x),ia,secsAll))); }
         if(inMulti.length) out.push({ay:y,item:`Gr ${grs(inMulti)}`,exams:"",secs:"",subj:"",link:"",status:"Received",rem:"In files that cover several grades (next row)",ing:"In iAspire",smiss:"",irem:`iAspire has Gr ${grs(inMulti)} for ${y}`,cell:ia});
         if(noFile.length) out.push({ay:y,item:`Gr ${grs(noFile)}`,exams:"",secs:"",subj:"",link:"",status:ng.length?"Received":"Not received",rem:ng.length?"No file names this grade; may be in the files below":"No file for these grades in Drive",ing:"In iAspire",smiss:"",irem:`iAspire has Gr ${grs(noFile)} for ${y}`,cell:ia});
@@ -1994,27 +2164,71 @@ async function s6Download(ids){ await loadMiss(ids); for(const id of ids) await 
   ids.forEach(id=>{ let n=(sName(id)||id).replace(/[\\/?*[\]:]/g," ").slice(0,28).trim(); let k=n,i=2; while(used.has(k.toLowerCase())) k=`${n.slice(0,25)} ${i++}`; used.add(k.toLowerCase()); sheets.push([k,s6Export(id)]); });
   downloadXLSX(ids.length>1?`S6 checklist, all schools ${todayISO()}.xlsx`:`S6 checklist ${sName(ids[0])} ${todayISO()}.xlsx`,sheets);
 }
+// S6 checklist: years, then grades, then one card row per exam; filters for what needs work
+S.s6f=S.s6f||{st:"all",y:"all"};
+const S6ST={"Ingested":"ok","Ingested (hidden)":"ok","In iAspire":"ok","Partial":"part","Not ingested":"no","Check files":"chk","PDF only":"chk","Not marks data":"chk"};
 function s6View(sid){
   if(S.iaMiss[sid]===undefined){ loadMiss([sid]).then(()=>render(true)); }
   if(!S.files[sid]){ loadFiles(sid).then(()=>render(true)); }
   const rows=s6Rows(sid);
-  const p=h("div",{class:"panel",style:"margin-bottom:16px"});
-  p.append(h("div",{class:"panel-h"},h("h2",null,"S6 checklist"),mxSwitch(),exportBtn("Download S6 (Excel)",()=>s6Download([sid]))));
-  p.append(h("p",{class:"small",style:"margin:-4px 20px 10px"},"One row per grade and exam. Sections come from the file names; subjects from the column headings inside the Excel files (PDFs can’t be read, so their subjects are shown as iAspire has them). Ingested status is checked per section and per subject against the latest iAspire report."));
+  const p=h("div",{class:"panel s6p",style:"margin-bottom:16px"});
+  p.append(h("div",{class:"panel-h"},h("div",{class:"grow"},h("h2",null,"S6 checklist"),h("p",{class:"small",style:"margin:2px 0 0"},"Per grade and exam: sections, subjects, and what iAspire has of them.")),mxSwitch(),exportBtn("Download S6 (Excel)",()=>s6Download([sid]))));
+  if(!S.files[sid]) { p.append(h("div",{class:"empty"},"Loading the file lists…")); return p; }
   if(!rows.length){ p.append(h("div",{class:"empty"},"No Drive data for this school yet.")); return p; }
   { const all=Object.values(S.files[sid]||{}).flat(); if(all.some(f=>f.st==="in")&&!all.some(f=>f.ia&&((f.ia.s||[]).length||(f.ia.h||[]).length)))
-      p.append(h("p",{class:"note-warn",style:"margin:0 20px 10px;padding:8px 12px;border-radius:8px;background:var(--bg-warn,#fff4e0);font-size:13px"},"iAspire’s subject list isn’t loaded for this school, so subjects aren’t checked yet. On the Team page, load the iAspire zip together with the export, then scan Drive.")); }
-  const CL={"Ingested":"done","Ingested (hidden)":"done","Partial":"part","Not ingested":"ing","Check files":"rev2","PDF only":"rev","Not marks data":"rev","In iAspire":"done","–":""};
-  const tb=h("tbody"); let lastAy=null, lastItem=null;
-  rows.forEach(r=>{ const u=safeUrl(r.link); const open=r.cell?()=>openItem([...S.items.entries()].find(([,i])=>i===r.cell)[0]):r.item2?()=>openItem([...S.items.entries()].find(([,i])=>i===r.item2)[0]):null;
-    const same=r.ay===lastAy&&r.item===lastItem;
-    tb.append(h("tr",{class:r.ay!==lastAy?"s6-first":same?"s6-cont":""},h("th",{scope:"row"},r.ay!==lastAy?r.ay:""),h("td",null,same?"":open?h("a",{href:"#",onclick:e=>{e.preventDefault();open();}},r.item):r.item),h("td",null,r.exams),h("td",null,r.secs||""),h("td",{class:"small"},r.subj||""),h("td",null,u?h("a",{href:asMe(u),target:"_blank",rel:"noopener noreferrer"},"Open"):""),
-      h("td",{class:r.status==="Received"?"s6-rec":"s6-no"},r.status),h("td",{class:"small"},r.rem),h("td",null,r.ing&&r.ing!=="–"?h("span",{class:"s6-pill mx-"+(CL[r.ing]||"rev")},r.ing):"–"),h("td",{class:"small s6-miss"},r.smiss||""),h("td",{class:"small"},r.irem))); lastAy=r.ay; lastItem=r.item; });
-  p.append(h("div",{class:"mx-wrap"},h("table",{class:"s6 s6w"},h("thead",null,h("tr",null,S6COLS.map(c=>h("th",{scope:"col"},c)))),tb)));
+      p.append(h("div",{class:"s6-warn"},icon("alert",16),h("span",null,"iAspire’s subject list isn’t loaded for this school, so subjects aren’t checked yet. On the Team page, load the iAspire zip together with the export, then scan Drive."))); }
+  const kindOf=r=>r.status==="Not received"&&r.ing==="In iAspire"?"ia":S6ST[r.ing]||"chk";
+  const cnt={ok:0,part:0,no:0,chk:0,ia:0}; rows.forEach(r=>cnt[kindOf(r)]++);
+  const tot=rows.length;
+  // summary: counts and a stacked bar
+  const bar=h("div",{class:"s6-bar",role:"img","aria-label":`${cnt.ok} ingested, ${cnt.part} partial, ${cnt.no} not ingested`});
+  [["ok",cnt.ok],["part",cnt.part],["no",cnt.no],["chk",cnt.chk],["ia",cnt.ia]].forEach(([k,n])=>{ if(n) bar.append(h("span",{class:"s6-b-"+k,style:`flex:${n}`})); });
+  const stat=(k,n,l,f)=>h("button",{type:"button",class:"s6-stat s6-t-"+k+(S.s6f.st===f?" on":""),onclick:()=>{ S.s6f.st=S.s6f.st===f?"all":f; render(true); }},h("b",null,String(n)),h("span",null,l));
+  p.append(h("div",{class:"s6-sum"},
+    h("div",{class:"s6-stats"},stat("ok",cnt.ok,"Ingested","ok"),stat("part",cnt.part,"Partial","part"),stat("no",cnt.no,"Not ingested","no"),cnt.chk?stat("chk",cnt.chk,"To check","chk"):null,cnt.ia?stat("ia",cnt.ia,"Only in iAspire","ia"):null),bar));
+  // filters
+  const years=[...new Set(rows.map(r=>r.ay))];
+  const chip=(lab,on,fn)=>h("button",{type:"button",class:"s6-chip"+(on?" on":""),"aria-pressed":String(on),onclick:fn},lab);
+  p.append(h("div",{class:"s6-filters"},
+    h("div",{class:"s6-chips"},chip("Everything",S.s6f.st==="all",()=>{S.s6f.st="all";render(true);}),chip("Needs work",S.s6f.st==="work",()=>{S.s6f.st="work";render(true);}),chip("Not ingested",S.s6f.st==="no",()=>{S.s6f.st="no";render(true);}),chip("Partial",S.s6f.st==="part",()=>{S.s6f.st="part";render(true);}),chip("Ingested",S.s6f.st==="ok",()=>{S.s6f.st="ok";render(true);})),
+    h("label",{class:"s6-ysel"},h("span",{class:"small"},"Year"),(()=>{ const sel=h("select",{onchange:e=>{S.s6f.y=e.target.value;render(true);}},h("option",{value:"all"},"All years"),...years.map(y=>h("option",{value:y,selected:S.s6f.y===y?true:null},y))); return sel; })())));
+  const keep=r=>{ const k=kindOf(r); if(S.s6f.y!=="all"&&r.ay!==S.s6f.y) return false; if(S.s6f.st==="all") return true; if(S.s6f.st==="work") return k==="no"||k==="part"||k==="chk"; return k===S.s6f.st; };
+  const shown=rows.filter(keep);
+  if(!shown.length){ p.append(h("div",{class:"empty"},"Nothing matches this filter.")); }
+  const openFor=r=>{ const tgt=r.cell||r.item2; if(!tgt) return null; const e=[...S.items.entries()].find(([,i])=>i===tgt); return e?()=>openItem(e[0]):null; };
+  const ST_LABEL={ok:"Ingested",part:"Partial",no:"Not ingested",chk:"Check",ia:"In iAspire"};
+  const wrap=h("div",{class:"s6-list"});
+  let i=0;
+  while(i<shown.length){ const y=shown[i].ay; const yRows=[]; while(i<shown.length&&shown[i].ay===y) yRows.push(shown[i++]);
+    const yc={ok:0,part:0,no:0}; yRows.forEach(r=>{ const k=kindOf(r); if(k in yc) yc[k]++; });
+    const sec=h("section",{class:"s6-year"});
+    sec.append(h("header",{class:"s6-yh"},h("h3",null,y),h("span",{class:"s6-ymini"},yc.ok?h("i",{class:"s6-dot ok"},`${yc.ok} ingested`):null,yc.part?h("i",{class:"s6-dot part"},`${yc.part} partial`):null,yc.no?h("i",{class:"s6-dot no"},`${yc.no} not ingested`):null)));
+    let j=0;
+    while(j<yRows.length){ const it=yRows[j].item; const gRows=[]; while(j<yRows.length&&yRows[j].item===it) gRows.push(yRows[j++]);
+      const op=openFor(gRows[0]);
+      const grp=h("div",{class:"s6-grade"});
+      grp.append(h("div",{class:"s6-gl"},op?h("a",{href:"#",onclick:e=>{e.preventDefault();op();}},it):h("span",null,it)));
+      const list=h("div",{class:"s6-rows"});
+      for(const r of gRows){ const k=kindOf(r); const u=safeUrl(r.link);
+        const secs=r.secList?h("div",{class:"s6-secs"},...r.secList.map(x=>h("span",{class:"s6-sec "+(x.in?"in":"out"),title:x.sc?`${r.g}${x.sc}: ${x.in?"in iAspire":"not in iAspire"}`:"Section not given"},x.sc||"–")),...(r.lack||[]).map(sc=>h("span",{class:"s6-sec lack",title:`${r.g}${sc}: no file for this exam`},sc)),r.secFrom==="inside"?h("span",{class:"s6-from",title:"Read from inside the file"},"from file"):null):
+          (r.secs?h("div",{class:"s6-secs"},h("span",{class:"small"},r.secs)):h("div",{class:"s6-secs"}));
+        const subj=!r.subjChips&&r.subj?h("div",{class:"s6-subj"},...String(r.subj).split(", ").map(n=>h("span",{class:"s6-sub"},n))):r.subjChips&&r.subjChips.length?h("div",{class:"s6-subj"},...r.subjChips.map(c=>h("span",{class:"s6-sub "+c.st,title:c.st==="miss"?`Not in iAspire for ${c.secs.map(sc=>sc?r.g+sc:"this grade").join(", ")}`:c.st==="ok"?"In iAspire":""},c.n)),r.subjSrc==="iaspire"?h("span",{class:"s6-from",title:"The files couldn’t be read, so these are the subjects iAspire has"},"as in iAspire"):null):
+          h("div",{class:"s6-subj"},r.subj?h("span",{class:"small"},r.subj):null);
+        const meta=[r.files||(!r.secList&&r.rem&&r.rem.length<40?r.rem:"")||(r.status==="Not received"?"No file in Drive":""),r.fresh?`New: ${r.fresh} on ${r.freshOn}`:"",r.cards?`${r.cards} report cards`:""].filter(Boolean);
+        const notes=[...(r.iremList||(r.irem?[r.irem]:[])),...(r.remList||(!r.secList&&r.rem&&r.rem.length>=40?[r.rem]:[]))].filter(Boolean);
+        list.append(h("div",{class:"s6-row s6-k-"+k},
+          h("div",{class:"s6-ex"},h("b",null,r.exams||"–"),h("span",{class:"s6-meta"},meta.join(" · ")),r.fresh?h("span",{class:"s6-new"},"New"):null),
+          secs,subj,
+          h("div",{class:"s6-st"},h("span",{class:"s6-pill2 "+k},ST_LABEL[k]||r.ing),u?h("a",{class:"s6-open",href:asMe(u),target:"_blank",rel:"noopener noreferrer",title:"Open the folder in Drive"},icon("folder",13),"Drive"):null),
+          notes.length?h("div",{class:"s6-notes"},...notes.map(t=>h("span",null,t))):null)); }
+      grp.append(list); sec.append(grp); }
+    wrap.append(sec); }
+  p.append(wrap);
+  p.append(h("div",{class:"s6-legend"},h("span",null,h("i",{class:"s6-sec in"},"A")," section in iAspire"),h("span",null,h("i",{class:"s6-sec out"},"B")," section not in iAspire"),h("span",null,h("i",{class:"s6-sec lack"},"C")," no file for this exam"),h("span",null,h("i",{class:"s6-sub miss"},"Maths")," subject missing in iAspire")));
   const ml=(S.iaMiss[sid]||{}).list||[];
   if(ml.length){ const mb=h("tbody"); ml.forEach(m=>mb.append(h("tr",null,h("td",null,m.a),h("td",null,m.g),h("td",null,m.i),h("td",{class:"small"},m.s))));
-    p.append(h("h3",{style:"margin:18px 20px 6px"},`Still missing, according to iAspire (${ml.length})`),h("p",{class:"small",style:"margin:0 20px 8px"},`From the "Missing items" sheet of the iAspire export${S.iaMiss[sid].date?`, data up to ${fmt(S.iaMiss[sid].date)}`:""}.`),
-      h("div",{class:"mx-wrap"},h("table",{class:"s6"},h("thead",null,h("tr",null,["Academic year","Grade / section","Missing","Subject"].map(c=>h("th",{scope:"col"},c)))),mb))); }
+    p.append(h("details",{class:"s6-missing"},h("summary",null,h("b",null,`Still missing, according to iAspire (${ml.length})`),h("span",{class:"small"},` From the "Missing items" sheet of the iAspire export${S.iaMiss[sid].date?`, data up to ${fmt(S.iaMiss[sid].date)}`:""}.`)),
+      h("div",{class:"mx-wrap"},h("table",{class:"s6"},h("thead",null,h("tr",null,["Academic year","Grade / section","Missing","Subject"].map(c=>h("th",{scope:"col"},c)))),mb)))); }
   return p;
 }
 function mxSwitch(){ const v=S.schView==="s6"?"s6":"table";
