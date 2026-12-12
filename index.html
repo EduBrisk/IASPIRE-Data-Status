@@ -686,14 +686,23 @@ details.flist{margin-top:10px}details.flist>summary{cursor:pointer;font-size:13p
 .td-q:hover{filter:brightness(.97)}
 .td-why{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ia-res{margin-top:10px}
+.nt-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:var(--surface)}.nt-card.done{opacity:.85}
+.nt-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.nt-lines{margin:0;padding-left:20px;display:grid;gap:8px}.nt-line{padding:6px 0;border-top:1px solid var(--line)}.nt-line:first-child{border-top:0}
+.nt-top{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.nt-txt{flex:1 1 260px;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt-box{font-size:12.5px}.nt-last{margin-top:3px;color:var(--muted)}.nt-acts{margin-top:6px;gap:6px}.nt-form{margin-top:6px;display:grid;gap:6px}
+.nt-raw{white-space:pre-wrap;font:inherit;font-size:13px;margin:6px 0 0;padding:8px 10px;background:var(--sunk);border-radius:10px;overflow-wrap:anywhere}
+.nt-new{border:1px dashed var(--line2);border-radius:14px;padding:12px;margin:0 0 14px;display:grid;gap:8px}
+.nt-edit{margin:0;padding-left:20px;display:grid;gap:10px}.nt-edit li{display:grid;gap:6px}.nt-edit select{max-width:100%}
+.nt-tick{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.nt-tick input{margin-top:3px}
 .il-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:0 0 14px}
 .il-f{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}.il-f select{min-width:180px}
 .il-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
 .il-stats>div{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;gap:2px}.il-stats b{font-size:26px;line-height:1.1}.il-stats span{font-size:13px;color:var(--muted)}
 .il-day{margin-bottom:14px}.il-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.il-list li{display:grid;grid-template-columns:52px 86px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}.il-list li:first-child{border-top:0}
+.il-list li{display:grid;grid-template-columns:52px 120px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}.il-list li:first-child{border-top:0}
 .il-t{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;padding-top:2px}
-.il-a{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;text-align:center}.il-a.ok{background:var(--s6-ok-bg);color:var(--s6-ok)}.il-a.no{background:var(--s6-no-bg);color:var(--s6-no)}
+.il-a{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;text-align:center}.il-a.nt{background:var(--sunk);color:var(--muted)}.il-txt summary{cursor:pointer}.il-a.ok{background:var(--s6-ok-bg);color:var(--s6-ok)}.il-a.no{background:var(--s6-no-bg);color:var(--s6-no)}
 .il-m{min-width:0;overflow-wrap:anywhere}
 @media (max-width:640px){.il-list li{grid-template-columns:44px minmax(0,1fr)}.il-a{grid-column:2;justify-self:start}.il-m{grid-column:1/-1}.il-stats b{font-size:20px}}
 .rc-day{font-size:13px;margin:12px 0 4px;color:var(--muted)}.rc-day:first-child{margin-top:0}
@@ -726,6 +735,7 @@ details.flist{margin-top:10px}details.flist>summary{cursor:pointer;font-size:13p
       <a href="#priority" data-v="priority"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h4M17 4v16M17 4l-3 3M17 4l3 3"/></svg>Priority list</a>
       <a href="#todo" data-v="todo"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To do<span class="count" id="todoCount" hidden></span></a>
       <a href="#schools" data-v="schools"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>Schools</a>
+      <a href="#notes" data-v="notes"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8 9h8M8 13h5"/></svg>Notes for Unni<span class="count" id="notesCount" hidden></span></a>
       <a href="#ingested" data-v="ingested"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M8 13l2 2 4-4"/></svg>Ingestion log</a>
       <a href="#team" data-v="team" id="teamNav" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Team</a>
     </nav>
@@ -753,7 +763,7 @@ details.flist{margin-top:10px}details.flist>summary{cursor:pointer;font-size:13p
 </div>
 <nav class="bottom" id="bottom" aria-label="Main navigation">
   <a href="#home" data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
-  <a href="#priority" data-v="priority"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h4M17 4v16M17 4l-3 3M17 4l3 3"/></svg>Priority</a>
+  <a href="#notes" data-v="notes"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8 9h8M8 13h5"/></svg>Notes</a>
   <a href="#todo" data-v="todo"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To do</a>
   <a href="#schools" data-v="schools"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>Schools</a>
   <a href="#log" data-v="log" id="mLog"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Log data</a>
@@ -814,7 +824,7 @@ const ST = {
   "Not tracked":     {label:"Files to review", short:"Review", cls:"p-decide", color:"var(--c-decide)", steps:1, who:"Received, but it isn’t clear whether it needs ingesting."}
 };
 const ORDER=["Open","Not tracked","Awaiting school","Completed"];
-const UPD={priority:"Priority",received:"Data received",comment:"Comment",ingested:"Marked ingested",completed:"Marked done",sentback:"Sent back to ingestion",reopened:"Reopened",status:"Status changed",instruction:"Ingestion note",eb:"EduBrisk comment",unni:"Unni’s comment",remark:"Remark"};
+const UPD={note:"Note for Unni",nline:"Answered a note line",priority:"Priority",received:"Data received",comment:"Comment",ingested:"Marked ingested",completed:"Marked done",sentback:"Sent back to ingestion",reopened:"Reopened",status:"Status changed",instruction:"Ingestion note",eb:"EduBrisk comment",unni:"Unni’s comment",remark:"Remark"};
 const ROLES={admin:"Admin",eb:"EB team",ingestion:"Ingestion",viewer:"Viewer"};
 const REGIONS=["India","UAE","Saudi Arabia","Other"];
 
@@ -952,6 +962,7 @@ function latestComment(sid,kind){
   return best;
 }
 async function addSchoolComment(sid,text){ const t=text.trim(); if(!t) return false;
+  if(S.role==="ingestion"&&CLAIM.test(t)&&claimFirst(sid,t,null,async()=>{ await setDoc(doc(collection(fs,"updates")),{itemId:null,schoolId:sid,date:todayISO(),type:"unni",text:t,by:S.me,byName:S.meName,createdAt:nowISO()}); const ta=document.getElementById("scc-"+sid); if(ta) ta.value=""; })) return false;
   return write(()=>setDoc(doc(collection(fs,"updates")),{itemId:null,schoolId:sid,date:todayISO(),type:commentType(),text:t,by:S.me,byName:S.meName,createdAt:nowISO()}),"Comment added"); }
 const daysAgo=iso=>{ if(!iso) return null; const [y,m,d]=iso.slice(0,10).split("-").map(Number); return Math.round((new Date(todayISO())-new Date(y,m-1,d))/86400000); };
 let fs=null;
@@ -1032,7 +1043,7 @@ function sbar(c,big){
 function setView(){
   let v=(location.hash||(S.role==="ingestion"?"#priority":"#home")).slice(1); S.param=null;
   if(v.startsWith("school-")){ S.param=v.slice(7); v="school"; }
-  if(!["home","priority","todo","schools","school","log","team","ingested"].includes(v)) v="home";
+  if(!["home","priority","todo","schools","school","log","team","ingested","notes"].includes(v)) v="home";
   if(v==="team"&&!can.admin()) v="home";
   if(v==="log"&&!can.eb()) v="home";
   if(v==="school"&&S.view!=="school"){ S.sch.filter=""; S.sch.text=""; }
@@ -1043,38 +1054,210 @@ function setView(){
 window.addEventListener("hashchange",setView);
 const go=hash=>{ if(location.hash===hash) setView(); else location.hash=hash; };
 
+// ---------- EB notes for Unni: a message becomes a checklist; Unni answers each line with Done / Can't do / Question ----------
+// A note is an update of type "note" (date = when it was sent, lines = [{k,t,box}]); each answer is an update of type "nline"
+// (parentId = the note, line = its key, act = done | cant | question | answer | reopen). Nothing is edited in place, so every
+// step keeps who and when. "Done" on a line also marks its box Ingested once every line on that box is answered.
+const NL_LBL={open:"Open",done:"Done",cant:"Can’t do",question:"Question for EB"};
+const NL_CLS={open:"no",done:"ok",cant:"nt",question:"part"};
+const CLAIM=/\b(ingested|verified|done|completed|uploaded to iaspire)\b/i;
+function noteKids(){ const m=new Map(); for(const [,u] of S.updates) if(u.type==="nline"&&u.parentId) (m.get(u.parentId)||m.set(u.parentId,[]).get(u.parentId)).push(u); return m; }
+function notesOf(sid,kids=noteKids()){
+  const out=[]; for(const [uid,u] of S.updates){ if(u.type!=="note"||(sid&&u.schoolId!==sid)) continue;
+    const K=(kids.get(uid)||[]).slice().sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+    const lines=(Array.isArray(u.lines)?u.lines:[]).map(l=>{ const hist=K.filter(x=>x.line===l.k); const last=[...hist].reverse().find(x=>["done","cant","question","answer","reopen"].includes(x.act));
+      const state=!last||last.act==="answer"||last.act==="reopen"?"open":last.act; const it=l.box?S.items.get(l.box):null;
+      const confirmed=state==="done"&&!!it&&["In iAspire","Not shown"].includes(it.stage);
+      return {...l,hist,last,state,it,confirmed}; });
+    const open=lines.filter(l=>l.state==="open").length, q=lines.filter(l=>l.state==="question").length;
+    out.push({id:uid,u,lines,open,q,answered:lines.length-open-q,status:q?"waiting":open?"open":"done"}); }
+  return out.sort((a,b)=>String(b.u.date||b.u.createdAt).localeCompare(String(a.u.date||a.u.createdAt))); }
+// which box a line is about: its year (or the year heading above it) and the kind of data
+function guessBox(sid,t,ctx){ const ys=ENG.yearsIn(t); const y=ys[0]||ctx||""; if(!y) return null; const l=t.toLowerCase(); let type=null;
+  if(/gender|link|template|duplicate|placeholder|spelled|remove/.test(l)&&!/\b(pt\s*\d|hy|term|yearly|annual)\b/.test(l)) return null;
+  if(/\bboard\b/.test(l)&&!/pre.?board/.test(l)) type=/\b12\b/.test(l)?"Grade 12 Board":"Grade 10 Board";
+  else if(/cat\s*4/.test(l)) type="CAT4"; else if(/\basset\b/.test(l)) type="ASSET"; else if(/\b(sod|pod)\b/.test(l)) type="SOD / POD"; else if(/g\s*&\s*t|gifted|talented/.test(l)) type="Gifted & Talented";
+  else if(/\b(pt\s*\d|ut\s*\d|hy|half|term|yearly|annual|cycle|internal|pre.?board|mid.?term|model|marks|exam)\b/.test(l)) type="Internal assessment";
+  if(!type) return null; const id=ENG.cellId(sid,type,y); const it=S.items.get(id); return it&&!it.retired?id:null; }
+function splitNote(text,sid){ const raw=String(text||"").replace(/\r/g,"").split("\n").map(x=>x.trim());
+  const greet=l=>/^(hi|hello|dear|thanks|thank you|regards|please let me know|can you (also )?please take|we cross-checked|@?unni[ ,:-]*$)/i.test(l);
+  const out=[]; let ctx="";
+  if(raw.some(l=>/^\d+[.)]\s/.test(l))){ let cur=null; raw.forEach(l=>{ if(!l) return; const m=l.match(/^(\d+)[.)]\s*(.*)$/); if(m){ cur={t:m[2],ctx:""}; out.push(cur); } else if(cur&&!greet(l)) cur.t+=(/^[-•*]/.test(l)?"\n":" ")+l; }); }
+  else { let doneHdr=false, seenHdr=false; raw.forEach(l=>{ if(!l||greet(l)) return;
+    if(/^(ay\s*)?20\d\d\s*[-–]\s*\d{2,4}\b/i.test(l)&&l.length<60){ ctx=ENG.yearsIn(l)[0]||ctx; seenHdr=true; doneHdr=/ingested/i.test(l)&&!/not\s+ingested/i.test(l); return; }
+    if(!seenHdr&&/^for\b/i.test(l)&&l.length<60) return;                       // "For Global Public School"
+    if(doneHdr&&!/\b(remove|delete|fix|add|check|correct|please|missing|to be)\b/i.test(l)) return;   // lines under "(Only this is Ingested)" are not requests
+    out.push({t:(ctx?ctx+": ":"")+l.replace(/^[-•*]+\s*/,"").replace(/\*+$/,"").trim(),ctx}); }); }
+  return out.filter(x=>x.t).map((x,i)=>({k:"L"+(i+1),t:x.t.slice(0,800),box:guessBox(sid,x.t,x.ctx)})); }
+// the latest time Unni said a box was done (a line Done, or his Ingested mark)
+function unniDoneAt(id){ let at=""; for(const [,u] of S.updates){ if(u.itemId!==id) continue;
+    if((u.type==="nline"&&u.act==="done")||(["ingested","completed"].includes(u.type)&&isUnniUpd(u))) if(String(u.createdAt)>at) at=String(u.createdAt); }
+  return at; }
+// answer a line (and mark its box ingested when every line on that box is answered)
+async function answerLine(n,l,act,text){ const now=nowISO(), today=todayISO(); const b=writeBatch(fs);
+  b.set(doc(collection(fs,"updates")),{type:"nline",parentId:n.id,line:l.k,act,text:text||"",itemId:l.box||null,schoolId:n.u.schoolId,date:today,by:S.me,byName:S.meName,createdAt:now});
+  let marked=false;
+  if(act==="done"&&l.box&&l.it&&l.it.status!=="Completed"){ const others=notesOf(n.u.schoolId).flatMap(x=>x.lines.filter(y=>y.box===l.box&&!(x.id===n.id&&y.k===l.k)));
+    if(others.every(y=>y.state==="done"||y.state==="cant")){ b.update(doc(fs,"items",l.box),{status:"Completed",statusAt:now,updatedAt:now,priority:null,iaNote:null});
+      b.set(doc(collection(fs,"updates")),{itemId:l.box,schoolId:n.u.schoolId,date:today,type:"ingested",text:`Done (note of ${fmt(n.u.date)}): ${l.t.slice(0,200)}`,by:S.me,byName:S.meName,createdAt:now}); marked=true; } }
+  await b.commit(); if(marked) await clearPriorityIfFinished(n.u.schoolId,[l.box]).catch(()=>{});
+  toast(act==="done"?(marked?"Done, and the box is marked ingested":"Done"):act==="cant"?"Saved: can’t do":act==="question"?"Question sent to the EB team":act==="answer"?"Answer sent to Unni":"Reopened"); }
+S.nl=S.nl||{};  // which line has its reason/question box open: {key:"noteId|L1", act}
+function noteCard(n,opts={}){ const sid=n.u.schoolId; const mine=S.role==="ingestion"||S.role==="admin"; const eb=can.eb();
+  const pill=h("span",{class:"bc-st "+({open:"no",waiting:"part",done:"ok"}[n.status])},n.status==="open"?`${n.open} open`:n.status==="waiting"?`${n.q} question${n.q===1?"":"s"} for EB`:"All answered");
+  const head=h("div",{class:"nt-h"},h("div",null,h("b",null,fmt(n.u.date||String(n.u.createdAt).slice(0,10))),opts.school?h("a",{href:"#school-"+sid,style:"margin-left:8px"},sName(sid)):null,h("span",{class:"small"},` · from ${n.u.byName||n.u.by||"EB team"} · ${n.answered} of ${n.lines.length} answered`)),pill);
+  const ul=h("ol",{class:"nt-lines"});
+  n.lines.forEach(l=>{ const key=`${n.id}|${l.k}`; const ed=S.nl.key===key?S.nl.act:null;
+    const boxChip=l.box?h("a",{href:"#",class:"nt-box",onclick:e=>{ e.preventDefault(); openItem(l.box); }},l.it?`${dLabel(l.it.dataType)} ${l.it.ay||""} · ${statusLabel(l.it.status)}`:"box no longer in Drive"):null;
+    const btn=(t,cls,on)=>h("button",{class:"btn sm "+(cls||""),type:"button",onclick:on},t);
+    const acts=h("div",{class:"row nt-acts"});
+    if(mine&&(l.state==="open")){ acts.append(btn("Done","primary",async e=>{ e.target.disabled=true; await answerLine(n,l,"done",""); }),btn("Can’t do","",()=>{ S.nl={key,act:"cant"}; render(true); }),btn("Question","",()=>{ S.nl={key,act:"question"}; render(true); })); }
+    if(eb&&l.state==="question") acts.append(btn("Answer","primary",()=>{ S.nl={key,act:"answer"}; render(true); }));
+    if(eb&&(l.state==="done"||l.state==="cant")) acts.append(btn("Reopen","ghost",()=>{ S.nl={key,act:"reopen"}; render(true); }));
+    let form=null; if(ed){ const ta=h("textarea",{placeholder:ed==="cant"?"Why it can’t be done (required)":ed==="question"?"Your question for the EB team":ed==="answer"?"Your answer for Unni":"Why it is reopened","aria-label":"Text",style:"min-height:54px"});
+      form=h("div",{class:"nt-form"},ta,h("div",{class:"row"},btn(ed==="cant"?"Save":ed==="question"?"Send question":ed==="answer"?"Send answer":"Reopen","primary",async e=>{ const t=ta.value.trim(); if(!t){ ta.focus(); return; } e.target.disabled=true; S.nl={}; await answerLine(n,l,ed,t); }),btn("Cancel","ghost",()=>{ S.nl={}; render(true); }))); }
+    const lastTxt=l.last&&l.last.text?h("div",{class:"small nt-last"},`${NL_LBL[l.state]||l.last.act}: ${l.last.text} (${l.last.byName||""}, ${fmt(String(l.last.createdAt).slice(0,10))})`):l.last&&l.state==="done"?h("div",{class:"small nt-last"},`Done by ${l.last.byName||""} on ${fmt(String(l.last.createdAt).slice(0,10))}`):null;
+    ul.append(h("li",{class:"nt-line "+l.state},h("div",{class:"nt-top"},h("span",{class:"nt-txt"},l.t),h("span",{class:"bc-st "+NL_CLS[l.state]},NL_LBL[l.state]),l.confirmed?h("span",{class:"bc-st ok",title:"iAspire has this box’s data"},"✓ In iAspire"):null),
+      boxChip?h("div",{class:"small"},boxChip):null,lastTxt,acts.childNodes.length?acts:null,form)); });
+  const card=h("div",{class:"nt-card "+n.status},head,ul);
+  if(n.u.text) card.append(h("details",{class:"flist"},h("summary",null,"Message as sent"),h("pre",{class:"nt-raw"},n.u.text)));
+  return card; }
+function notesPanel(sid){ const N=notesOf(sid); const eb=can.eb(); if(!N.length&&!eb) return null;
+  const open=N.filter(n=>n.status!=="done").length;
+  const det=h("details",{class:"sect",open:!N.length||N.some(n=>n.status!=="done")||S.nf&&S.nf.sid===sid?true:null},h("summary",null,h("b",null,"Notes for Unni"),h("a",{href:"#notes",class:"small",style:"margin-left:10px",onclick:e=>{ e.stopPropagation(); S.nv={show:"all",school:sid}; }},"All notes"),h("span",{class:"small"},N.length?`${N.length} note${N.length===1?"":"s"}${open?` · ${open} not finished`:" · all answered"}`:"none yet")));
+  const b=h("div",{class:"panel-b"});
+  if(eb) b.append(noteForm(sid));
+  N.forEach(n=>b.append(noteCard(n)));
+  det.append(b); return h("div",{class:"panel",style:"margin-bottom:16px"},det); }
+// new note: paste the message, check how it was split, save
+S.nf=S.nf||null;
+function noteForm(sid){ const F=S.nf&&S.nf.sid===sid?S.nf:null;
+  if(!F) return h("div",{class:"row",style:"margin:0 0 14px"},h("button",{class:"btn primary",type:"button",onclick:()=>{ S.nf={sid,date:todayISO(),text:"",lines:null}; render(true); }},icon("plus",16),"New note for Unni"));
+  const wrap=h("div",{class:"nt-new"});
+  const date=h("input",{type:"date",value:F.date,"aria-label":"Date sent",oninput:e=>F.date=e.target.value});
+  const ta=h("textarea",{placeholder:"Paste or type the message for Unni. Each line (or each numbered point) becomes something he answers with Done, Can’t do or Question.",style:"min-height:140px",oninput:e=>F.text=e.target.value}); ta.value=F.text;
+  wrap.append(h("div",{class:"row",style:"align-items:end;gap:10px"},h("label",{class:"il-f"},h("span",null,"Date sent"),date)),ta);
+  if(!F.lines){ wrap.append(h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn primary",type:"button",onclick:()=>{ if(!F.text.trim()){ ta.focus(); return; } F.lines=splitNote(F.text,sid); if(!F.lines.length) F.lines=[{k:"L1",t:F.text.trim().slice(0,800),box:null}]; render(true); }},"Next: check the lines"),h("button",{class:"btn ghost",type:"button",onclick:()=>{ S.nf=null; render(true); }},"Cancel"))); return wrap; }
+  const boxes=[...S.items.entries()].filter(([,i])=>i.schoolId===sid&&i.kind==="cell"&&!i.retired).sort((a,b)=>(b[1].ay||"").localeCompare(a[1].ay||"")||dLabel(a[1].dataType).localeCompare(dLabel(b[1].dataType)));
+  const list=h("ol",{class:"nt-edit"});
+  F.lines.forEach((l,i)=>{ const inp=h("textarea",{"aria-label":`Line ${i+1}`,style:"min-height:40px",oninput:e=>l.t=e.target.value}); inp.value=l.t;
+    const sel=h("select",{"aria-label":`Box for line ${i+1}`,onchange:e=>l.box=e.target.value||null},h("option",{value:""},"Not about one box"),...boxes.map(([id,it])=>h("option",{value:id,selected:id===l.box||null},`${dLabel(it.dataType)} ${it.ay||"(no year)"} · ${statusLabel(it.status)}`)));
+    const done=l.box&&S.items.get(l.box)&&S.items.get(l.box).status==="Completed";
+    list.append(h("li",null,inp,h("div",{class:"row"},sel,done?h("span",{class:"small",style:"color:var(--c-part)"},"This box is Ingested: saving the note sends it back to To ingest for this line"):null,h("button",{class:"btn sm ghost",type:"button",onclick:()=>{ F.lines.splice(i,1); render(true); }},"Remove")))); });
+  wrap.append(h("p",{class:"small",style:"margin:10px 0 6px"},`${F.lines.length} line${F.lines.length===1?"":"s"}. Edit the wording, link each to its box where there is one, remove greetings.`),list,
+    h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn",type:"button",onclick:()=>{ F.lines.push({k:"",t:"",box:null}); render(true); }},icon("plus",16),"Add a line"),
+      h("button",{class:"btn primary",type:"button",onclick:async e=>{ const L=F.lines.map(l=>({t:String(l.t||"").trim(),box:l.box||null})).filter(l=>l.t).map((l,i)=>({k:"L"+(i+1),...l}));
+        if(!L.length){ toast("Add at least one line"); return; } e.target.disabled=true;
+        const ok=await write(()=>saveNote(sid,F.date||todayISO(),F.text.trim(),L),"Note saved for Unni");
+        if(ok){ S.nf=null; S.nv&&(S.nv.show="all"); render(true); } else e.target.disabled=false; }},icon("check",16),"Save note"),
+      h("button",{class:"btn ghost",type:"button",onclick:()=>{ F.lines=null; render(true); }},"Back")));
+  return wrap; }
+// open EB note lines on a box (it isn't marked ingested automatically while any are open)
+let _olf=null, _olfAt=0; function openLinesFor(id){ if(!_olf||Date.now()-_olfAt>2000){ _olf=new Map(); _olfAt=Date.now(); notesOf(null).forEach(n=>n.lines.forEach(l=>{ if(l.box&&(l.state==="open"||l.state==="question")) _olf.set(l.box,(_olf.get(l.box)||0)+1); })); } return _olf.get(id)||0; }
+// a note's boxes that were Ingested go back to To ingest: the note asks for more on them
+async function saveNote(sid,date,text,L){ const now=nowISO(), today=todayISO(); const b=writeBatch(fs);
+  b.set(doc(collection(fs,"updates")),{type:"note",itemId:null,schoolId:sid,date,text,lines:L,by:S.me,byName:S.meName,createdAt:now});
+  const byBox=new Map(); L.forEach(l=>{ if(l.box) (byBox.get(l.box)||byBox.set(l.box,[]).get(l.box)).push(l.t); });
+  for(const [id,T] of byBox){ const it=S.items.get(id); if(!it||it.status!=="Completed") continue;
+    b.update(doc(fs,"items",id),{status:"Open",statusAt:now,updatedAt:now});
+    b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:sid,date:today,type:"reopened",text:`Back to To ingest: the note of ${fmt(date)} asks for ${T.slice(0,3).join("; ")}${T.length>3?"…":""}`,by:S.me,byName:S.meName,createdAt:now}); }
+  return b.commit(); }
+// notes across schools, for To do and Overview
+function notesSummaryPanel(title){ const N=notesOf(null).filter(n=>n.status!=="done"); if(!N.length) return null;
+  const forUnni=N.filter(n=>n.open), forEB=N.filter(n=>n.q);
+  const p=h("div",{class:"panel",style:"margin-bottom:16px"},h("div",{class:"panel-h"},h("h2",null,h("a",{href:"#notes"},title||"Notes for Unni")),h("span",{class:"small"},`${forUnni.reduce((a,n)=>a+n.open,0)} lines waiting for Unni · ${forEB.reduce((a,n)=>a+n.q,0)} questions for the EB team`)));
+  const ul=h("ul",{class:"ia-list"});
+  N.forEach(n=>ul.append(h("li",null,h("a",{href:"#school-"+n.u.schoolId},sName(n.u.schoolId)),` · note of ${fmt(n.u.date)} · `,n.q?h("b",{style:"color:var(--c-part)"},`${n.q} question${n.q===1?"":"s"} for EB`):null,n.q&&n.open?" · ":"",n.open?`${n.open} of ${n.lines.length} lines open`:"")));
+  p.append(h("div",{class:"panel-b"},ul)); return p; }
+// Unni writes "ingested / done / verified" in a comment: he ticks what is done first, so the claim and the marks are saved together
+function claimFirst(sid,text,boxId,after){ const N=notesOf(sid); const lines=N.flatMap(n=>n.lines.filter(l=>l.state==="open").map(l=>({n,l})));
+  const boxes=[...S.items.entries()].filter(([,i])=>i.schoolId===sid&&i.kind==="cell"&&!i.retired&&i.status!=="Completed"&&i.status!=="Awaiting school");
+  if(!lines.length&&!boxes.length) return false;
+  S.claim={sid,text,boxId,after,lines,boxes}; openDrawer("claim",sid); return true; }
+function drawClaim(sid){ const C=S.claim; drawer.append(dHead("What is done?",sName(sid)));
+  const body=h("div",{class:"db"}); drawer.append(body);
+  body.append(h("p",null,"Your comment says something is done. Tick what you finished, so it is marked here too. Nothing is marked unless you tick it."),h("blockquote",{class:"nt-raw"},C.text));
+  const ticks=[];
+  if(C.lines.length){ body.append(h("h3",null,"Lines from the EB notes"));
+    C.lines.forEach(({n,l})=>{ const cb=h("input",{type:"checkbox"}); ticks.push(["line",cb,n,l]); body.append(h("label",{class:"nt-tick"},cb,h("span",null,l.t,h("span",{class:"small"},` (note of ${fmt(n.u.date)})`)))); }); }
+  if(C.boxes.length){ body.append(h("h3",null,"Boxes waiting to be ingested"));
+    C.boxes.forEach(([id,it])=>{ const cb=h("input",{type:"checkbox",checked:id===C.boxId||null}); ticks.push(["box",cb,id,it]); body.append(h("label",{class:"nt-tick"},cb,h("span",null,`${dLabel(it.dataType)} ${it.ay||""}`,h("span",{class:"small"},` · ${statusLabel(it.status)}`)))); }); }
+  const go=h("button",{class:"btn primary",type:"button",onclick:async e=>{ const T=ticks.filter(t=>t[1].checked); if(!T.length){ toast("Tick what is done, or cancel"); return; } e.target.disabled=true;
+    try{ for(const t of T){ if(t[0]==="line") await answerLine(t[2],t[3],"done",C.text); else await changeStatus(t[2],t[3],"Completed","ingested",C.text); }
+      if(C.after) await C.after(); closeDrawer(); toast("Marked done and comment saved"); }catch(err){ console.error(err); toast(errMsg(err)); e.target.disabled=false; } }},icon("check",16),"Mark ticked as done and save the comment");
+  body.append(h("div",{class:"row",style:"margin-top:16px;gap:8px"},go,h("button",{class:"btn ghost",type:"button",onclick:closeDrawer},"Cancel"))); }
+// ---------- Notes for Unni: every note from every school on one page ----------
+S.nv=S.nv||{show:"",school:""};
+function renderNotes(root){ const all=notesOf(null); const unni=S.role==="ingestion";
+  if(!S.nv.show) S.nv.show=unni?"unni":"all";
+  const waitU=all.filter(n=>n.open), waitE=all.filter(n=>n.q), done=all.filter(n=>n.status==="done");
+  root.append(h("div",{class:"page-h"},h("h1",null,"Notes for Unni"),h("p",{class:"lede"},"What the EB team asked Unni to ingest or fix, line by line. Unni answers each line with Done, Can’t do or Question.")));
+  const chip=(k,t,n)=>h("button",{type:"button","aria-pressed":String(S.nv.show===k),onclick:()=>{ S.nv.show=k; render(true); }},t,h("span",{class:"n"},n));
+  const schools=[...new Set(all.map(n=>n.u.schoolId))].sort((a,b)=>sName(a).localeCompare(sName(b)));
+  root.append(h("div",{class:"il-bar"},h("div",{class:"tabs",role:"group","aria-label":"Show"},chip("unni","Waiting for Unni",waitU.reduce((a,n)=>a+n.open,0)),chip("eb","Questions for the EB team",waitE.reduce((a,n)=>a+n.q,0)),chip("done","All answered",done.length),chip("all","All notes",all.length)),
+    h("label",{class:"il-f"},h("span",null,"School"),h("select",{onchange:e=>{ S.nv.school=e.target.value; render(true); }},h("option",{value:""},"All schools"),...schools.map(id=>h("option",{value:id,selected:id===S.nv.school||null},sName(id)))))));
+  if(can.eb()){ const F=S.nf; if(!F) root.append(h("div",{class:"row",style:"margin:0 0 14px"},h("button",{class:"btn primary",type:"button",onclick:()=>{ S.nf={sid:S.nv.school||"",date:todayISO(),text:"",lines:null,page:true}; render(true); }},icon("plus",16),"New note for Unni")));
+    else { const box=h("div",{class:"panel",style:"margin-bottom:16px"},h("div",{class:"panel-h"},h("h2",null,"New note")));
+      const pick=h("select",{"aria-label":"School",onchange:e=>{ F.sid=e.target.value; F.lines=null; render(true); }},h("option",{value:""},"Choose the school"),...[...S.schools.keys()].sort((a,b)=>sName(a).localeCompare(sName(b))).map(id=>h("option",{value:id,selected:id===F.sid||null},sName(id))));
+      const b=h("div",{class:"panel-b"},h("label",{class:"il-f",style:"margin-bottom:10px"},h("span",null,"School"),pick)); if(F.sid) b.append(noteForm(F.sid)); else b.append(h("button",{class:"btn ghost",type:"button",onclick:()=>{ S.nf=null; render(true); }},"Cancel"));
+      box.append(b); root.append(box); } }
+  const show=all.filter(n=>(!S.nv.school||n.u.schoolId===S.nv.school)&&(S.nv.show==="all"||(S.nv.show==="unni"&&n.open)||(S.nv.show==="eb"&&n.q)||(S.nv.show==="done"&&n.status==="done")));
+  if(!show.length){ root.append(h("div",{class:"panel"},h("div",{class:"panel-b"},h("p",{style:"margin:0"},S.nv.show==="unni"?"Nothing waiting for Unni.":S.nv.show==="eb"?"No questions waiting for the EB team.":"No notes here yet.")))); return; }
+  const wrap=h("div",{class:"panel"},h("div",{class:"panel-b"},...show.map(n=>noteCard(n,{school:true})))); root.append(wrap); }
 // ---------- Ingestion log: what was marked ingested, reopened or sent back, day by day ----------
 S.il=S.il||{days:7,who:"unni",school:""};
-const IL_TYPES=["ingested","completed","reopened","sentback"];
+const IL_TYPES=["ingested","completed","reopened","sentback","unni","nline"];
+// a note from Unni that says the data is in iAspire ("Ingested 9 Dec 2026…", "Verified 10 Dec…")
+const DONE_NOTE=/^\s*(ingested|verified)\b/i;
+const isUnniUpd=u=>roleOf(u.by)==="ingestion"||/^unni\b/i.test(String(u.byName||""))||u.type==="unni";
+// boxes Unni's notes call ingested that are still open (and not reopened after the note)
+function unniNotesOpen(){ const out=[]; const last=new Map();
+  for(const [,u] of S.updates){ if(!u.itemId) continue; const k=u.itemId; const L=last.get(k)||last.set(k,{note:null,back:""}).get(k);
+    if(u.type==="unni"&&DONE_NOTE.test(u.text||"")){ if(!L.note||String(u.createdAt)>String(L.note.createdAt)) L.note=u; }
+    if(["reopened","sentback"].includes(u.type)&&String(u.createdAt)>L.back) L.back=String(u.createdAt); }
+  for(const [id,L] of last){ if(!L.note) continue; const it=S.items.get(id); if(!it||it.retired||it.status==="Completed") continue; if(L.back>String(L.note.createdAt)) continue; out.push([id,it,L.note]); }
+  return out; }
 function ilActor(u){ const n=String(u.byName||""); if(/\(Check iAspire\)/.test(n)) return ["check","Check iAspire"]; if(/\(iAspire browser check\)/.test(n)) return ["check","iAspire browser check"];
-  if(n==="Drive scan") return ["scan","Drive scan"]; if(roleOf(u.by)==="ingestion") return ["unni",n||u.by]; return ["team",n||u.by||""]; }
+  if(n==="Drive scan") return ["scan","Drive scan"]; if(isUnniUpd(u)) return ["unni",n||"Unni"]; return ["team",n||u.by||""]; }
 function ilRows(){ const from=new Date(Date.now()-(S.il.days-1)*864e5).toISOString().slice(0,10);
-  const out=[]; for(const [uid,u] of S.updates){ if(!u.itemId||!IL_TYPES.includes(u.type)) continue; const day=String(u.createdAt||u.date||"").slice(0,10); if(day<from) continue;
+  const NT=new Map(); for(const [uid,u] of S.updates) if(u.type==="note") NT.set(uid,u);
+  const out=[]; for(const [uid,u] of S.updates){ if(!IL_TYPES.includes(u.type)) continue; if(!u.itemId&&u.type!=="unni"&&u.type!=="nline") continue; const day=String(u.createdAt||u.date||"").slice(0,10); if(day<from) continue;
     const [kind,who]=ilActor(u); if(S.il.who!=="all"&&S.il.who!==kind) continue; if(S.il.school&&u.schoolId!==S.il.school) continue;
-    const it=S.items.get(u.itemId)||S.retired.get(u.itemId); const what=it?(it.kind==="cell"?`${dLabel(it.dataType)}${it.ay?`, ${it.ay}`:""}`:(it.title||"Logged data")):"(box no longer in Drive)";
-    out.push({uid,day,at:String(u.createdAt||""),kind,who,type:u.type,act:u.type==="ingested"||u.type==="completed"?"Ingested":u.type==="reopened"?"Reopened":"Sent back",sid:u.schoolId,what,itemId:it?u.itemId:null,text:u.text||""}); }
+    const nt=u.type==="nline"?NT.get(u.parentId):null; const ntLine=nt&&(nt.lines||[]).find(x=>x.k===u.line);
+    const it=u.itemId?(S.items.get(u.itemId)||S.retired.get(u.itemId)):null; const what=nt?`Note of ${fmt(nt.date)}: ${ntLine?ntLine.t.slice(0,160):""}`:!u.itemId?"School comment":it?(it.kind==="cell"?`${dLabel(it.dataType)}${it.ay?`, ${it.ay}`:""}`:(it.title||"Logged data")):"(box no longer in Drive)";
+    out.push({uid,day,at:String(u.createdAt||""),kind,who,type:u.type,act:u.type==="nline"?({done:"Done (note)",cant:"Can’t do",question:"Question",answer:"Answered",reopen:"Reopened (note)"}[u.act]||"Note"):u.type==="ingested"||u.type==="completed"?"Ingested":u.type==="reopened"?"Reopened":u.type==="sentback"?"Sent back":DONE_NOTE.test(u.text||"")?`${/^\s*verified/i.test(u.text)?"Verified":"Ingested"} (note)`:"Note",sid:u.schoolId,what,itemId:it?u.itemId:null,text:u.text||""}); }
   return out.sort((a,b)=>b.at.localeCompare(a.at)); }
+function unniNotesPanel(){ const L=unniNotesOpen(); if(!L.length||!can.ingest()) return null;
+  return h("div",{class:"gapbox",style:"margin:0 0 16px"},h("h3",null,`${L.length} box${L.length===1?"":"es"} Unni’s notes call ingested are still open`),
+    h("p",{class:"small",style:"margin:0 0 8px"},"Unni wrote “Ingested …” or “Verified …” on these, but the box wasn’t marked. From now on such a note marks the box by itself."),
+    h("ul",{class:"ia-list"},...L.map(([id,it,u])=>h("li",null,h("a",{href:"#school-"+it.schoolId},sName(it.schoolId)),` · `,h("a",{href:"#",onclick:e=>{ e.preventDefault(); openItem(id); }},it.kind==="cell"?`${dLabel(it.dataType)}${it.ay?` ${it.ay}`:""}`:(it.title||"Logged data")),
+      h("div",{class:"small"},`${fmt(String(u.createdAt).slice(0,10))}: ${String(u.text).slice(0,180)}${String(u.text).length>180?"…":""}`)))),
+    h("div",{class:"row",style:"margin-top:8px"},h("button",{class:"btn",type:"button",onclick:async e=>{ e.target.disabled=true; const now=nowISO(), today=todayISO();
+      try{ const b=writeBatch(fs); L.forEach(([id,it,u])=>{ b.update(doc(fs,"items",id),{status:"Completed",statusAt:now,updatedAt:now,priority:null,iaNote:null});
+          b.set(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:today,type:"completed",text:`Marked ingested from Unni’s note of ${fmt(String(u.createdAt).slice(0,10))}.`,by:S.me,byName:S.meName,createdAt:now}); }); await b.commit();
+        toast(`${L.length} marked ingested`); }catch(err){ console.error(err); toast(errMsg(err)); e.target.disabled=false; } render(true); }},icon("check",16),`Mark ${L.length===1?"it":"them"} ingested`))); }
 function renderIngestLog(root){
-  const R=ilRows(); const ingN=R.filter(r=>r.act==="Ingested").length; const schoolsN=new Set(R.filter(r=>r.act==="Ingested").map(r=>r.sid)).size;
+  const R=ilRows(); const isIng=r=>/^(Ingested|Verified|Done)/.test(r.act); const ingN=R.filter(isIng).length; const schoolsN=new Set(R.filter(isIng).map(r=>r.sid)).size; const noteN=R.filter(r=>r.act==="Note").length;
   const sel=(label,val,opts,on)=>h("label",{class:"il-f"},h("span",null,label),h("select",{onchange:e=>{ on(e.target.value); render(true); }},...opts.map(([v,t])=>h("option",{value:v,selected:String(v)===String(val)||null},t))));
   const unni=[...S.members.entries()].filter(([,m])=>m.role==="ingestion").map(([,m])=>m.name).join(", ")||"Unni";
-  root.append(h("div",{class:"page-h"},h("h1",null,"Ingestion log"),h("p",{class:"lede"},"What was marked ingested, reopened or sent back, day by day.")),
+  root.append(h("div",{class:"page-h"},h("h1",null,"Ingestion log"),h("p",{class:"lede"},"What Unni marked or wrote, and what the checks changed, day by day.")),
     h("div",{class:"il-bar"},
       sel("Who",S.il.who,[["unni",`${unni} (ingestion)`],["check","Check iAspire and browser checks"],["team","EduBrisk team"],["scan","Drive scan"],["all","Everyone"]],v=>S.il.who=v),
       sel("Period",S.il.days,[[1,"Today"],[2,"Today and yesterday"],[7,"Last 7 days"],[30,"Last 30 days"],[90,"Last 90 days"]],v=>S.il.days=+v),
       sel("School",S.il.school,[["","All schools"],...[...S.schools.entries()].sort((a,b)=>sName(a[0]).localeCompare(sName(b[0]))).map(([id])=>[id,sName(id)])],v=>S.il.school=v),
       h("button",{class:"btn",type:"button",onclick:()=>downloadXLSX(`Ingestion log ${todayISO()}.xlsx`,[["Ingestion log",R.map(r=>({"Date":r.day,"Time":r.at.slice(11,16),"Who":r.who,"Action":r.act,"School":sName(r.sid),"Box":r.what,"Note":r.text}))]])},icon("sheet",16),"Excel")),
+    unniNotesPanel()||"",
     h("div",{class:"il-stats"},h("div",null,h("b",null,ingN),h("span",null,`box${ingN===1?"":"es"} ingested`)),h("div",null,h("b",null,schoolsN),h("span",null,`school${schoolsN===1?"":"s"}`)),
-      h("div",null,h("b",null,R.length-ingN),h("span",null,"reopened or sent back"))));
+      h("div",null,h("b",null,R.length-ingN-noteN),h("span",null,`reopened or sent back${noteN?` · ${noteN} other note${noteN===1?"":"s"}`:""}`))));
   if(!R.length){ root.append(h("div",{class:"panel"},h("div",{class:"panel-b"},h("p",{style:"margin:0"},"Nothing in this period.")))); return; }
   const byDay=new Map(); R.forEach(r=>(byDay.get(r.day)||byDay.set(r.day,[]).get(r.day)).push(r));
   for(const [d,L] of byDay){ const t=todayISO(); const label=d===t?`Today · ${fmt(d)}`:d===new Date(Date.now()-864e5).toISOString().slice(0,10)?`Yesterday · ${fmt(d)}`:fmt(d);
-    const p=h("div",{class:"panel il-day"},h("div",{class:"panel-h"},h("h2",null,label),h("span",{class:"small"},`${L.filter(r=>r.act==="Ingested").length} ingested${L.some(r=>r.act!=="Ingested")?` · ${L.filter(r=>r.act!=="Ingested").length} reopened or sent back`:""}`)));
+    const p=h("div",{class:"panel il-day"},h("div",{class:"panel-h"},h("h2",null,label),h("span",{class:"small"},`${L.filter(isIng).length} ingested or verified${L.some(r=>/^(Reopened|Sent back)/.test(r.act))?` · ${L.filter(r=>/^(Reopened|Sent back)/.test(r.act)).length} reopened or sent back`:""}${L.some(r=>/^(Can|Question)/.test(r.act))?` · ${L.filter(r=>/^(Can|Question)/.test(r.act)).length} can’t do or questions`:""}`)));
     const ul=h("ul",{class:"il-list"});
     L.forEach(r=>ul.append(h("li",null,h("span",{class:"il-t"},r.at.slice(11,16)?new Date(r.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):""),
-      h("span",{class:"il-a "+(r.act==="Ingested"?"ok":"no")},r.act),
+      h("span",{class:"il-a "+(isIng(r)?"ok":r.act==="Note"?"nt":"no")},r.act),
       h("div",{class:"il-m"},h("div",null,h("a",{href:"#school-"+r.sid},sName(r.sid))," · ",r.itemId?h("a",{href:"#",onclick:e=>{ e.preventDefault(); openItem(r.itemId); }},r.what):r.what),
-        h("div",{class:"small"},r.who,r.text?` · ${r.text.length>220?r.text.slice(0,220)+"…":r.text}`:"")))));
+        r.text&&r.text.length>220?h("details",{class:"small il-txt"},h("summary",null,`${r.who} · ${r.text.slice(0,200)}…`),r.text):h("div",{class:"small"},r.who,r.text?` · ${r.text}`:"")))));
     p.append(h("div",{class:"panel-b"},ul)); root.append(p); }
 }
 let rq=false,force=false;
@@ -1084,9 +1267,10 @@ function render(f){
     const root=document.getElementById("view"); const ae=document.activeElement;
     const typing=ae&&root.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
     const c=counts(); const todo=c.Open; const tc=document.getElementById("todoCount"); tc.hidden=!todo; tc.textContent=todo;
+    { const N=notesOf(null); const k=S.role==="ingestion"?N.reduce((a,n)=>a+n.open,0):N.reduce((a,n)=>a+n.q,0)||N.reduce((a,n)=>a+n.open,0); const nc=document.getElementById("notesCount"); if(nc){ nc.hidden=!k; nc.textContent=k; } }
     if(S.view==="log"){ if(fr||!root.querySelector("#logForm")) renderLog(root); else refreshLog(); }
     else if(!typing||fr){
-      root.replaceChildren(); ({home:renderHome,priority:renderPriority,todo:renderTodo,schools:renderSchools,school:renderSchool,team:renderTeam,ingested:renderIngestLog})[S.view](root);
+      root.replaceChildren(); ({home:renderHome,priority:renderPriority,todo:renderTodo,schools:renderSchools,school:renderSchool,team:renderTeam,ingested:renderIngestLog,notes:renderNotes})[S.view](root);
       if(typing&&ae.id){ const n=document.getElementById(ae.id); if(n){ n.focus(); try{n.setSelectionRange(n.value.length,n.value.length);}catch{} } }
     }
     if(S.drawer) renderDrawer();
@@ -1111,6 +1295,7 @@ function renderHome(root){
   root.append(hero);
   if(can.admin()) root.append(scanBanner());
   root.append(newDataPanel());
+  { const ns=notesSummaryPanel(); if(ns) root.append(ns); }
   root.append(h("div",{class:"cols"},focusPanel(),h("div",{class:"first-m",style:"display:grid;gap:20px"},receivedPanel(),activityPanel())));
   root.append(examPatternsPanel());
 }
@@ -1316,6 +1501,7 @@ function renderTodo(root){
   root.append(h("div",{class:"pagehead"},h("div",{class:"grow"},h("h1",null,"To do"),h("p",{class:"lede"},"Everything grouped by stage. Open any item to move it to the next step."))));
   root.append(h("div",{class:"tabs",role:"group","aria-label":"Stage"},tabs.map(t=>h("button",{type:"button","aria-pressed":String(S.todo.tab===t),onclick:()=>{S.todo.tab=t;S.todo.school="";saveFilters();render(true);}},h("span",{class:"dot",style:`background:${ST[t].color}`}),ST[t].label,h("span",{class:"n"},c[t])))));
   root.append(h("p",{class:"explain"},ST[S.todo.tab].who));
+  { const ns=notesSummaryPanel(); if(ns) root.append(ns); }
   const T=S.todo, q=T.text.trim().toLowerCase();
   const inTab=[...S.items.entries()].filter(([,i])=>i.status===T.tab);
   const opt=(fn)=>[...new Set(inTab.map(([,i])=>fn(i)).filter(Boolean))].sort();
@@ -2308,11 +2494,14 @@ async function runDriveScan(say,onlySid,opt){ opt=opt||{};
       // it is undone only by new uploads, or when iAspire says outright that it couldn't read the files or found no marks
       const teamDone=moved.has(id)&&e.status==="Completed"&&d.status!=="Completed"&&!(d.iaNoMarks||d.iaUnreadable);
       d.iaNote=null;
-      if(e.status==="Completed"&&d.status!=="Completed"&&!newerUpload){ d.status="Completed"; d.assignee=e.assignee||d.assignee; d.teamKept=true;
+      const uda=e.status==="Completed"?unniDoneAt(id):""; const contra=uda&&prof&&prof.date&&String(prof.date)>uda&&d.stage==="To ingest";
+      if(contra){ d.statusAt=now; ops.push(["__upd",{itemId:id,schoolId:sid,date:today,type:"reopened",text:`Back to To ingest: Unni marked it done on ${fmt(uda.slice(0,10))}, but iAspire’s report of ${fmt(String(prof.date).slice(0,10))} has nothing for this box.`,by:S.me,byName:"Drive scan",createdAt:now}]); }
+      else if(e.status==="Completed"&&d.status!=="Completed"&&!newerUpload){ d.status="Completed"; d.assignee=e.assignee||d.assignee; d.teamKept=true;
         const n=d.missingCount||d.notInCount||0; d.iaNote=`Kept as Ingested. iAspire’s report of ${prof&&prof.date?fmt(prof.date.slice(0,10)):"the latest date"} doesn’t list ${n?`${n} of the Drive files`:"some Drive files"} for this box${d.gapGrades&&d.gapGrades!=="grade not in file name"?` (${d.gapGrades})`:""}: check if anything is really missing.`; }
       else if((teamAfterReport||teamDone)&&!newerUpload){ d.status=e.status; d.assignee=e.assignee||d.assignee; d.teamKept=teamDone&&!teamAfterReport; }
       else if(e.status!==d.status){ d.statusAt=now;
         if(e.status==="Completed"&&d.status==="Open") ops.push(["__upd",{itemId:id,schoolId:sid,date:today,type:"reopened",text:`Back to To ingest: the school uploaded ${d.newCount||"new"} file${d.newCount===1?"":"s"} after it was marked ingested.`,by:S.me,byName:"Drive scan",createdAt:now}]); }
+      if(d.status==="Completed"&&e.status!=="Completed"&&openLinesFor(id)){ d.status=e.status; d.iaNote=`iAspire has this box’s files, but ${openLinesFor(id)} line(s) of an EB note on it are still open.`; }
       if(e.status!==d.status||e.stage!==d.stage) changed.push({sid,id,from:e.status,to:d.status,fromStage:e.stage,stage:d.stage,ay:d.ay,type:d.dataType});
       ops.push([id,d]); }
     // boxes from an earlier scan that no longer match any file (renamed, moved, or not marks data) are hidden
@@ -2452,7 +2641,7 @@ async function recheckFromExport(sid){
   const files=[...byId.values()].map(r=>{ const c=YC[r.id]; const yrs=fix[r.id]?String(fix[r.id]).split(",").filter(Boolean):c&&c.y?c.y.split(","):undefined;
     return {id:r.id,name:r.n,path:r.p||"",type:typeOfRow(r),size:r.sz||null,created:r.c,modified:r.m,link:`https://drive.google.com/file/d/${r.id}/view`,flink:r.fo?`https://drive.google.com/drive/folders/${r.fo}`:"",
       yrs,tabs:c?(c.t||[]).map(x=>x.split("\t")).map(([t,g,y])=>[t,g||null,y]):[]}; });
-  const res=ENG.analyseSchool(files,prof,s.ignore||[]); const done=[]; const ops=[]; const metaOps=[], newIds=new Set(), oldIds=new Set(mf.docs.map(d=>d.id));
+  const res=ENG.analyseSchool(files,prof,s.ignore||[]); const done=[], back=[]; const ops=[]; const metaOps=[], newIds=new Set(), oldIds=new Set(mf.docs.map(d=>d.id));
   const KEEP=["ds","dm","pg","ns","pe","py","pc","rv","dp"]; const fpath={}; byId.forEach(r=>{ if(r.fo) fpath[r.fo]=r.p||""; });
   const src=`Check iAspire ${fmt(today)}: iAspire export ${prof.date?fmt(prof.date.slice(0,10)):""}`;
   for(const c0 of res.cells){ const id=ENG.cellId(sid,c0.dataType,c0.ay); const e=S.items.get(id); const {files:frows,_flags,...c}=c0;
@@ -2464,7 +2653,10 @@ async function recheckFromExport(sid){
     if(!e||e.retired) continue; // new boxes come only from a Drive scan
     const d={...c,schoolId:sid,source:src,updatedAt:now};
     // forward only: Ingested stays Ingested; a box becomes Ingested when iAspire now has everything; otherwise its status is left as it is
-    if(e.status==="Completed"){ d.status="Completed"; if(c0.status!=="Completed"&&!e.iaNote) d.iaNote=`Kept as Ingested. iAspire’s export of ${prof.date?fmt(prof.date.slice(0,10)):"today"} doesn’t list some of the Drive files for this box: check if anything is really missing.`; else if(c0.status==="Completed") d.iaNote=null; }
+    const uda=e.status==="Completed"?unniDoneAt(id):""; const contra=uda&&prof.date&&String(prof.date)>uda&&c0.stage==="To ingest";
+    if(contra){ d.status=c0.status; d.statusAt=now; back.push({sid,id,type:c.dataType,ay:c.ay,stage:c.stage}); ops.push(["__upd",{itemId:id,schoolId:sid,date:today,type:"reopened",text:`Back to To ingest: Unni marked it done on ${fmt(uda.slice(0,10))}, but the iAspire export of ${fmt(String(prof.date).slice(0,10))} has nothing for this box.`,by:S.me,byName:`${S.meName||S.me} (Check iAspire)`,createdAt:now}]); }
+    else if(e.status==="Completed"){ d.status="Completed"; if(c0.status!=="Completed"&&!e.iaNote) d.iaNote=`Kept as Ingested. iAspire’s export of ${prof.date?fmt(prof.date.slice(0,10)):"today"} doesn’t list some of the Drive files for this box: check if anything is really missing.`; else if(c0.status==="Completed") d.iaNote=null; }
+    else if(c0.status==="Completed"&&openLinesFor(id)){ d.status=e.status; d.iaNote=`iAspire has this box’s files, but ${openLinesFor(id)} line${openLinesFor(id)===1?"":"s"} of an EB note on it ${openLinesFor(id)===1?"is":"are"} still open.`; }
     else if(c0.status==="Completed"){ d.status="Completed"; d.statusAt=now; d.priority=null; d.iaNote=null;
       ops.push(["__upd",{itemId:id,schoolId:sid,date:today,type:"completed",text:`Marked ingested by Check iAspire: the iAspire export of ${prof.date?fmt(prof.date.slice(0,10)):"today"} has this box’s files.`,by:S.me,byName:`${S.meName||S.me} (Check iAspire)`,createdAt:now}]);
       done.push({sid,id,type:c.dataType,ay:c.ay,stage:c.stage}); }
@@ -2475,7 +2667,7 @@ async function recheckFromExport(sid){
   for(let i=0;i<ops.length;i+=150){ const b=writeBatch(fs); ops.slice(i,i+150).forEach(o=>o[0]==="__upd"?b.set(doc(collection(fs,"updates")),o[1]):b.set(doc(fs,"items",o[0]),o[1],{merge:true})); await b.commit(); }
   delete S.files[sid];
   if(done.length) await clearPriorityIfFinished(sid,done.map(x=>x.id)).catch(()=>{});
-  return {sid,done}; }
+  return {sid,done,back}; }
 // boxes a Drive scan sent back to To ingest only because iAspire's report didn't name some files (before 11 Dec)
 function reopenedByReport(){ const last=new Map(); for(const [,u] of S.updates){ if(!u.itemId) continue; const p=last.get(u.itemId); if(!p||String(u.createdAt||"")>String(p.createdAt||"")) last.set(u.itemId,u); }
   const out=[]; for(const [id,it] of S.items){ if(it.kind!=="cell"||it.retired||it.status!=="Open") continue; const u=last.get(id);
@@ -2500,9 +2692,9 @@ function refreshPanel(){
     const files=[...fin.files]; if(!files.length){ toast("Choose the iAspire export (and the per-school zip, if you have it) first"); return; }
     busy(true); SCAN.result=null;
     try{ const r=await loadReports(files,say); const note=r.unmatched.length?` Not matched to a school in the tracker, so left out: ${r.unmatched.join("; ")}.`:"";
-      const nowIn=[], skipped=[]; for(let i=0;i<r.sids.length;i++){ say(`Checking boxes against the iAspire export… ${i+1} of ${r.sids.length}`); const x=await recheckFromExport(r.sids[i]); nowIn.push(...x.done); if(x.why) skipped.push(`${sName(x.sid)} (${x.why})`); }
-      SCAN.result={nowIn,back:[],fresh:[],at:nowISO()};
-      say(`iAspire export loaded for ${r.ok} school${r.ok===1?"":"s"}: ${nowIn.length} box${nowIn.length===1?"":"es"} now ingested. Nothing was sent back to To ingest.${skipped.length?` ${skipped.length} school${skipped.length===1?"":"s"} not checked yet: run “Scan Drive and update” once, then Check iAspire works for them too (${skipped.slice(0,6).join("; ")}${skipped.length>6?"…":""}).`:""}${note}`);
+      const nowIn=[], back=[], skipped=[]; for(let i=0;i<r.sids.length;i++){ say(`Checking boxes against the iAspire export… ${i+1} of ${r.sids.length}`); const x=await recheckFromExport(r.sids[i]); nowIn.push(...x.done); back.push(...(x.back||[])); if(x.why) skipped.push(`${sName(x.sid)} (${x.why})`); }
+      SCAN.result={nowIn,back,fresh:[],at:nowISO()};
+      say(`iAspire export loaded for ${r.ok} school${r.ok===1?"":"s"}: ${nowIn.length} box${nowIn.length===1?"":"es"} now ingested.${back.length?` ${back.length} box${back.length===1?"":"es"} Unni marked done went back to To ingest: iAspire has nothing for ${back.length===1?"it":"them"}.`:" Nothing was sent back."}${skipped.length?` ${skipped.length} school${skipped.length===1?"":"s"} not checked yet: run “Scan Drive and update” once, then Check iAspire works for them too (${skipped.slice(0,6).join("; ")}${skipped.length>6?"…":""}).`:""}${note}`);
       toast("iAspire checked"); fin.value=""; }
     catch(e){ console.error(e); say(`Stopped: ${errMsg(e)}`); }
     busy(false); render(true); }},icon("check",16),"Check iAspire");
@@ -2528,7 +2720,7 @@ function refreshPanel(){
       h("div",{class:"row",style:"margin-top:10px"},h("button",{class:"btn primary",type:"button",onclick:async e=>{ e.target.disabled=true; try{ const n=await applyBrowserCheck(P); SCAN.bc=null; toast(`Applied: ${n} box${n===1?"":"es"} changed`); scanSay(`iAspire browser check for ${sName(P.sid)} applied: ${n} box${n===1?"":"es"} changed, notes added to ${P.plan.length}.`); }catch(err){ console.error(err); toast(errMsg(err)); e.target.disabled=false; } render(true); }},icon("check",16),"Apply"),
         h("button",{class:"btn",type:"button",onclick:()=>{ SCAN.bc=null; render(true); }},"Cancel"))); }
   const res=SCAN.result; const resBox=res&&(res.nowIn.length||res.back.length)?h("div",{class:"ia-res"},
-    ...[["Now ingested: iAspire has their files","ok",res.nowIn],["Back to To ingest","no",res.back]].filter(x=>x[2].length).map(([t,c,L])=>h("details",{class:"flist",open:true},h("summary",null,`${t} (${L.length})`),
+    ...[["Now ingested: iAspire has their files","ok",res.nowIn],["Back to To ingest: Unni marked done, iAspire has nothing","no",res.back]].filter(x=>x[2].length).map(([t,c,L])=>h("details",{class:"flist",open:true},h("summary",null,`${t} (${L.length})`),
       h("ul",{class:"ia-list "+c},...L.slice(0,300).map(x=>h("li",null,h("a",{href:"#school-"+x.sid},sName(x.sid)),` · ${dLabel(x.type)} ${x.ay||""}`,x.stage?h("span",{class:"small"},` · ${x.stage}`):null)))))):null;
   const RB=reopenedByReport(); const restore=RB.length?h("div",{class:"gapbox",style:"margin-top:14px"},h("h3",null,`${RB.length} box${RB.length===1?"":"es"} a Drive scan sent back only because iAspire’s report didn’t name some files`),
     h("p",{class:"small",style:"margin:0 0 8px"},"Scans no longer do this: a box now goes back to To ingest only when the school uploads new files. Put these back to Ingested? Each keeps a note to check."),
@@ -3009,6 +3201,7 @@ function renderSchool(root){
   const everything=[...S.items.entries()].filter(([,i])=>i.schoolId===id);
   const cellsAll=everything.filter(([,i])=>i.kind==="cell");
   const all=everything.filter(([,i])=>i.kind!=="cell");
+  { const np=notesPanel(id); if(np) root.append(np); }
   { // every comment for this school in one place: on the school, and on any of its boxes or logged items
     const TALK=new Set(["comment","unni","eb","sentback","instruction","remark","reopened","ingested","completed"]);
     const sc=[...S.updates.entries()].filter(([,u])=>u.schoolId===id&&u.text&&TALK.has(u.type)&&u.byName!=="Drive scan"&&u.byName!=="iAspire report import"&&!(["ingested","completed"].includes(u.type)&&/^(Marked ingested|done|Ingested)$/i.test(String(u.text).trim())))
@@ -3151,7 +3344,7 @@ function renderDrawer(){
   const key=`${S.drawer.kind}:${S.drawer.id}`, ae=document.activeElement;
   if(drawer.dataset.for===key&&drawer.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
   const sc=drawer.querySelector(".db")?.scrollTop||0; drawer.dataset.for=key; drawer.replaceChildren();
-  ({item:drawItem,school:drawSchool,awaiting:drawAwaiting})[S.drawer.kind](S.drawer.id);
+  ({item:drawItem,school:drawSchool,awaiting:drawAwaiting,claim:drawClaim})[S.drawer.kind](S.drawer.id);
   const b=drawer.querySelector(".db"); if(b) b.scrollTop=sc;
 }
 const dHead=(title,sub,subHref)=>h("div",{class:"dh"},h("div",{class:"grow"},sub?(subHref?h("a",{class:"sch",href:subHref},sub):h("div",{class:"sch"},sub)):null,h("h2",{id:"drawerTitle"},title)),h("button",{class:"iconbtn dclose",type:"button","aria-label":"Close",onclick:closeDrawer},icon("x")));
@@ -3339,7 +3532,8 @@ function drawItem(id){
   const hist=it.history||[]; [...hist.filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date)),...hist.filter(x=>!x.date)].forEach(x=>feed.append(li(x.kind,x.date,"old priority sheet",x.text)));
   const sec=h("div",{class:"sec"},h("h3",null,"Comments and history"));
   if(can.write()){ const c=h("textarea",{placeholder:"Write a comment for the team",style:"min-height:60px"});
-    sec.append(c,h("div",{class:"row",style:"margin:8px 0 16px"},h("button",{class:"btn sm",type:"button",onclick:async()=>{ const t=c.value.trim(); if(!t){ c.focus(); return; } if(await write(()=>setDoc(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type:S.role==="ingestion"?"unni":"comment",text:t,by:S.me,byName:S.meName,createdAt:nowISO()}),"Comment added")) c.value=""; }},"Add comment"))); }
+    sec.append(c,h("div",{class:"row",style:"margin:8px 0 16px"},h("button",{class:"btn sm",type:"button",onclick:async()=>{ const t=c.value.trim(); if(!t){ c.focus(); return; } if(S.role==="ingestion"&&CLAIM.test(t)&&claimFirst(it.schoolId,t,id,async()=>{ await setDoc(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type:"unni",text:t,by:S.me,byName:S.meName,createdAt:nowISO()}); c.value=""; })) return;
+      if(await write(()=>setDoc(doc(collection(fs,"updates")),{itemId:id,schoolId:it.schoolId,date:todayISO(),type:S.role==="ingestion"?"unni":"comment",text:t,by:S.me,byName:S.meName,createdAt:nowISO()}),"Comment added")) c.value=""; }},"Add comment"))); }
   sec.append(feed.children.length?feed:h("p",{class:"small"},"No history yet."));
   body.append(sec);
 }
